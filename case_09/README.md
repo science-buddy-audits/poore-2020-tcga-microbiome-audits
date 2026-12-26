@@ -8,7 +8,7 @@
 - **Full Text:** [PMC8962034](https://pmc.ncbi.nlm.nih.gov/articles/PMC8962034/)
 - **Audit Date:** 2026-12-26
 - **PDF Brief:** [case_09_audit_brief.pdf](./case_09_audit_brief.pdf)
-- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`explore.ipynb`](./explore.ipynb)
+- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
 
 ## Key Audit Metrics
 
@@ -26,6 +26,14 @@
 > - **Layer 1 (Plain English):** Cleanly separates **genuine oral-cavity biology that survives full patient-clustered adjustment** (*Fusobacterium*, *Leptotrichia*, *Selenomonas*, *Treponema* + `12/12` oral host genes) from **five verified fragilities** (`100%` patient overlap between RNA-Seq and WGS, HPV-confounded *Clostridium* vanishing in WGS, center-confounded marine *Pseudoalteromonas* with `log1p(TSS)+HCT p = 0.838`, Table 1 `NA`/0-female distortions, and Table 3 pasting DAVID `%` into `P-value`).
 > - **Layer 2 (Methodological Walkthrough):** Side-by-side patient-clustered `CLR+HCT` / `log1p(TSS)+HCT` / `Voom+HCT` models for all 6 headline genera across RNA-Seq and WGS, artifact diagnostics, and complete symmetric Table 3 gene sets (`12/12`, `56/56`, `97/97`).
 > - **Layer 3 (Technical & Reproducibility Proof):** Exact output of `reproduce_audit.py` (`audit_metrics.json`) on unmodified Poore Kraken matrices and UCSC Xena TCGA-HNSC.
+
+## Visual Summary (Key Audit Figures)
+
+### 1. Oral Anaerobes Hold vs. Non-Oral Artifacts & Pathway Collapse
+
+![1. Oral Anaerobes Hold vs. Non-Oral Artifacts & Pathway Collapse](./figures/fig1_oral_vs_nonoral_collapse.png)
+
+*Four oral anaerobes replicate across RNA-Seq and deduplicated WGS after CLR+HPV+center adjustment, while Clostridium (HPV-confounded, r=0.775) and Pseudoalteromonas (center R²=0.426) collapse alongside non-oral host pathway FDR hits (98% → 3–5%).*
 
 ## Layer 1 · Plain-English Summary (For Laypeople & Decision-Makers)
 

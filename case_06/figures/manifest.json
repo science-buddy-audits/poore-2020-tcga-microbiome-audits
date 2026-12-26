@@ -1,0 +1,16 @@
+[
+  {
+    "filename": "fig1_noise_vs_nested_cv.png",
+    "title": "1. Pure-Noise Permutation Ceiling vs. Leak-Free Nested CV Collapse",
+    "caption": "100 random survival permutations through the exact same pipeline achieve median C=0.886 (empirical p=0.604 vs published 0.878), while leak-free 5\u00d75 patient-grouped nested CV collapses to C=0.462\u20130.473.",
+    "func": "plot_noise_vs_nested_cv",
+    "table_func": ""
+  },
+  {
+    "filename": "fig2_raw_sparsity.png",
+    "title": "2. Raw-Read Sparsity of the 14 MAPS Blood Genera",
+    "caption": "6 of 14 MAPS signature genera are \u226550% exact zeros in raw Kraken counts (Andromedalikevirus 93.6%, Kozakia 90.8%); only 1/14 survives Most-Stringent filtering.",
+    "func": "plot_raw_sparsity",
+    "table_func": ""
+  }
+]

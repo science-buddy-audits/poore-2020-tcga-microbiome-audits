@@ -1,0 +1,9 @@
+[
+  {
+    "filename": "fig1_tss_confounding_and_auc.png",
+    "title": "1. Tissue Source Site Confounding (24.2\u00d7) & Cross-Hospital AUC Collapse",
+    "caption": "TSS explains 24.2\u00d7 more adjusted variance than Tumor vs. Normal; grouping CV by TSS drops diagnostic AUC from 0.802 to 0.625, while pre-split leakage inflates pure noise from 0.504 to 0.608.",
+    "func": "plot_tss_confounding_and_auc",
+    "table_func": "table_code_defects"
+  }
+]

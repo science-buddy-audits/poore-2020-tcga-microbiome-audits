@@ -8,7 +8,7 @@
 - **Full Text:** [PMC9326399](https://pmc.ncbi.nlm.nih.gov/articles/PMC9326399/)
 - **Audit Date:** 2026-12-26
 - **PDF Brief:** [case_04_audit_brief.pdf](./case_04_audit_brief.pdf)
-- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`explore.ipynb`](./explore.ipynb)
+- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
 
 ## Key Audit Metrics
 
@@ -26,6 +26,14 @@
 > - **Layer 1 (Plain English):** Direct test of the paper's **basal composite score** on real TCGA-HNSC RNA-Seq (`HiSeqV2`) and the exact **1,406-genus** Voom-SNM matrix across **157 paired RNA-Seq + WGS DNA tumors**—proving the basal microbiome gradient is an RNA-Seq-only artifact absent from matched tumor DNA.
 > - **Layer 2 (Methodological Walkthrough):** Side-by-side comparison of HPV/*Fusobacterium* positive controls vs. the highlighted genera across RNA-Seq, WGS DNA, and exact Voom-1406.
 > - **Layer 3 (Technical & Reproducibility Proof):** Exact output of `reproduce_audit.py` (`audit_metrics.json`) and GitHub repo checks.
+
+## Visual Summary (Key Audit Figures)
+
+### 1. RNA-Only Basal Gradient Collapse & Direct RNA-vs-WGS Concordance
+
+![1. RNA-Only Basal Gradient Collapse & Direct RNA-vs-WGS Concordance](./figures/fig1_basal_and_concordance.png)
+
+*Across n=157 paired TCGA-HNSC tumors, HPV replicates its basal gradient in both RNA and WGS, whereas Lactobacillus, Wolbachia, and Mannheimia vanish in WGS DNA and fail cross-assay concordance (median ρ=−0.071).*
 
 ## Layer 1 · Plain-English Summary (For Laypeople & Decision-Makers)
 

@@ -1,0 +1,9 @@
+[
+  {
+    "filename": "fig1_signature_and_cox_attenuation.png",
+    "title": "1. 15-Genus Signature Collapse on Raw Counts & MS1 Cox Attenuation",
+    "caption": "105 genera with zero raw reads across all 77 ACC patients reproduce MS1/MS2 at AUC 1.000; raw log-CPM 10\u00d75 CV drops to AUC 0.529, and MS1 survival attenuates to non-significance once adjusted for the zero-read shift.",
+    "func": "plot_signature_and_cox_attenuation",
+    "table_func": "table_zero_read_diagnostics"
+  }
+]

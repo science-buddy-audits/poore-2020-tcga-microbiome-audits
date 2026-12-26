@@ -1,0 +1,9 @@
+[
+  {
+    "filename": "fig1_batch_negative_control.png",
+    "title": "1. Negative-Control Proof of Batch Separation (AUC 0.999) vs. Within-Hainan Signal",
+    "caption": "Healthy Hainan controls separate external PD and HB cohorts at AUC 0.999 using the exact same 5 MAGs (87,233\u00d7 raw cohort scale ratio), proving cross-disease separation is pure cohort/batch effect despite genuine within-Hainan signal.",
+    "func": "plot_batch_negative_control",
+    "table_func": ""
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "filename": "fig1_voom_leakage.png",
+    "title": "1. Supervised Voom-SNM Target Leakage (Spike-Ins & Raw-Zero Cells)",
+    "caption": "3 synthetic spike-in controls alone classify 32 cancers (MCC 0.553; UNC 0.468 vs library-size 0.011), and Voom values at exact raw-zero cells beat true binary presence/absence.",
+    "func": "plot_voom_leakage",
+    "table_func": "table_voom_leakage"
+  },
+  {
+    "filename": "fig2_batch_variance.png",
+    "title": "2. Sequencing-Center & Assay Batch Dominance",
+    "caption": "Median one-way ANOVA R\u00b2 on Kraken-Raw log1p counts: technical batch exceeds cancer type for 78.8% of genera within WGS and 92.2% across all 17,625 samples.",
+    "func": "plot_batch_variance",
+    "table_func": ""
+  },
+  {
+    "filename": "fig3_transfer_collapse.png",
+    "title": "3. Cross-Center (WGS LOCO) & Same-Patient Cross-Assay Collapse",
+    "caption": "In-distribution WGS CV (MCC 0.67\u20130.76) collapses to near-zero when holding out sequencing centers or transferring from RNA-Seq to WGS DNA of the exact same patients.",
+    "func": "plot_transfer_collapse",
+    "table_func": ""
+  },
+  {
+    "filename": "fig4_positive_controls.png",
+    "title": "4. Paired HNSC Positive Controls vs. Pan-Cancer Median & Filtering Inversion",
+    "caption": "Real pathogens (Fusobacterium \u03c1=+0.811, HPV \u03c1=+0.506) replicate across paired RNA-Seq & WGS in raw counts, yet the genome-wide median is +0.0033 and stringent tiers drop both pathogens while keeping synthetic spike-ins.",
+    "func": "plot_positive_controls",
+    "table_func": "table_decontamination_tiers"
+  }
+]

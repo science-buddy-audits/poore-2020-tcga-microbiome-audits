@@ -1,0 +1,16 @@
+[
+  {
+    "filename": "fig1_smote_and_zero_leakage.png",
+    "title": "1. Pre-CV SMOTE Inflation & SHOGUN Voom Raw-Zero Leakage",
+    "caption": "Removing pre-CV SMOTE collapses Table 2 kNN (0.804\u21920.363 Kraken-Raw; 0.889\u21920.562 SHOGUN-Voom), while Voom values at exact raw-zero cells alone achieve MCC 0.774.",
+    "func": "plot_smote_and_zero_leakage",
+    "table_func": ""
+  },
+  {
+    "filename": "fig2_transfer_collapse.png",
+    "title": "2. Cross-Center (WGS LOCO) & Same-Patient Cross-Assay Collapse",
+    "caption": "Both Kraken-Raw and SHOGUN-Voom collapse to near-chance across held-out sequencing centers and across RNA-Seq vs. WGS DNA of the exact same patients.",
+    "func": "plot_transfer_collapse",
+    "table_func": ""
+  }
+]

@@ -8,7 +8,7 @@
 - **Full Text:** [PMC10434028](https://pmc.ncbi.nlm.nih.gov/articles/PMC10434028/)
 - **Audit Date:** 2026-12-26
 - **PDF Brief:** [case_02_audit_brief.pdf](./case_02_audit_brief.pdf)
-- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`explore.ipynb`](./explore.ipynb)
+- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
 
 ## Key Audit Metrics
 
@@ -26,6 +26,14 @@
 > - **Layer 1 (Plain English):** Four specific bugs in the authors' public GitHub code and what they mean for the reported computational results.
 > - **Layer 2 (Methodological Walkthrough):** Findings separated explicitly by evidence type (*Direct code*, *Same-cohort genus stress test*, *Simulation*, *Scope limitation*).
 > - **Layer 3 (Technical & Reproducibility Proof):** Key line citations and full output of `reproduce_audit.py`.
+
+## Visual Summary (Key Audit Figures)
+
+### 1. Tissue Source Site Confounding (24.2×) & Cross-Hospital AUC Collapse
+
+![1. Tissue Source Site Confounding (24.2×) & Cross-Hospital AUC Collapse](./figures/fig1_tss_confounding_and_auc.png)
+
+*TSS explains 24.2× more adjusted variance than Tumor vs. Normal; grouping CV by TSS drops diagnostic AUC from 0.802 to 0.625, while pre-split leakage inflates pure noise from 0.504 to 0.608.*
 
 ## Layer 1 · Plain-English Summary (For Laypeople & Decision-Makers)
 

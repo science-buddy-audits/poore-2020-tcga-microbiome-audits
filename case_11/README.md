@@ -8,7 +8,7 @@
 - **Full Text:** [PMC8528855](https://pmc.ncbi.nlm.nih.gov/articles/PMC8528855/)
 - **Audit Date:** 2026-12-26
 - **PDF Brief:** [case_11_audit_brief.pdf](./case_11_audit_brief.pdf)
-- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`explore.ipynb`](./explore.ipynb)
+- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
 
 ## Key Audit Metrics
 
@@ -26,6 +26,14 @@
 > - **Layer 1 (Plain English):** Shows that while community-level gut alteration in severe GD reproduces (`PERMANOVA R² = 6.35%, p = 0.0025`), **both headline diagnostic claims fail directly on the authors' own released files**: their saved combined 4-modality `.RData` model loses to single-modality MAGs (and uses mismatched `N` and CV folds), and their cross-cohort `AUC ~ 0.99` GD-vs-Parkinson's specificity is matched or beaten by **Healthy-vs-Healthy** negative controls (`AUC = 0.9990`) amid an **87,232.6×** cohort abundance scale gap.
 > - **Layer 2 (Methodological Walkthrough):** Side-by-side audit of all 5 saved `.RData` classifiers, within-Hainan leak-free nested CV, cross-cohort negative controls, and SNP matrix zero-inflation.
 > - **Layer 3 (Technical & Reproducibility Proof):** Exact output of `reproduce_audit.py` (`audit_metrics.json`) directly from `zhjch321123/Graves_Disease_Microbiome`.
+
+## Visual Summary (Key Audit Figures)
+
+### 1. Negative-Control Proof of Batch Separation (AUC 0.999) vs. Within-Hainan Signal
+
+![1. Negative-Control Proof of Batch Separation (AUC 0.999) vs. Within-Hainan Signal](./figures/fig1_batch_negative_control.png)
+
+*Healthy Hainan controls separate external PD and HB cohorts at AUC 0.999 using the exact same 5 MAGs (87,233× raw cohort scale ratio), proving cross-disease separation is pure cohort/batch effect despite genuine within-Hainan signal.*
 
 ## Layer 1 · Plain-English Summary (For Laypeople & Decision-Makers)
 

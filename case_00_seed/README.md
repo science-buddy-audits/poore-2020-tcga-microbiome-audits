@@ -8,7 +8,7 @@
 - **Full Text:** [PMC7500457](https://pmc.ncbi.nlm.nih.gov/articles/PMC7500457/)
 - **Audit Date:** 2026-12-26
 - **PDF Brief:** [case_00_poore_2020_audit_brief.pdf](./case_00_poore_2020_audit_brief.pdf)
-- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`explore.ipynb`](./explore.ipynb)
+- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
 
 ## Key Audit Metrics
 
@@ -26,6 +26,32 @@
 > - **Layer 1 (Plain English):** Four direct empirical failures in the released matrices—and what genuine microbial biology *is* still detectable in raw TCGA counts.
 > - **Layer 2 (Methodological Walkthrough):** Side-by-side table of supervised Voom-SNM leakage, batch variance (with ANOVA degrees of freedom & adjusted R²), leak-free cross-center/same-specimen transfer, and paired same-tumor RNA-vs-WGS concordance.
 > - **Layer 3 (Technical & Reproducibility Proof):** Exact output of `deliverables/m3_poore_case_00_seed_dossier/reproduce_audit.py` (`audit_metrics.json`), verified byte-identical across repeat runs.
+
+## Visual Summary (Key Audit Figures)
+
+### 1. Supervised Voom-SNM Target Leakage (Spike-Ins & Raw-Zero Cells)
+
+![1. Supervised Voom-SNM Target Leakage (Spike-Ins & Raw-Zero Cells)](./figures/fig1_voom_leakage.png)
+
+*3 synthetic spike-in controls alone classify 32 cancers (MCC 0.553; UNC 0.468 vs library-size 0.011), and Voom values at exact raw-zero cells beat true binary presence/absence.*
+
+### 2. Sequencing-Center & Assay Batch Dominance
+
+![2. Sequencing-Center & Assay Batch Dominance](./figures/fig2_batch_variance.png)
+
+*Median one-way ANOVA R² on Kraken-Raw log1p counts: technical batch exceeds cancer type for 78.8% of genera within WGS and 92.2% across all 17,625 samples.*
+
+### 3. Cross-Center (WGS LOCO) & Same-Patient Cross-Assay Collapse
+
+![3. Cross-Center (WGS LOCO) & Same-Patient Cross-Assay Collapse](./figures/fig3_transfer_collapse.png)
+
+*In-distribution WGS CV (MCC 0.67–0.76) collapses to near-zero when holding out sequencing centers or transferring from RNA-Seq to WGS DNA of the exact same patients.*
+
+### 4. Paired HNSC Positive Controls vs. Pan-Cancer Median & Filtering Inversion
+
+![4. Paired HNSC Positive Controls vs. Pan-Cancer Median & Filtering Inversion](./figures/fig4_positive_controls.png)
+
+*Real pathogens (Fusobacterium ρ=+0.811, HPV ρ=+0.506) replicate across paired RNA-Seq & WGS in raw counts, yet the genome-wide median is +0.0033 and stringent tiers drop both pathogens while keeping synthetic spike-ins.*
 
 ## Layer 1 · Plain-English Summary (For Laypeople & Decision-Makers)
 

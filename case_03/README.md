@@ -8,7 +8,7 @@
 - **Full Text:** [PMC10876218](https://pmc.ncbi.nlm.nih.gov/articles/PMC10876218/)
 - **Audit Date:** 2026-12-26
 - **PDF Brief:** [case_03_audit_brief.pdf](./case_03_audit_brief.pdf)
-- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`explore.ipynb`](./explore.ipynb)
+- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
 
 ## Key Audit Metrics
 
@@ -26,6 +26,20 @@
 > - **Layer 1 (Plain English):** Using **real** TCGA-LUAD RNA-Seq, survival, 22-cell CIBERSORT, all 6 Poore decontamination tiers, and **138 matched RNA-Seq + WGS DNA tumors**, we separate what is real (host immune survival) from what fails validation (the RNA-Seq-only microbiome–immune correlations).
 > - **Layer 2 (Methodological Walkthrough):** Exact real-data table across all 6 Poore decontamination tiers, full-cohort CIBERSORT correlations, TSS/depth controls, and paired RNA-vs-WGS DNA checks.
 > - **Layer 3 (Technical & Reproducibility Proof):** Exact output of `reproduce_audit.py` (`audit_metrics.json`) and `verify_finding.py`.
+
+## Visual Summary (Key Audit Figures)
+
+### 1. Decontamination Attrition & Paired RNA-vs-WGS Collapse
+
+![1. Decontamination Attrition & Paired RNA-vs-WGS Collapse](./figures/fig1_tiers_and_paired_wgs.png)
+
+*All 9/9 headline genera are removed under Most-Stringent filtering, and flagship RNA-Seq microbe–immune correlations (Lachnoclostridium × M1: +0.307) vanish in paired WGS DNA (+0.001, n=138).*
+
+### 2. Batch-Driven Beta Diversity & In-Sample vs. Out-of-Fold Cox Survival
+
+![2. Batch-Driven Beta Diversity & In-Sample vs. Out-of-Fold Cox Survival](./figures/fig2_permanova_and_cox.png)
+
+*Bray-Curtis beta diversity is driven by Tissue Source Site (R²=0.126, p=0.002) rather than OS (R²=0.0025, p=0.258); host immune-gene Cox drops from C=0.785 in-sample to 0.658 OOF.*
 
 ## Layer 1 · Plain-English Summary (For Laypeople & Decision-Makers)
 

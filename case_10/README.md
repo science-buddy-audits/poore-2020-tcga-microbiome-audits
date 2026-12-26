@@ -8,7 +8,7 @@
 - **Full Text:** [PMC9185815](https://pmc.ncbi.nlm.nih.gov/articles/PMC9185815/)
 - **Audit Date:** 2026-12-26
 - **PDF Brief:** [case_10_audit_brief.pdf](./case_10_audit_brief.pdf)
-- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`explore.ipynb`](./explore.ipynb)
+- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
 
 ## Key Audit Metrics
 
@@ -26,6 +26,14 @@
 > - **Layer 1 (Plain English):** Separates what **genuinely holds** (saved SIAMCAT ES AUROC `0.8361` M1 / `0.7105` M2; leak-free Python nested CV `0.820–0.839`; Model-2's `0.68%` external control FPR) from what is **clinically fragile** (substantial jaundice confounding, non-significant incremental gain over continuous `log1p(CA19-9)` on both saved SIAMCAT and Python replications, `75.0%` control CA19-9 missingness in Germany, and hospital-transfer drop to `0.611`).
 > - **Layer 2 (Methodological Walkthrough):** Side-by-side table of saved SIAMCAT ensembles, leak-free Python CV, jaundice stratification (with exact `T1–T2` subgroup counts), binary vs. continuous CA19-9 DeLong tests, German validation, and external specificity.
 > - **Layer 3 (Technical & Reproducibility Proof):** Exact output of `reproduce_audit.py` (`audit_metrics.json`) directly from `psecekartal/PDAC`.
+
+## Visual Summary (Key Audit Figures)
+
+### 1. Obstructive Jaundice Stratification Drop & Continuous vs. Binary CA19-9
+
+![1. Obstructive Jaundice Stratification Drop & Continuous vs. Binary CA19-9](./figures/fig1_jaundice_and_ca19.png)
+
+*Core fecal signal replicates externally (DE AUC 0.784), but excluding jaundiced patients drops M1/M2 sharply (early non-jaundiced M2=0.476), and incremental value over continuous log1p(CA19-9) is non-significant (p=0.169 / 0.938).*
 
 ## Layer 1 · Plain-English Summary (For Laypeople & Decision-Makers)
 

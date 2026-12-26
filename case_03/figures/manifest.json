@@ -1,0 +1,16 @@
+[
+  {
+    "filename": "fig1_tiers_and_paired_wgs.png",
+    "title": "1. Decontamination Attrition & Paired RNA-vs-WGS Collapse",
+    "caption": "All 9/9 headline genera are removed under Most-Stringent filtering, and flagship RNA-Seq microbe\u2013immune correlations (Lachnoclostridium \u00d7 M1: +0.307) vanish in paired WGS DNA (+0.001, n=138).",
+    "func": "plot_tiers_and_paired_wgs",
+    "table_func": ""
+  },
+  {
+    "filename": "fig2_permanova_and_cox.png",
+    "title": "2. Batch-Driven Beta Diversity & In-Sample vs. Out-of-Fold Cox Survival",
+    "caption": "Bray-Curtis beta diversity is driven by Tissue Source Site (R\u00b2=0.126, p=0.002) rather than OS (R\u00b2=0.0025, p=0.258); host immune-gene Cox drops from C=0.785 in-sample to 0.658 OOF.",
+    "func": "plot_permanova_and_cox",
+    "table_func": "table_summary"
+  }
+]

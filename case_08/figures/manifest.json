@@ -1,0 +1,9 @@
+[
+  {
+    "filename": "fig1_clr_flip_and_biomarkers.png",
+    "title": "1. Compositional CLR Sign Flip & Biomarker Attrition (Null Survival Across All Tiers)",
+    "caption": "Negative co-occurrence edges jump from 5.6%\u201312.3% (raw relative) to 53.2%\u201362.9% under CLR; only 1/9 named biomarkers survives Most-Stringent filtering, and PAM-2 survival is null across every cohort and tier.",
+    "func": "plot_clr_flip_and_biomarkers",
+    "table_func": "table_three_cohorts"
+  }
+]

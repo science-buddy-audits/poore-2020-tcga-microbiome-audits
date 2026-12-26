@@ -1,0 +1,9 @@
+[
+  {
+    "filename": "fig1_oral_vs_nonoral_collapse.png",
+    "title": "1. Oral Anaerobes Hold vs. Non-Oral Artifacts & Pathway Collapse",
+    "caption": "Four oral anaerobes replicate across RNA-Seq and deduplicated WGS after CLR+HPV+center adjustment, while Clostridium (HPV-confounded, r=0.775) and Pseudoalteromonas (center R\u00b2=0.426) collapse alongside non-oral host pathway FDR hits (98% \u2192 3\u20135%).",
+    "func": "plot_oral_vs_nonoral_collapse",
+    "table_func": ""
+  }
+]

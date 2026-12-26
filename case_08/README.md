@@ -8,7 +8,7 @@
 - **Full Text:** [PMC10072283](https://pmc.ncbi.nlm.nih.gov/articles/PMC10072283/)
 - **Audit Date:** 2026-12-26
 - **PDF Brief:** [case_08_audit_brief.pdf](./case_08_audit_brief.pdf)
-- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`explore.ipynb`](./explore.ipynb)
+- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
 
 ## Key Audit Metrics
 
@@ -26,6 +26,14 @@
 > - **Layer 1 (Plain English):** Shows that (1) Supplementary Table S1 documents **post-hoc outcome-guided merging of 5 PAM clusters into 2** (`50,000`-rep correlated null `P = 0.0605`), (2) unsupervised PAM `k = 2` is strongly driven by **sequencing strategy and Illumina platform** (`p = 3.4 × 10⁻¹⁰⁰` across all `N = 1,050` PT samples; `p = 3.8 × 10⁻¹⁸` within RNA-Seq) and is null for survival (`p = 0.654`, adjusted `p = 0.950`), (3) all three headline phyla are null in unadjusted and adjusted Cox models, and (4) within-cluster 33-bacterial-phyla networks are **`86.0%–90.6%` positive** (only `9.4%–14.0%` negative).
 > - **Layer 2 (Methodological Walkthrough):** Side-by-side table across all three unified `OS.time > 0` cohorts (`RNA-Seq N=575`, `All PT WGS-pref N=577`, `Filename-only N=267`), Table S1 null, phylum Cox models, batch tests, within-cluster 33-phylum networks, and all 5 linearized Voom-SNM tiers.
 > - **Layer 3 (Technical & Reproducibility Proof):** Exact output of `reproduce_audit.py` (`audit_metrics.json`) on unmodified Poore Kraken matrices and UCSC Xena COAD/READ.
+
+## Visual Summary (Key Audit Figures)
+
+### 1. Compositional CLR Sign Flip & Biomarker Attrition (Null Survival Across All Tiers)
+
+![1. Compositional CLR Sign Flip & Biomarker Attrition (Null Survival Across All Tiers)](./figures/fig1_clr_flip_and_biomarkers.png)
+
+*Negative co-occurrence edges jump from 5.6%–12.3% (raw relative) to 53.2%–62.9% under CLR; only 1/9 named biomarkers survives Most-Stringent filtering, and PAM-2 survival is null across every cohort and tier.*
 
 ## Layer 1 · Plain-English Summary (For Laypeople & Decision-Makers)
 

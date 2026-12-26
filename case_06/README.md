@@ -8,7 +8,7 @@
 - **Full Text:** [PMC10636862](https://pmc.ncbi.nlm.nih.gov/articles/PMC10636862/)
 - **Audit Date:** 2026-12-26
 - **PDF Brief:** [case_06_audit_brief.pdf](./case_06_audit_brief.pdf)
-- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`explore.ipynb`](./explore.ipynb)
+- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
 
 ## Key Audit Metrics
 
@@ -26,6 +26,20 @@
 > - **Layer 1 (Plain English):** Maps all `109 / 109` NSCLC blood aliquots, reproduces the paper's exact `36` univariate hits, all `14 / 14` Table S4 coefficients (`max diff = 0.0`) from a single unpenalized 36-genus Cox fit (`EPV = 0.89`), and exact 1y/3y/5y AUCs (`0.8903 / 0.9204 / 0.8782`), then proves that leak-free nested CV collapses to **`0.4616–0.4728`** (below chance) while a 100-permutation cardinality-matched null beats the real data (`0.8864` vs. `0.8776`).
 > - **Layer 2 (Methodological Walkthrough):** Side-by-side comparison of exact `109 / 109` reproduction, 1,553-genus FDR screening, 100-permutation null, three leak-free nested-CV protocols vs. leaked 14-genus CV, duplicate-patient discordance, and raw Kraken sparsity/decontamination.
 > - **Layer 3 (Technical & Reproducibility Proof):** Exact output of `reproduce_audit.py` (`audit_metrics.json`) against unmodified Poore matrices, Table S4 BioC supplement, UCSC Xena TCGA-LUAD/LUSC survival + `HiSeqV2`, and Thorsson 2018 CIBERSORT.
+
+## Visual Summary (Key Audit Figures)
+
+### 1. Pure-Noise Permutation Ceiling vs. Leak-Free Nested CV Collapse
+
+![1. Pure-Noise Permutation Ceiling vs. Leak-Free Nested CV Collapse](./figures/fig1_noise_vs_nested_cv.png)
+
+*100 random survival permutations through the exact same pipeline achieve median C=0.886 (empirical p=0.604 vs published 0.878), while leak-free 5×5 patient-grouped nested CV collapses to C=0.462–0.473.*
+
+### 2. Raw-Read Sparsity of the 14 MAPS Blood Genera
+
+![2. Raw-Read Sparsity of the 14 MAPS Blood Genera](./figures/fig2_raw_sparsity.png)
+
+*6 of 14 MAPS signature genera are ≥50% exact zeros in raw Kraken counts (Andromedalikevirus 93.6%, Kozakia 90.8%); only 1/14 survives Most-Stringent filtering.*
 
 ## Layer 1 · Plain-English Summary (For Laypeople & Decision-Makers)
 

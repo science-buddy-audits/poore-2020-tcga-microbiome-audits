@@ -8,7 +8,7 @@
 - **Full Text:** [PMC7672214](https://pmc.ncbi.nlm.nih.gov/articles/PMC7672214/)
 - **Audit Date:** 2026-12-26
 - **PDF Brief:** [case_01_audit_brief.pdf](./case_01_audit_brief.pdf)
-- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`explore.ipynb`](./explore.ipynb)
+- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
 
 ## Key Audit Metrics
 
@@ -26,6 +26,20 @@
 > - **Layer 1 (Plain English):** Direct tests on **both** Kraken and SHOGUN using the authors' own exact Supplementary Tables S1 & S2 mRMR feature lists.
 > - **Layer 2 (Methodological Walkthrough):** Exact-feature replications, cross-center/cross-assay stress tests, and within-center controls separated by evidence type.
 > - **Layer 3 (Technical & Reproducibility Proof):** Exact output of `reproduce_audit.py` (`audit_metrics.json`) and `verify_finding.py`.
+
+## Visual Summary (Key Audit Figures)
+
+### 1. Pre-CV SMOTE Inflation & SHOGUN Voom Raw-Zero Leakage
+
+![1. Pre-CV SMOTE Inflation & SHOGUN Voom Raw-Zero Leakage](./figures/fig1_smote_and_zero_leakage.png)
+
+*Removing pre-CV SMOTE collapses Table 2 kNN (0.804→0.363 Kraken-Raw; 0.889→0.562 SHOGUN-Voom), while Voom values at exact raw-zero cells alone achieve MCC 0.774.*
+
+### 2. Cross-Center (WGS LOCO) & Same-Patient Cross-Assay Collapse
+
+![2. Cross-Center (WGS LOCO) & Same-Patient Cross-Assay Collapse](./figures/fig2_transfer_collapse.png)
+
+*Both Kraken-Raw and SHOGUN-Voom collapse to near-chance across held-out sequencing centers and across RNA-Seq vs. WGS DNA of the exact same patients.*
 
 ## Layer 1 · Plain-English Summary (For Laypeople & Decision-Makers)
 

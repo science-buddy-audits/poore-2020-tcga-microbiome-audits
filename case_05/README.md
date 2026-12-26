@@ -8,7 +8,7 @@
 - **Full Text:** [PMC10989844](https://pmc.ncbi.nlm.nih.gov/articles/PMC10989844/)
 - **Audit Date:** 2026-12-26
 - **PDF Brief:** [case_05_audit_brief.pdf](./case_05_audit_brief.pdf)
-- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`explore.ipynb`](./explore.ipynb)
+- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
 
 ## Key Audit Metrics
 
@@ -26,6 +26,14 @@
 > - **Layer 1 (Plain English):** Proves that **`105 / 1,406` (`7.47%`) microbial genera** (`105 / 1,411 = 7.44%` total columns including `5` synthetic Poore spike-ins) in the authors' Putative-tier Voom-SNM matrix have **zero raw Kraken reads in all 77 ACC tumors**, yet their mean Voom-SNM value alone (`zb_PR`) separates `MS1_Putative` with **`AUC = 1.000`** (`p = 1.60 × 10⁻¹²`), and PAM clustering on **only those 105 absent genera** reproduces the authors' clusters with `94.8%` agreement (`OS p = 0.0005`). On raw Kraken counts, `14 / 15` author-distance PAM specs are null and the 15-genus AFT signature collapses to `0.529` out-of-sample.
 > - **Layer 2 (Methodological Walkthrough):** Side-by-side comparison of author Voom-SNM clusters, the 105-absent-genus baseline (`zb_PR`), raw Kraken PAM specifications, 15-genus log-rank/AFT-CV collapse, and tier-matched multivariate Cox models.
 > - **Layer 3 (Technical & Reproducibility Proof):** Exact output of `reproduce_audit.py` (`audit_metrics.json`) directly on `ZhangDengwei/ACC_Project` and UCSC Xena TCGA-ACC.
+
+## Visual Summary (Key Audit Figures)
+
+### 1. 15-Genus Signature Collapse on Raw Counts & MS1 Cox Attenuation
+
+![1. 15-Genus Signature Collapse on Raw Counts & MS1 Cox Attenuation](./figures/fig1_signature_and_cox_attenuation.png)
+
+*105 genera with zero raw reads across all 77 ACC patients reproduce MS1/MS2 at AUC 1.000; raw log-CPM 10×5 CV drops to AUC 0.529, and MS1 survival attenuates to non-significance once adjusted for the zero-read shift.*
 
 ## Layer 1 · Plain-English Summary (For Laypeople & Decision-Makers)
 

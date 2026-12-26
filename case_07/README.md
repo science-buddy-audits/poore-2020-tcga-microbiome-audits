@@ -8,7 +8,7 @@
 - **Full Text:** [PMC10269859](https://pmc.ncbi.nlm.nih.gov/articles/PMC10269859/)
 - **Audit Date:** 2026-12-26
 - **PDF Brief:** [case_07_audit_brief.pdf](./case_07_audit_brief.pdf)
-- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`explore.ipynb`](./explore.ipynb)
+- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
 
 ## Key Audit Metrics
 
@@ -26,6 +26,14 @@
 > - **Layer 1 (Plain English):** Direct inspection of `xfchow/gene_microbiota_interaction` and linked TCGA-LUSC data (`429 / 488` primary tumors via LUSC-specific TSS linkage; `DFI3y N = 105`: `36` RM, `69` non-RM; `PFI3y N = 182`) shows that (1) the `0.81` ML AUC comes from **loading pre-selected features (`LUSC_fpkm.csv`, `LUSC_microbe.csv`) before 5-fold CV** (shuffling labels to random noise gives `AUC = 0.856` on `DFI3y` and `0.786` on `PFI3y`; nested CV drops to `0.587` / `0.566`; available `pub19` = `0.375` / `0.536`), (2) fitting a 34-variable Cox model on `25` OS events (`EPV = 0.735`) with in-sample `survivalROC(method='KM')` and Youden cutpoint gives **`0.857` OS / `0.973` DSS 4-year KM AUC and `p = 6.8 × 10⁻¹³` from 34 Gaussian noise variables**, and (3) RM richness, Mantel coupling, and FDR-corrected taxa (`0` across Raw/Voom/Clean) are all null.
 > - **Layer 2 (Methodological Walkthrough):** Side-by-side table across `DFI3y` (`N = 105`) and `PFI3y` (`N = 182`), author-code inspection, nested CV, equalized-penalizer KM `survivalROC` 34-noise overfitting, Mantel tests (`999` perms), and rarefied richness.
 > - **Layer 3 (Technical & Reproducibility Proof):** Exact output of `reproduce_audit.py` (`audit_metrics.json`) on unmodified Poore Kraken matrices, UCSC Xena `LUSC_HiSeqV2` / survival, and `xfchow/gene_microbiota_interaction`.
+
+## Visual Summary (Key Audit Figures)
+
+### 1. Pre-Selection Leakage (Random Labels Hit 0.856) & Overparameterized Cox Collapse
+
+![1. Pre-Selection Leakage (Random Labels Hit 0.856) & Overparameterized Cox Collapse](./figures/fig1_preselection_and_cox_overfit.png)
+
+*Global pre-selection before CV inflates random labels to AUC 0.856 (DFI) and 0.786 (PFI); 34 Gaussian noise features hit in-sample 4-year KM AUCs of 0.82–0.97 while leak-free OOF collapses to 0.38–0.53.*
 
 ## Layer 1 · Plain-English Summary (For Laypeople & Decision-Makers)
 

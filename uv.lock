@@ -1152,6 +1152,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "jupyterlab" },
+    { name = "matplotlib" },
 ]
 
 [package.metadata]
@@ -1168,7 +1169,10 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "jupyterlab", specifier = ">=4.0.0" }]
+dev = [
+    { name = "jupyterlab", specifier = ">=4.0.0" },
+    { name = "matplotlib", specifier = ">=3.8.0" },
+]
 
 [[package]]
 name = "prometheus-client"

@@ -1,0 +1,9 @@
+[
+  {
+    "filename": "fig1_jaundice_and_ca19.png",
+    "title": "1. Obstructive Jaundice Stratification Drop & Continuous vs. Binary CA19-9",
+    "caption": "Core fecal signal replicates externally (DE AUC 0.784), but excluding jaundiced patients drops M1/M2 sharply (early non-jaundiced M2=0.476), and incremental value over continuous log1p(CA19-9) is non-significant (p=0.169 / 0.938).",
+    "func": "plot_jaundice_and_ca19",
+    "table_func": "table_external_specificity"
+  }
+]
