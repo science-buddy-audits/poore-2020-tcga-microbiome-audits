@@ -1,0 +1,295 @@
+{
+  "case_id": "case_08",
+  "pmcid": "PMC10072283",
+  "doi": "10.3389/fmicb.2023.1100873",
+  "linkage": {
+    "signature_benchmark_precision": 0.996377,
+    "signature_benchmark_matched": 276,
+    "signature_benchmark_known_total": 289,
+    "linked_crc_cases_with_os": 600,
+    "total_crc_cases_in_poore": 617
+  },
+  "table_s1_correlated_null_50k": {
+    "n_reported": 533,
+    "reported_min_p": 0.0067,
+    "p_min_le_00067_given_8_merges": 0.0368,
+    "p_min_le_00067_given_15_merges": 0.06052,
+    "bonferroni_15_merges": 0.1005
+  },
+  "all_pt_un_deduplicated_strategy_check": {
+    "n_samples": 1050,
+    "chi2_pam2_vs_strategy": 451.530047,
+    "p_pam2_vs_strategy": 3.350706341837027e-100
+  },
+  "cohort_filename_only": {
+    "n": 267,
+    "deaths": 53,
+    "pam2_unadj_hr": 1.171796,
+    "pam2_unadj_cox_p": 0.573048,
+    "pam2_logrank_p": 0.572492,
+    "pam2_full_adj_hr": 1.502297,
+    "pam2_full_adj_p": 0.396683,
+    "pam2_full_adj_n": 265,
+    "best_merge15_obs_min_lr_p": 0.382243,
+    "best_merge15_perm_snoop_p": 0.936667,
+    "best_merge15_full_adj_hr": 1.798953,
+    "best_merge15_full_adj_p": 0.128173,
+    "chi2_pam2_vs_platform": 173.545216,
+    "p_pam2_vs_platform": 1.244232502014857e-39,
+    "chi2_pam2_vs_strategy": 194.760753,
+    "p_pam2_vs_strategy": 2.9055426129554495e-44,
+    "phyla": {
+      "Proteobacteria": {
+        "unadj_hr": 1.160423,
+        "unadj_p": 0.598399,
+        "full_hr": 1.301451,
+        "full_p": 0.60394,
+        "n": 265
+      },
+      "Firmicutes": {
+        "unadj_hr": 0.866685,
+        "unadj_p": 0.611096,
+        "full_hr": 0.692626,
+        "full_p": 0.439393,
+        "n": 265
+      },
+      "Actinobacteria": {
+        "unadj_hr": 0.967687,
+        "unadj_p": 0.906864,
+        "full_hr": 1.105024,
+        "full_p": 0.738177,
+        "n": 265
+      },
+      "Bacteroidetes": {
+        "unadj_hr": 0.968223,
+        "unadj_p": 0.909575,
+        "full_hr": 0.638186,
+        "full_p": 0.556692,
+        "n": 265
+      }
+    }
+  },
+  "cohort_all_pt_unique_wgs_pref": {
+    "n": 577,
+    "deaths": 123,
+    "pam2_unadj_hr": 0.91025,
+    "pam2_unadj_cox_p": 0.642572,
+    "pam2_logrank_p": 0.641932,
+    "pam2_full_adj_hr": 0.665555,
+    "pam2_full_adj_p": 0.227515,
+    "pam2_full_adj_n": 563,
+    "best_merge15_obs_min_lr_p": 0.428561,
+    "best_merge15_perm_snoop_p": 0.94,
+    "best_merge15_full_adj_hr": 1.513524,
+    "best_merge15_full_adj_p": 0.184967,
+    "chi2_pam2_vs_platform": 1.118585,
+    "p_pam2_vs_platform": 0.2902233890789548,
+    "chi2_pam2_vs_strategy": 316.129367,
+    "p_pam2_vs_strategy": 1.0093104104520671e-70,
+    "phyla": {
+      "Proteobacteria": {
+        "unadj_hr": 1.065327,
+        "unadj_p": 0.730332,
+        "full_hr": 1.397547,
+        "full_p": 0.310495,
+        "n": 563
+      },
+      "Firmicutes": {
+        "unadj_hr": 0.928603,
+        "unadj_p": 0.682676,
+        "full_hr": 0.879003,
+        "full_p": 0.589684,
+        "n": 563
+      },
+      "Actinobacteria": {
+        "unadj_hr": 0.999252,
+        "unadj_p": 0.996723,
+        "full_hr": 0.939808,
+        "full_p": 0.791531,
+        "n": 563
+      },
+      "Bacteroidetes": {
+        "unadj_hr": 1.182743,
+        "unadj_p": 0.353254,
+        "full_hr": 1.150799,
+        "full_p": 0.50981,
+        "n": 563
+      }
+    }
+  },
+  "cohort_rnaseq_unique": {
+    "n": 575,
+    "deaths": 122,
+    "pam2_unadj_hr": 1.104257,
+    "pam2_unadj_cox_p": 0.654784,
+    "pam2_logrank_p": 0.653645,
+    "pam2_full_adj_hr": 0.984752,
+    "pam2_full_adj_p": 0.949899,
+    "pam2_full_adj_n": 561,
+    "best_merge15_obs_min_lr_p": 0.267036,
+    "best_merge15_perm_snoop_p": 0.816667,
+    "best_merge15_full_adj_hr": 1.337706,
+    "best_merge15_full_adj_p": 0.26513,
+    "chi2_pam2_vs_platform": 75.447817,
+    "p_pam2_vs_platform": 3.751928034696095e-18,
+    "chi2_pam2_vs_strategy": 0.0,
+    "p_pam2_vs_strategy": 1.0,
+    "phyla": {
+      "Proteobacteria": {
+        "unadj_hr": 1.261398,
+        "unadj_p": 0.216044,
+        "full_hr": 1.481116,
+        "full_p": 0.164956,
+        "n": 561
+      },
+      "Firmicutes": {
+        "unadj_hr": 0.869539,
+        "unadj_p": 0.442677,
+        "full_hr": 1.016771,
+        "full_p": 0.92962,
+        "n": 561
+      },
+      "Actinobacteria": {
+        "unadj_hr": 0.993721,
+        "unadj_p": 0.972493,
+        "full_hr": 0.959304,
+        "full_p": 0.854822,
+        "n": 561
+      },
+      "Bacteroidetes": {
+        "unadj_hr": 1.114095,
+        "unadj_p": 0.552252,
+        "full_hr": 1.168339,
+        "full_p": 0.409345,
+        "n": 561
+      }
+    }
+  },
+  "cooccurrence_network_n575": {
+    "pooled_all_phyla": {
+      "n_samples": 575,
+      "n_phyla": 37,
+      "raw_rel_pearson": {
+        "edges": 191,
+        "pos": 178,
+        "neg": 13,
+        "neg_prop": 0.068063
+      },
+      "raw_rel_spearman": {
+        "edges": 214,
+        "pos": 196,
+        "neg": 18,
+        "neg_prop": 0.084112
+      },
+      "clr_pearson": {
+        "edges": 250,
+        "pos": 98,
+        "neg": 152,
+        "neg_prop": 0.608
+      }
+    },
+    "pooled_bacteria_33phyla": {
+      "n_samples": 575,
+      "n_phyla": 33,
+      "raw_rel_pearson": {
+        "edges": 160,
+        "pos": 151,
+        "neg": 9,
+        "neg_prop": 0.05625
+      },
+      "raw_rel_spearman": {
+        "edges": 169,
+        "pos": 153,
+        "neg": 16,
+        "neg_prop": 0.094675
+      },
+      "clr_pearson": {
+        "edges": 167,
+        "pos": 64,
+        "neg": 103,
+        "neg_prop": 0.616766
+      }
+    },
+    "cluster_0_bacteria_33phyla": {
+      "n_samples": 473,
+      "n_phyla": 33,
+      "raw_rel_pearson": {
+        "edges": 171,
+        "pos": 155,
+        "neg": 16,
+        "neg_prop": 0.093567
+      },
+      "raw_rel_spearman": {
+        "edges": 178,
+        "pos": 153,
+        "neg": 25,
+        "neg_prop": 0.140449
+      },
+      "clr_pearson": {
+        "edges": 159,
+        "pos": 59,
+        "neg": 100,
+        "neg_prop": 0.628931
+      }
+    },
+    "cluster_1_bacteria_33phyla": {
+      "n_samples": 102,
+      "n_phyla": 33,
+      "raw_rel_pearson": {
+        "edges": 122,
+        "pos": 107,
+        "neg": 15,
+        "neg_prop": 0.122951
+      },
+      "raw_rel_spearman": {
+        "edges": 137,
+        "pos": 122,
+        "neg": 15,
+        "neg_prop": 0.109489
+      },
+      "clr_pearson": {
+        "edges": 126,
+        "pos": 59,
+        "neg": 67,
+        "neg_prop": 0.531746
+      }
+    }
+  },
+  "voom_snm_decontamination_n575": {
+    "voom_full": {
+      "taxa": 1795,
+      "base_rate_vs_raw_1993": 0.900652,
+      "retention_vs_voom_full_1795": 1.0,
+      "named_biomarker_genera_retained_of_9": 9,
+      "pam2_logrank_p": 0.631139
+    },
+    "voom_likely_contaminants_removed": {
+      "taxa": 1558,
+      "base_rate_vs_raw_1993": 0.781736,
+      "retention_vs_voom_full_1795": 0.867967,
+      "named_biomarker_genera_retained_of_9": 9,
+      "pam2_logrank_p": 0.186554
+    },
+    "voom_plate_center_filtering": {
+      "taxa": 1287,
+      "base_rate_vs_raw_1993": 0.64576,
+      "retention_vs_voom_full_1795": 0.716992,
+      "named_biomarker_genera_retained_of_9": 4,
+      "pam2_logrank_p": 0.575669
+    },
+    "voom_all_putative_removed": {
+      "taxa": 1411,
+      "base_rate_vs_raw_1993": 0.707978,
+      "retention_vs_voom_full_1795": 0.786072,
+      "named_biomarker_genera_retained_of_9": 4,
+      "pam2_logrank_p": 0.842988
+    },
+    "voom_most_stringent": {
+      "taxa": 176,
+      "base_rate_vs_raw_1993": 0.088309,
+      "retention_vs_voom_full_1795": 0.09805,
+      "named_biomarker_genera_retained_of_9": 1,
+      "pam2_logrank_p": 0.176184
+    }
+  }
+}

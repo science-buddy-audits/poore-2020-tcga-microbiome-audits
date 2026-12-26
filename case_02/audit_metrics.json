@@ -1,0 +1,176 @@
+{
+  "github_code_audit": {
+    "diagnostic_snm_boruta_fold_lines": [
+      [
+        34,
+        "bio.var <- model.matrix(~sample_type_samples,"
+      ],
+      [
+        44,
+        "otu_table_logcpm_snm <- snm(as.matrix(otu_table_logcpm),"
+      ],
+      [
+        117,
+        "boruta <- Boruta(sample_type_samples~.,data = data , pValue=0.05, mcAdj=T,"
+      ],
+      [
+        263,
+        "fold_test_best <- data[fold[[best_index]],]"
+      ],
+      [
+        313,
+        "fold_test_best <- data_boruta[fold[[5]],]"
+      ]
+    ],
+    "survival_snm_seed_typo_lines": [
+      [
+        210,
+        "bio.var <- model.matrix(~os+ostime,"
+      ],
+      [
+        281,
+        "ifelse(cox_result_sig$change<-0.5,\"down\",\"not\"))"
+      ],
+      [
+        304,
+        "set.seed(1046)"
+      ]
+    ],
+    "blank_list_count": 70,
+    "trailing_e_typos": [
+      "g__Aquabacteriume",
+      "g__Hoefleae",
+      "g__Azoarcuse",
+      "g__Delftiae",
+      "g__Limnobactere",
+      "g__Polaromonase",
+      "g__Phyllobacteriume",
+      "g__Propionibacteriume",
+      "g__Methyloversatilise"
+    ],
+    "mediation_loop1_hardcoded_index_lines": [
+      [
+        37,
+        "x <- data_all[,1]"
+      ],
+      [
+        39,
+        "m <- data_all[,65]"
+      ]
+    ],
+    "rmd_mediation_files_checked": {
+      "micro1_methy1_mediation-logcpm-snm.Rmd": [
+        [
+          18,
+          "load(\"D:/anlysisdata/stad-rna-filer/medication_log_snm/micro_methy_data_output_adj_logcpm-snm.Rdata\")"
+        ],
+        [
+          44,
+          "sims = 100,boot=T,boot.ci.type=\"bca\"), silent=TRUE)"
+        ],
+        [
+          70,
+          "sims = 100,boot=T,boot.ci.type=\"bca\"), silent=TRUE)"
+        ]
+      ],
+      "micro2_methy1_mediation-logcpm-snm-micr-znf.Rmd": [
+        [
+          18,
+          "load(\"D:/anlysisdata/stad-rna-filer/medication_log_snm/micro_methy_data_output_adj_logcpm-snm.Rdata\")"
+        ],
+        [
+          39,
+          "sims = 100,boot=T,boot.ci.type=\"bca\"), silent=TRUE)"
+        ],
+        [
+          64,
+          "sims = 100,boot=T,boot.ci.type=\"bca\"), silent=TRUE)"
+        ]
+      ],
+      "micro2_methy2_mediation-logcpm-snm.Rmd": [
+        [
+          18,
+          "load(\"D:/anlysisdata/stad-rna-filer/medication_log_snm/micro_methy_data_output_adj_logcpm-snm.Rdata\")"
+        ],
+        [
+          39,
+          "sims = 100,boot=T,boot.ci.type=\"bca\"), silent=TRUE)"
+        ],
+        [
+          64,
+          "sims = 100,boot=T,boot.ci.type=\"bca\"), silent=TRUE)"
+        ]
+      ],
+      "micro3_methy1_mediation-logcpm-snm.Rmd": [
+        [
+          18,
+          "load(\"D:/anlysisdata/stad-rna-filer/medication_log_snm/micro_methy_data_output_adj_logcpm-snm.Rdata\")"
+        ],
+        [
+          39,
+          "sims = 100,boot=T,boot.ci.type=\"bca\"), silent=TRUE)"
+        ],
+        [
+          64,
+          "sims = 100,boot=T,boot.ci.type=\"bca\"), silent=TRUE)"
+        ]
+      ],
+      "micro3_methy2_mediation-logcpm-snm.Rmd": [
+        [
+          18,
+          "load(\"D:/anlysisdata/stad-rna-filer/medication_log_snm/micro_methy_data_output_adj_logcpm-snm.Rdata\")"
+        ],
+        [
+          37,
+          "sims = 100,boot=T,boot.ci.type=\"bca\"), silent=TRUE)"
+        ],
+        [
+          62,
+          "sims = 100,boot=T,boot.ci.type=\"bca\"), silent=TRUE)"
+        ]
+      ]
+    }
+  },
+  "tcga_stad_empirical_audit": {
+    "n_total": 448,
+    "n_pt": 411,
+    "n_nt": 37,
+    "n_nt_tss_sites": 6,
+    "n_pairs": 34,
+    "n_bacteria_genera": 1524,
+    "tss_mean_r2": 0.1699,
+    "ptnt_mean_r2": 0.0076,
+    "tss_mean_adj_r2": 0.129,
+    "ptnt_mean_adj_r2": 0.0053,
+    "tss_to_ptnt_adj_r2_ratio": 24.2,
+    "n_pt_tss_ge5": 392,
+    "tss_dead_chi2": 39.35,
+    "tss_dead_p": 4.612e-05,
+    "tss_stage4_chi2": 69.12,
+    "tss_stage4_p": 1.798e-10,
+    "unpaired_shannon_pt_med": 2.551,
+    "unpaired_shannon_nt_med": 2.512,
+    "unpaired_shannon_p": 0.4225,
+    "unpaired_obs_pt_med": 1070.0,
+    "unpaired_obs_nt_med": 980.0,
+    "unpaired_obs_p": 0.0055,
+    "paired_shannon_pt_med": 2.811,
+    "paired_shannon_nt_med": 2.521,
+    "paired_shannon_p": 0.1293,
+    "paired_obs_pt_med": 1038.5,
+    "paired_obs_nt_med": 996.5,
+    "paired_obs_p": 0.8652,
+    "auc_stratified5f_rf": 0.802,
+    "auc_tss_groupkfold_rf": 0.625,
+    "tss_groupkfold_nt_per_fold": [
+      14,
+      0,
+      9,
+      13,
+      1
+    ],
+    "auc_paired_l2_lr": 0.826,
+    "noise_sim_clean_auc": 0.504,
+    "noise_sim_presplit_leaked_auc": 0.608
+  }
+}

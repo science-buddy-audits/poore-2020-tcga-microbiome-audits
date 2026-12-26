@@ -1,0 +1,22 @@
+[project]
+name = "poore-2020-tcga-microbiome-audits"
+version = "0.1.0"
+description = "Poore et al. (2020) TCGA Microbiome Reproducibility Audits"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "lifelines==0.30.3",
+    "numpy==1.26.4",
+    "openpyxl==3.1.5",
+    "pandas==2.2.0",
+    "pypdf==6.1.1",
+    "rdata==1.1.0",
+    "scikit-learn==1.7.0",
+    "scipy==1.16.0",
+    "statsmodels==0.15.0",
+]
+
+[dependency-groups]
+dev = [
+    "jupyterlab>=4.0.0",
+]

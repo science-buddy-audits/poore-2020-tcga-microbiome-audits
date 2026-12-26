@@ -1,0 +1,396 @@
+{
+  "case_id": "case_09",
+  "pmcid": "PMC8962034",
+  "doi": "10.1186/s12935-022-02554-6",
+  "cohort_and_table1": {
+    "n_total_primary": 691,
+    "n_rna": 519,
+    "n_rna_oral": 314,
+    "n_rna_non_oral": 205,
+    "n_wgs": 172,
+    "n_wgs_oral": 115,
+    "n_wgs_non_oral": 57,
+    "wgs_unique_patients": 157,
+    "wgs_in_rnaseq_overlap_patients": 157,
+    "wgs_in_rnaseq_overlap_frac": 1.0,
+    "wgs_duplicate_aliquots": 15,
+    "wgs_non_oral_female_count": 6,
+    "wgs_gender_chi2_p": 0.0009704428110619919,
+    "wgs_gender_zero_female_misprint_chi2_p": 2.3717355264882154e-06,
+    "rna_path_stage_p_excl_na": 0.135677,
+    "rna_path_stage_p_incl_na": 6.171141148202432e-07,
+    "wgs_path_stage_p_excl_na": 0.306374,
+    "wgs_path_stage_p_incl_na": 2.9308165298426413e-05,
+    "table3_david_pct_as_pvalue_max_abs_err": 4.7438750705453e-09
+  },
+  "microbial_models_adjusted": {
+    "RNA-Seq": {
+      "Fusobacterium": {
+        "raw_tss_mwu_p": 1.8046650738146038e-06,
+        "clr_hc_beta": 0.721441,
+        "clr_hc_p": 1.6576873252639652e-06,
+        "clr_hct_beta": 0.699796,
+        "clr_hct_p": 1.2311320274048999e-05,
+        "log1p_tss_hct_beta": 0.71411,
+        "log1p_tss_hct_p": 6.436080349033781e-05,
+        "voom_hct_beta": 1.086476,
+        "voom_hct_p": 2.9065585381154574e-06,
+        "hpv_le5_diff": 0.693078,
+        "hpv_le5_p": 0.009975735154594214,
+        "hpv_le5_n": 157
+      },
+      "Leptotrichia": {
+        "raw_tss_mwu_p": 0.0009865476118804742,
+        "clr_hc_beta": 0.500426,
+        "clr_hc_p": 5.863619605047427e-07,
+        "clr_hct_beta": 0.477551,
+        "clr_hct_p": 9.078727725410931e-06,
+        "log1p_tss_hct_beta": 0.497711,
+        "log1p_tss_hct_p": 0.0002375692793918471,
+        "voom_hct_beta": 0.765148,
+        "voom_hct_p": 1.478793862128674e-06,
+        "hpv_le5_diff": 0.525998,
+        "hpv_le5_p": 0.012120153867685605,
+        "hpv_le5_n": 157
+      },
+      "Selenomonas": {
+        "raw_tss_mwu_p": 0.0030364974884013337,
+        "clr_hc_beta": 0.369395,
+        "clr_hc_p": 0.00013212449391222312,
+        "clr_hct_beta": 0.396137,
+        "clr_hct_p": 0.00010548454341365456,
+        "log1p_tss_hct_beta": 0.439961,
+        "log1p_tss_hct_p": 0.0014567272301109538,
+        "voom_hct_beta": 0.683786,
+        "voom_hct_p": 3.2562118412639046e-05,
+        "hpv_le5_diff": 0.10691,
+        "hpv_le5_p": 0.8592970090922855,
+        "hpv_le5_n": 157
+      },
+      "Treponema": {
+        "raw_tss_mwu_p": 0.0016954919945097696,
+        "clr_hc_beta": 0.396081,
+        "clr_hc_p": 0.000422574522361732,
+        "clr_hct_beta": 0.401889,
+        "clr_hct_p": 0.0008209880516583826,
+        "log1p_tss_hct_beta": 0.409241,
+        "log1p_tss_hct_p": 0.003329333936212623,
+        "voom_hct_beta": 0.64825,
+        "voom_hct_p": 0.00020962485413636954,
+        "hpv_le5_diff": 0.449206,
+        "hpv_le5_p": 0.04908343034846753,
+        "hpv_le5_n": 157
+      },
+      "Clostridium": {
+        "raw_tss_mwu_p": 3.807916524925726e-07,
+        "clr_hc_beta": -0.252808,
+        "clr_hc_p": 8.762000458624914e-05,
+        "clr_hct_beta": -0.251316,
+        "clr_hct_p": 0.00020510895806057314,
+        "log1p_tss_hct_beta": -0.247351,
+        "log1p_tss_hct_p": 0.01619698104994296,
+        "voom_hct_beta": -0.298762,
+        "voom_hct_p": 0.002227641844822656,
+        "hpv_le5_diff": -0.061209,
+        "hpv_le5_p": 0.20044775377037582,
+        "hpv_le5_n": 157
+      },
+      "Pseudoalteromonas": {
+        "raw_tss_mwu_p": 0.0004063396978525809,
+        "clr_hc_beta": -0.130204,
+        "clr_hc_p": 0.001983224051399283,
+        "clr_hct_beta": -0.117616,
+        "clr_hct_p": 0.006286602658277155,
+        "log1p_tss_hct_beta": -0.113722,
+        "log1p_tss_hct_p": 0.09714955340291044,
+        "voom_hct_beta": -0.105891,
+        "voom_hct_p": 0.03366991608528443,
+        "hpv_le5_diff": -0.152672,
+        "hpv_le5_p": 0.06969699005206309,
+        "hpv_le5_n": 157
+      }
+    },
+    "WGS": {
+      "Fusobacterium": {
+        "raw_tss_mwu_p": 1.3386610184538079e-06,
+        "clr_hc_beta": 1.728675,
+        "clr_hc_p": 0.0044195247273735505,
+        "clr_hct_beta": 1.831272,
+        "clr_hct_p": 0.001887615425555714,
+        "log1p_tss_hct_beta": 1.938996,
+        "log1p_tss_hct_p": 0.0014000663585313601,
+        "voom_hct_beta": 2.723513,
+        "voom_hct_p": 0.0020419074159886068,
+        "hpv_le5_diff": 1.076065,
+        "hpv_le5_p": 0.16379435314828195,
+        "hpv_le5_n": 102,
+        "wgs_dedup_n157_clr_hct_beta": 1.576968,
+        "wgs_dedup_n157_clr_hct_p": 0.008583036911882991
+      },
+      "Leptotrichia": {
+        "raw_tss_mwu_p": 1.7792988494793073e-07,
+        "clr_hc_beta": 1.103772,
+        "clr_hc_p": 2.934934138662989e-05,
+        "clr_hct_beta": 1.072127,
+        "clr_hct_p": 0.0003523490671090843,
+        "log1p_tss_hct_beta": 1.17581,
+        "log1p_tss_hct_p": 0.0001698995444627736,
+        "voom_hct_beta": 1.62948,
+        "voom_hct_p": 0.00035198253023549096,
+        "hpv_le5_diff": 1.021001,
+        "hpv_le5_p": 0.04339658074490719,
+        "hpv_le5_n": 102,
+        "wgs_dedup_n157_clr_hct_beta": 1.007455,
+        "wgs_dedup_n157_clr_hct_p": 0.0035475213636083397
+      },
+      "Selenomonas": {
+        "raw_tss_mwu_p": 3.0896016673962795e-06,
+        "clr_hc_beta": 0.85677,
+        "clr_hc_p": 0.011777510727302189,
+        "clr_hct_beta": 0.828838,
+        "clr_hct_p": 0.01361019380188229,
+        "log1p_tss_hct_beta": 0.909045,
+        "log1p_tss_hct_p": 0.009434384009767819,
+        "voom_hct_beta": 1.287169,
+        "voom_hct_p": 0.011277266075507131,
+        "hpv_le5_diff": 0.974728,
+        "hpv_le5_p": 0.03912699186177855,
+        "hpv_le5_n": 102,
+        "wgs_dedup_n157_clr_hct_beta": 0.868798,
+        "wgs_dedup_n157_clr_hct_p": 0.02052706876359696
+      },
+      "Treponema": {
+        "raw_tss_mwu_p": 0.0002032826964665631,
+        "clr_hc_beta": 1.139202,
+        "clr_hc_p": 0.0015121652559097667,
+        "clr_hct_beta": 1.10999,
+        "clr_hct_p": 0.004256181921621591,
+        "log1p_tss_hct_beta": 1.223864,
+        "log1p_tss_hct_p": 0.0029905616474160813,
+        "voom_hct_beta": 1.682648,
+        "voom_hct_p": 0.0041879158504480275,
+        "hpv_le5_diff": 1.578648,
+        "hpv_le5_p": 0.014645121887518653,
+        "hpv_le5_n": 102,
+        "wgs_dedup_n157_clr_hct_beta": 0.974717,
+        "wgs_dedup_n157_clr_hct_p": 0.03683757896799248
+      },
+      "Clostridium": {
+        "raw_tss_mwu_p": 0.007569427006999211,
+        "clr_hc_beta": -0.06747,
+        "clr_hc_p": 0.29903930176716276,
+        "clr_hct_beta": -0.090639,
+        "clr_hct_p": 0.15550625923180497,
+        "log1p_tss_hct_beta": 0.033727,
+        "log1p_tss_hct_p": 0.7251030889622496,
+        "voom_hct_beta": -0.051686,
+        "voom_hct_p": 0.5150331041691929,
+        "hpv_le5_diff": -0.119164,
+        "hpv_le5_p": 0.5416899543908509,
+        "hpv_le5_n": 102,
+        "wgs_dedup_n157_clr_hct_beta": -0.091162,
+        "wgs_dedup_n157_clr_hct_p": 0.24212204401465182
+      },
+      "Pseudoalteromonas": {
+        "raw_tss_mwu_p": 5.1226712931369377e-05,
+        "clr_hc_beta": -0.0506,
+        "clr_hc_p": 0.2511847144429519,
+        "clr_hct_beta": -0.107352,
+        "clr_hct_p": 0.011554063838153238,
+        "log1p_tss_hct_beta": 0.017257,
+        "log1p_tss_hct_p": 0.8379520151364241,
+        "voom_hct_beta": -0.075803,
+        "voom_hct_p": 0.23400975735569862,
+        "hpv_le5_diff": -0.201923,
+        "hpv_le5_p": 0.5763745146874556,
+        "hpv_le5_n": 102,
+        "wgs_dedup_n157_clr_hct_beta": -0.104617,
+        "wgs_dedup_n157_clr_hct_p": 0.021987419880309087
+      }
+    }
+  },
+  "artifact_diagnostics": {
+    "clostridium_vs_hpv_hnsc_wgs_spearman_r": 0.775246,
+    "clostridium_vs_hpv_hnsc_wgs_p": 9.487167773576341e-36,
+    "clostridium_vs_hpv_hnsc_rna_spearman_r": 0.463794,
+    "clostridium_vs_hpv_hnsc_rna_p": 4.8361368240374747e-29,
+    "pan_tcga_wgs_hpv_ge100_n": 119,
+    "pan_tcga_wgs_clostridium_hpv_r2": 0.659944,
+    "pan_tcga_wgs_clostridium_hpv_p": 3.556511318437372e-29,
+    "wgs_pseudoalteromonas_center_r2": 0.42637,
+    "wgs_pseudoalteromonas_center_p": 2.566011955880861e-19,
+    "wgs_pseudoalteromonas_dup_cross_center_pairs": 14,
+    "wgs_pseudoalteromonas_dup_median_baylor_broad_cpm": 21814.240028,
+    "wgs_pseudoalteromonas_dup_median_harvard_mda_cpm": 11872.556097,
+    "wgs_pseudoalteromonas_dup_median_fold_cpm": 2.178054,
+    "wgs_pseudoalteromonas_dup_max_fold_cpm": 25.727954,
+    "wgs_pseudoalteromonas_dup_wilcoxon_p": 0.001220703125,
+    "matched_tumor_vs_normal_external_check": {
+      "rna_pairs": 43,
+      "rna_voom_p": {
+        "Fusobacterium": 0.569879,
+        "Leptotrichia": 0.843677,
+        "Selenomonas": 0.957116,
+        "Treponema": 0.769638,
+        "Clostridium": 0.96664,
+        "Pseudoalteromonas": 0.246668
+      },
+      "rna_tss_p": {
+        "Fusobacterium": 0.890693,
+        "Leptotrichia": 0.843677,
+        "Selenomonas": 0.537762,
+        "Treponema": 0.995233,
+        "Clostridium": 0.34061,
+        "Pseudoalteromonas": 0.405142
+      },
+      "wgs_pairs": 24,
+      "wgs_voom_p": {
+        "Fusobacterium": 0.11396121978759766,
+        "Leptotrichia": 0.47316575050354004,
+        "Selenomonas": 0.28966712951660156,
+        "Treponema": 0.0012379884719848633,
+        "Clostridium": 0.004810690879821777,
+        "Pseudoalteromonas": 0.0006498098373413086
+      },
+      "wgs_tss_p": {
+        "Fusobacterium": 0.060427069664001465,
+        "Leptotrichia": 0.45587432384490967,
+        "Selenomonas": 0.6634435653686523,
+        "Treponema": 0.005897641181945801,
+        "Clostridium": 0.7898378372192383,
+        "Pseudoalteromonas": 0.27681541442871094
+      }
+    },
+    "poore_voom_tier_retention": {
+      "Voom-Full": {
+        "retained": 6,
+        "total_taxa": 1795,
+        "base_rate": 0.900652,
+        "genera": [
+          "Fusobacterium",
+          "Leptotrichia",
+          "Selenomonas",
+          "Treponema",
+          "Clostridium",
+          "Pseudoalteromonas"
+        ]
+      },
+      "Likely-Contam-Rem": {
+        "retained": 5,
+        "total_taxa": 1558,
+        "base_rate": 0.781736,
+        "genera": [
+          "Fusobacterium",
+          "Leptotrichia",
+          "Selenomonas",
+          "Treponema",
+          "Clostridium"
+        ]
+      },
+      "Plate-Ctr-Filt": {
+        "retained": 6,
+        "total_taxa": 1287,
+        "base_rate": 0.64576,
+        "genera": [
+          "Fusobacterium",
+          "Leptotrichia",
+          "Selenomonas",
+          "Treponema",
+          "Clostridium",
+          "Pseudoalteromonas"
+        ]
+      },
+      "All-Putative-Rem": {
+        "retained": 2,
+        "total_taxa": 1411,
+        "base_rate": 0.707978,
+        "genera": [
+          "Selenomonas",
+          "Treponema"
+        ]
+      },
+      "Most-Stringent": {
+        "retained": 0,
+        "total_taxa": 176,
+        "base_rate": 0.088309,
+        "genera": []
+      }
+    }
+  },
+  "host_pathway_correlations": {
+    "n_matched_rna_oral": 314,
+    "n_matched_rna_non_oral": 205,
+    "oral_pos_12_raw": {
+      "med_r": 0.285745,
+      "fdr_hits": 12,
+      "n_set": 12,
+      "fdr_frac": 1.0,
+      "tot_fdr": 1217,
+      "enr_p": 1.7889117085497847e-15
+    },
+    "oral_pos_12_clr_adj": {
+      "med_r": 0.289641,
+      "fdr_hits": 12,
+      "n_set": 12,
+      "fdr_frac": 1.0,
+      "tot_fdr": 1317,
+      "enr_p": 4.633727895866969e-15
+    },
+    "oral_pos_12_voom_adj": {
+      "med_r": 0.283054,
+      "fdr_hits": 12,
+      "n_set": 12,
+      "fdr_frac": 1.0,
+      "tot_fdr": 1161,
+      "enr_p": 1.0137834154369815e-15
+    },
+    "non_oral_pos_56_raw": {
+      "med_r": 0.317064,
+      "fdr_hits": 55,
+      "n_set": 56,
+      "fdr_frac": 0.982143,
+      "tot_fdr": 5365,
+      "enr_p": 2.9941860306955302e-31
+    },
+    "non_oral_pos_56_clr_adj": {
+      "med_r": 0.126293,
+      "fdr_hits": 3,
+      "n_set": 56,
+      "fdr_frac": 0.053571,
+      "tot_fdr": 65,
+      "enr_p": 0.0007448652410247433
+    },
+    "non_oral_pos_56_voom_adj": {
+      "med_r": 0.1117,
+      "fdr_hits": 3,
+      "n_set": 56,
+      "fdr_frac": 0.053571,
+      "tot_fdr": 146,
+      "enr_p": 0.007416492952822974
+    },
+    "non_oral_neg_97_raw": {
+      "med_r": -0.334302,
+      "fdr_hits": 95,
+      "n_set": 97,
+      "fdr_frac": 0.979381,
+      "tot_fdr": 3789,
+      "enr_p": 2.2814874466014404e-67
+    },
+    "non_oral_neg_97_clr_adj": {
+      "med_r": -0.14702,
+      "fdr_hits": 3,
+      "n_set": 97,
+      "fdr_frac": 0.030928,
+      "tot_fdr": 23,
+      "enr_p": 0.00016906485891881855
+    },
+    "non_oral_neg_97_voom_adj": {
+      "med_r": -0.169426,
+      "fdr_hits": 10,
+      "n_set": 97,
+      "fdr_frac": 0.103093,
+      "tot_fdr": 117,
+      "enr_p": 2.028449620463122e-10
+    }
+  }
+}
