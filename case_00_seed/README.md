@@ -27,32 +27,6 @@
 > - **Layer 2 (Methodological Walkthrough):** Side-by-side table of supervised Voom-SNM leakage, batch variance (with ANOVA degrees of freedom & adjusted R²), leak-free cross-center/same-specimen transfer, and paired same-tumor RNA-vs-WGS concordance.
 > - **Layer 3 (Technical & Reproducibility Proof):** Exact output of `deliverables/m3_poore_case_00_seed_dossier/reproduce_audit.py` (`audit_metrics.json`), verified byte-identical across repeat runs.
 
-## Visual Summary (Key Audit Figures)
-
-### 1. Supervised Voom-SNM Target Leakage (Spike-Ins & Raw-Zero Cells)
-
-![1. Supervised Voom-SNM Target Leakage (Spike-Ins & Raw-Zero Cells)](./figures/fig1_voom_leakage.png)
-
-*3 synthetic spike-in controls alone classify 32 cancers (MCC 0.553; UNC 0.468 vs library-size 0.011), and Voom values at exact raw-zero cells beat true binary presence/absence.*
-
-### 2. Sequencing-Center & Assay Batch Dominance
-
-![2. Sequencing-Center & Assay Batch Dominance](./figures/fig2_batch_variance.png)
-
-*Median one-way ANOVA R² on Kraken-Raw log1p counts: technical batch exceeds cancer type for 78.8% of genera within WGS and 92.2% across all 17,625 samples.*
-
-### 3. Cross-Center (WGS LOCO) & Same-Patient Cross-Assay Collapse
-
-![3. Cross-Center (WGS LOCO) & Same-Patient Cross-Assay Collapse](./figures/fig3_transfer_collapse.png)
-
-*In-distribution WGS CV (MCC 0.67–0.76) collapses to near-zero when holding out sequencing centers or transferring from RNA-Seq to WGS DNA of the exact same patients.*
-
-### 4. Paired HNSC Positive Controls vs. Pan-Cancer Median & Filtering Inversion
-
-![4. Paired HNSC Positive Controls vs. Pan-Cancer Median & Filtering Inversion](./figures/fig4_positive_controls.png)
-
-*Real pathogens (Fusobacterium ρ=+0.811, HPV ρ=+0.506) replicate across paired RNA-Seq & WGS in raw counts, yet the genome-wide median is +0.0033 and stringent tiers drop both pathogens while keeping synthetic spike-ins.*
-
 ## Layer 1 · Plain-English Summary (For Laypeople & Decision-Makers)
 
 Poore et al. (2020) scanned `18,116` TCGA tumor and blood sequencing files (`17,625` samples after QC across `32` cancer types and `10,183` patients; `12,976` RNA-Seq and `4,649` WGS) with Kraken and a bacterial subset (`13,517` samples) with SHOGUN, applied supervised Voom-SNM batch correction, and reported near-perfect pan-cancer microbial classification. The paper was formally retracted on June 26, 2024 (`doi:10.1038/s41586-024-07656-x`), yet its pre-computed CSV matrices remain widely reused in unretracted downstream papers. Re-auditing the unmodified matrices directly shows four mechanical failure modes:
@@ -61,6 +35,12 @@ Poore et al. (2020) scanned `18,116` TCGA tumor and blood sequencing files (`17,
 2. **Sequencing-center and assay batch effects dominate raw microbial counts despite having far fewer degrees of freedom:** In TCGA RNA-Seq, **0 of 32** cancer types were sequenced at more than one center, making center and cancer type structurally confounded. Even within **WGS alone** (`N = 4,649`, where `18/24` cancer types span multiple centers), `6` sequencing centers explain more variance than `24` cancer types for **78.80%** of active genera (median one-way R² = **0.2799** / adj R² **0.2792** for center vs. **0.1632** / adj R² **0.1590** for cancer type). Across all `17,625` samples, `18` technical batch combinations (`center | strategy | platform`) exceed `32` cancer types for **92.17%** of genera (median R² = **0.3518** / adj R² **0.3512** vs. **0.1024** / adj R² **0.1008**).
 3. **Classifiers collapse across sequencing centers and across assays of the exact same physical specimens:** Within WGS, 3-fold patient-grouped CV achieves **MCC = 0.6886** (`Kraken-Raw`), **0.6721** (`Kraken-Voom-SNM-All-Putative`), and **0.7642** (`SHOGUN-Voom-SNM-Quantile`). Holding out sequencing centers (patient-disjoint WGS-only LOCO across 18 multi-center cancers, excluding held-out center patients from training) drops performance to **MCC = 0.0077**, **0.0231**, and **0.0922**, respectively. Training on RNA-Seq and testing on WGS DNA from the **exact same physical tissue specimens** (`sample_uuid` match, `N = 2,382` Kraken / `1,575` SHOGUN) collapses to **MCC = −0.0115** (`Kraken-Raw`), **0.0224** (`Kraken-All-Putative`), and **0.0760** (`SHOGUN-Voom`), matching same-patient `case_uuid` transfer (`−0.0094`, `0.0178`, `0.0784`).
 4. **Paired same-tumor RNA-Seq and WGS agree on known pathogens, not on the pan-cancer matrix—and stringent filtering deletes the real pathogens:** Across `157` `TCGA-HNSC` primary tumors profiled by both RNA-Seq and WGS, known tumor-associated microbes replicate cleanly in raw log-CPM (`Alphapapillomavirus`/HPV ρ = **+0.5059**, p = 1.40×10⁻¹¹; `Fusobacterium` ρ = **+0.8107**, p = 7.20×10⁻³⁸). Across all `1,406` biological genera in `All-Putative` (`1,411` total columns minus `5` synthetic spike-ins), however, the median raw paired RNA-vs-WGS correlation is **ρ = +0.0033** (only **5.03%** > 0.2), while Voom-SNM artificially lifts the median to **ρ = +0.1141** (**19.06%** > 0.2). Worse, `All-Putative` drops `Fusobacterium` while keeping **5/5** synthetic spike-ins, and `Most-Stringent` (`176` features, `8.83%` of raw) drops **both** `Alphapapillomavirus` and `Fusobacterium` while retaining **3/5** synthetic spike-ins.
+
+### Figure 1 · Plain-English Summary: Why the Model Fails Real-World Tests
+
+![Figure 1 · Plain-English Summary: Why the Model Fails Real-World Tests](./figures/fig1_layer1_plain_english.png)
+
+*On the same sequencing centers, accuracy looks high (70.5%), yet 3 fake synthetic control columns alone score 57.4%. When tested on a held-out center (6.8%) or on DNA from the exact same patients (4.4%), accuracy collapses to the library-size floor (6.9%).*
 
 > [!NOTE]
 > **What This Means for Downstream Studies (Cases 01–09 & Negative Controls 10–11)**
@@ -88,6 +68,18 @@ All diagnostics below were executed offline on the unmodified Poore et al. (2020
 - **WGS (`N = 4,649`):** `18/24` cancer types span ≥2 sequencing centers; patient-disjoint WGS LOCO drops Kraken-Raw MCC from `0.6886` to `0.0077` and Kraken Voom-SNM All-Putative from `0.6721` to `0.0231`.
 - **Multi-sample patients:** `37.87%` of the `10,183` unique patients contribute ≥2 samples across tissue/blood or RNA/WGS, so ungrouped random CV leaks patient identity across folds.
 
+### Figure 2 · Supervised Voom-SNM Leakage & Technical Batch Dominance
+
+![Figure 2 · Supervised Voom-SNM Leakage & Technical Batch Dominance](./figures/fig2_layer2_leakage_and_batch.png)
+
+*Left: Voom values at exact raw-zero cells alone beat true binary presence/absence, and 3 synthetic spike-ins score MCC 0.468 even within a single center (UNC). Right: Technical batch exceeds cancer type for 78.8% of genera in WGS and 92.2% overall.*
+
+### Figure 3 · Cross-Center (WGS LOCO) & Cross-Assay Collapse Across All 3 Matrices
+
+![Figure 3 · Cross-Center (WGS LOCO) & Cross-Assay Collapse Across All 3 Matrices](./figures/fig3_layer2_transfer_collapse.png)
+
+*In-distribution WGS CV (MCC 0.67–0.76) collapses to near-zero under patient-disjoint WGS LOCO and same-patient/same-specimen RNA → WGS across Kraken-Raw, Kraken-Voom All-Putative, and SHOGUN-Voom.*
+
 ## Layer 3 · Technical & Reproducibility Proof (For Domain Specialists)
 
 Every metric is deterministically reproduced offline via `python3 -B deliverables/m3_poore_case_00_seed_dossier/reproduce_audit.py` on unmodified `data_raw/poore_tcga/` CSVs (`audit_metrics.json` SHA-256 `76adebbe7090beec161be09be7127e086b47470baa8912ada3af2450610ec3db`).
@@ -108,3 +100,9 @@ Every metric is deterministically reproduced offline via `python3 -B deliverable
 ### 4. Paired Same-Tumor RNA-Seq vs. WGS DNA Concordance (`TCGA-HNSC`, `n = 157`)
 - **Genome-wide (`1,406` biological `All-Putative` genera):** Raw log-CPM (`1,351` finite) median Spearman ρ = `0.0033` (`5.03%` > 0.2); `Voom-SNM-All-Putative` median ρ = `0.1141` (`19.06%` > 0.2).
 - **Positive controls:** `Alphapapillomavirus` raw ρ = `0.5059` (p = `1.399e-11`), Voom-Full ρ = `0.5232` (p = `2.075e-12`), Voom-All-Putative ρ = `0.5263` (p = `1.446e-12`), `Most-Stringent` = `False`. `Fusobacterium` raw ρ = `0.8107` (p = `7.195e-38`), Voom-Full ρ = `0.8462` (p = `3.25e-44`), `All-Putative` = `False`, `Most-Stringent` = `False`.
+
+### Figure 4 · Per-Center WGS LOCO & Paired HNSC Positive Controls
+
+![Figure 4 · Per-Center WGS LOCO & Paired HNSC Positive Controls](./figures/fig4_layer3_technical_diagnostics.png)
+
+*Left: Held-out center MCC collapses across every major TCGA WGS center (Harvard, Broad, WashU, MD Anderson IACS, Baylor). Right: Known pathogens (Fusobacterium ρ=+0.811, HPV ρ=+0.506) replicate across paired RNA-Seq & WGS while the genome-wide median is +0.0033.*

@@ -1,30 +1,34 @@
 [
   {
-    "filename": "fig1_voom_leakage.png",
-    "title": "1. Supervised Voom-SNM Target Leakage (Spike-Ins & Raw-Zero Cells)",
-    "caption": "3 synthetic spike-in controls alone classify 32 cancers (MCC 0.553; UNC 0.468 vs library-size 0.011), and Voom values at exact raw-zero cells beat true binary presence/absence.",
-    "func": "plot_voom_leakage",
-    "table_func": "table_voom_leakage"
-  },
-  {
-    "filename": "fig2_batch_variance.png",
-    "title": "2. Sequencing-Center & Assay Batch Dominance",
-    "caption": "Median one-way ANOVA R\u00b2 on Kraken-Raw log1p counts: technical batch exceeds cancer type for 78.8% of genera within WGS and 92.2% across all 17,625 samples.",
-    "func": "plot_batch_variance",
+    "layer": 1,
+    "filename": "fig1_layer1_plain_english.png",
+    "title": "Figure 1 \u00b7 Plain-English Summary: Why the Model Fails Real-World Tests",
+    "caption": "On the same sequencing centers, accuracy looks high (70.5%), yet 3 fake synthetic control columns alone score 57.4%. When tested on a held-out center (6.8%) or on DNA from the exact same patients (4.4%), accuracy collapses to the library-size floor (6.9%).",
+    "func": "plot_layer1_plain_english",
     "table_func": ""
   },
   {
-    "filename": "fig3_transfer_collapse.png",
-    "title": "3. Cross-Center (WGS LOCO) & Same-Patient Cross-Assay Collapse",
-    "caption": "In-distribution WGS CV (MCC 0.67\u20130.76) collapses to near-zero when holding out sequencing centers or transferring from RNA-Seq to WGS DNA of the exact same patients.",
-    "func": "plot_transfer_collapse",
+    "layer": 2,
+    "filename": "fig2_layer2_leakage_and_batch.png",
+    "title": "Figure 2 \u00b7 Supervised Voom-SNM Leakage & Technical Batch Dominance",
+    "caption": "Left: Voom values at exact raw-zero cells alone beat true binary presence/absence, and 3 synthetic spike-ins score MCC 0.468 even within a single center (UNC). Right: Technical batch exceeds cancer type for 78.8% of genera in WGS and 92.2% overall.",
+    "func": "plot_layer2_leakage_and_batch",
     "table_func": ""
   },
   {
-    "filename": "fig4_positive_controls.png",
-    "title": "4. Paired HNSC Positive Controls vs. Pan-Cancer Median & Filtering Inversion",
-    "caption": "Real pathogens (Fusobacterium \u03c1=+0.811, HPV \u03c1=+0.506) replicate across paired RNA-Seq & WGS in raw counts, yet the genome-wide median is +0.0033 and stringent tiers drop both pathogens while keeping synthetic spike-ins.",
-    "func": "plot_positive_controls",
+    "layer": 2,
+    "filename": "fig3_layer2_transfer_collapse.png",
+    "title": "Figure 3 \u00b7 Cross-Center (WGS LOCO) & Cross-Assay Collapse Across All 3 Matrices",
+    "caption": "In-distribution WGS CV (MCC 0.67\u20130.76) collapses to near-zero under patient-disjoint WGS LOCO and same-patient/same-specimen RNA \u2192 WGS across Kraken-Raw, Kraken-Voom All-Putative, and SHOGUN-Voom.",
+    "func": "plot_layer2_transfer_collapse",
+    "table_func": ""
+  },
+  {
+    "layer": 3,
+    "filename": "fig4_layer3_technical_diagnostics.png",
+    "title": "Figure 4 \u00b7 Per-Center WGS LOCO & Paired HNSC Positive Controls",
+    "caption": "Left: Held-out center MCC collapses across every major TCGA WGS center (Harvard, Broad, WashU, MD Anderson IACS, Baylor). Right: Known pathogens (Fusobacterium \u03c1=+0.811, HPV \u03c1=+0.506) replicate across paired RNA-Seq & WGS while the genome-wide median is +0.0033.",
+    "func": "plot_layer3_technical_diagnostics",
     "table_func": "table_decontamination_tiers"
   }
 ]
