@@ -1,16 +1,26 @@
 [
   {
-    "filename": "fig1_smote_and_zero_leakage.png",
-    "title": "1. Pre-CV SMOTE Inflation & SHOGUN Voom Raw-Zero Leakage",
-    "caption": "Removing pre-CV SMOTE collapses Table 2 kNN (0.804\u21920.363 Kraken-Raw; 0.889\u21920.562 SHOGUN-Voom), while Voom values at exact raw-zero cells alone achieve MCC 0.774.",
-    "func": "plot_smote_and_zero_leakage",
+    "layer": 1,
+    "filename": "fig1_layer1_plain_english.png",
+    "title": "Figure 1 \u00b7 Plain-English Summary: Leakage Inflation & Real-World Collapse",
+    "caption": "Chen et al.'s #1 SHOGUN model drops from 0.89 to 0.56 once pre-CV oversampling is removed; empty raw-zero cells alone score 0.77, while held-out hospitals (0.07) and same-patient RNA \u2192 DNA (0.03) collapse near the read-count floor (0.01).",
+    "func": "plot_layer1_plain_english",
     "table_func": ""
   },
   {
-    "filename": "fig2_transfer_collapse.png",
-    "title": "2. Cross-Center (WGS LOCO) & Same-Patient Cross-Assay Collapse",
-    "caption": "Both Kraken-Raw and SHOGUN-Voom collapse to near-chance across held-out sequencing centers and across RNA-Seq vs. WGS DNA of the exact same patients.",
-    "func": "plot_transfer_collapse",
+    "layer": 2,
+    "filename": "fig2_layer2_smote_and_zero_leakage.png",
+    "title": "Figure 2 \u00b7 Pre-CV SMOTE Inflation & SHOGUN-Voom Raw-Zero Leakage",
+    "caption": "Left: Leak-free 3-fold GroupCase CV drops Table 2 kNN by \u22120.441 (Kraken-Raw) and \u22120.327 (SHOGUN-Voom), reversing SHOGUN's winning algorithm. Right: Voom values at exact raw-zero cells (85.9% of cells) score MCC 0.774 vs. 0.558 for raw binary presence.",
+    "func": "plot_layer2_smote_and_zero_leakage",
+    "table_func": ""
+  },
+  {
+    "layer": 3,
+    "filename": "fig3_layer3_transfer_collapse.png",
+    "title": "Figure 3 \u00b7 Cross-Center (WGS LOCO) & Cross-Assay Transfer Across All 3 Matrices",
+    "caption": "Both Kraken-Raw (Table S1) and SHOGUN-Voom / SHOGUN-Raw (Table S2) collapse from in-distribution MCC 0.74\u20130.82 to near-chance across held-out WGS centers and across RNA-Seq vs. WGS of the exact same patients.",
+    "func": "plot_layer3_transfer_collapse",
     "table_func": ""
   }
 ]

@@ -1,9 +1,18 @@
 [
   {
-    "filename": "fig1_tss_confounding_and_auc.png",
-    "title": "1. Tissue Source Site Confounding (24.2\u00d7) & Cross-Hospital AUC Collapse",
-    "caption": "TSS explains 24.2\u00d7 more adjusted variance than Tumor vs. Normal; grouping CV by TSS drops diagnostic AUC from 0.802 to 0.625, while pre-split leakage inflates pure noise from 0.504 to 0.608.",
-    "func": "plot_tss_confounding_and_auc",
+    "layer": 1,
+    "filename": "fig1_layer1_plain_english.png",
+    "title": "Figure 1 \u00b7 Plain-English Summary: Hospital Confounding & Leakage Drop",
+    "caption": "Tumor-vs-normal accuracy drops from AUC 0.802 when hospitals overlap across splits to 0.625 on held-out hospitals, barely above the 0.608 AUC produced by pre-split leakage on pure random noise.",
+    "func": "plot_layer1_plain_english",
+    "table_func": ""
+  },
+  {
+    "layer": 2,
+    "filename": "fig2_layer2_tss_and_auc.png",
+    "title": "Figure 2 \u00b7 Tissue Source Site Variance Dominance (24.2\u00d7) & Cross-Hospital AUC",
+    "caption": "Across 1,524 TCGA-STAD bacterial genera, Tissue Source Site explains 24.2\u00d7 more adjusted variance (0.1290) than Tumor vs. Normal (0.0053), driving diagnostic collapse across held-out hospitals.",
+    "func": "plot_layer2_tss_and_auc",
     "table_func": "table_code_defects"
   }
 ]

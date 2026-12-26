@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate audit figures for Case 01 (Chen et al., Front. Mol. Biosci. 2020)."""
+"""Generate 300-DPI tiered audit figures for Case 01 (Chen et al., Front. Mol. Biosci. 2020)."""
 from __future__ import annotations
 
 import json
@@ -7,9 +7,6 @@ import os
 import tempfile
 from pathlib import Path
 from typing import Any
-
-os.environ.setdefault("MPLBACKEND", "Agg")
-os.environ.setdefault("MPLCONFIGDIR", tempfile.mkdtemp(prefix="mpl_fig_"))
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -29,57 +26,100 @@ def _apply_style() -> None:
             "axes.grid": True,
             "grid.alpha": 0.25,
             "grid.linestyle": "--",
-            "font.size": 10,
+            "font.size": 9.8,
+            "axes.titlesize": 10.2,
+            "axes.labelsize": 9.4,
+            "xtick.labelsize": 8.8,
+            "ytick.labelsize": 8.8,
         }
     )
 
 
-def plot_smote_and_zero_leakage(metrics: dict[str, Any]) -> plt.Figure:
+def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
+    """Layer 1 (Plain-English): SHOGUN & Kraken headline claims vs. leak-free real-world tests."""
+    _apply_style()
+    sh = metrics["shogun_voom_exact_mrmr_groupcase_cv"]
+    sh_t = metrics["shogun_voom_exact_mrmr_transfer"]
+    zl = metrics["shogun_voom_raw_zeros_only_leakage"]
+    unc = metrics["within_unc_groupcase_libsize_baseline"]
+
+    fig, ax = plt.subplots(figsize=(8.0, 3.3), constrained_layout=True)
+    labels = [
+        "Published #1 Model (SHOGUN kNN)\nTable 2 claim (pre-CV SMOTE)",
+        "Same Model Without Leakage\n3-fold patient-grouped CV (no SMOTE)",
+        "Empty Raw-Zero Cells Only (85.9%)\nSHOGUN-Voom leakage check",
+        "New-Hospital Test (SHOGUN RF)\nHeld-out WGS centers (N=3,426)",
+        "Same Patients: RNA → DNA\nSHOGUN-Voom RF (N=2,976)",
+        "Total Read-Count Only (UNC)\nBaseline floor (N=10,835)",
+    ]
+    vals = [
+        sh["paper_knn_top277_mcc"],
+        sh["knn_mcc"],
+        zl["voom_at_raw_zeros_rf_mcc"],
+        sh_t["wgs_only_loco_rf_mcc"],
+        sh_t["rna_to_wgs_rf_mcc"],
+        unc["rf_mcc"],
+    ]
+    cols = ["#64748b", "#d97706", "#b91c1c", "#991b1b", "#7f1d1d", "#0f766e"]
+    y = np.arange(len(labels))[::-1]
+    ax.barh(y, vals, color=cols, height=0.58)
+    for yi, v in zip(y, vals):
+        ax.text(v + 0.018, yi, f"{v:.2f}", va="center", fontweight="bold", fontsize=9.2, color="#0f172a")
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels, fontsize=8.4)
+    ax.set_xlim(0, 1.04)
+    ax.set_xlabel("Classification Skill Above Random Chance (MCC: 0.00 = Random Guess, 1.00 = Perfect)")
+    return fig
+
+
+def plot_layer2_smote_and_zero_leakage(metrics: dict[str, Any]) -> plt.Figure:
+    """Layer 2 (Methodological): Table 2 SMOTE inflation & SHOGUN raw-zero leakage."""
     _apply_style()
     kr = metrics["kraken_raw_exact_mrmr_groupcase_cv"]
     sh = metrics["shogun_voom_exact_mrmr_groupcase_cv"]
     zl = metrics["shogun_voom_raw_zeros_only_leakage"]
     unc = metrics["within_unc_groupcase_libsize_baseline"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.2, 4.6), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.8), constrained_layout=True)
 
-    models = ["Kraken-Raw\nRF (top-582)", "Kraken-Raw\nkNN (top-682)", "SHOGUN-Voom\nRF (top-146)", "SHOGUN-Voom\nkNN (top-277)"]
+    models = ["Kraken\nRF (582)", "Kraken\nkNN (682)", "SHOGUN\nRF (146)", "SHOGUN\nkNN (277)"]
     paper_vals = [kr["paper_rf_top582_mcc"], kr["paper_knn_top682_mcc"], sh["paper_rf_top146_mcc"], sh["paper_knn_top277_mcc"]]
     audit_vals = [kr["rf_mcc"], kr["knn_mcc"], sh["rf_mcc"], sh["knn_mcc"]]
     x = np.arange(len(models))
-    w = 0.34
-    b1 = ax1.bar(x - w / 2, paper_vals, width=w, color="#94a3b8", label="Paper Table 2 (Pre-CV SMOTE)")
-    b2 = ax1.bar(x + w / 2, audit_vals, width=w, color="#b91c1c", label="Leak-Free 3-Fold GroupCase CV")
+    w = 0.36
+    b1 = ax1.bar(x - w / 2, paper_vals, width=w, color="#94a3b8", label="Paper Table 2 (SMOTE)")
+    b2 = ax1.bar(x + w / 2, audit_vals, width=w, color="#b91c1c", label="Leak-Free 3-Fold CV")
     for rect, v in zip(b1, paper_vals):
-        ax1.text(rect.get_x() + rect.get_width() / 2, v + 0.015, f"{v:.3f}", ha="center", va="bottom", fontsize=8.5, color="#334155", fontweight="bold")
+        ax1.text(rect.get_x() + rect.get_width() / 2, v + 0.016, f"{v:.2f}", ha="center", va="bottom", fontsize=8.0, color="#334155", fontweight="bold")
     for rect, v in zip(b2, audit_vals):
-        ax1.text(rect.get_x() + rect.get_width() / 2, v + 0.015, f"{v:.3f}", ha="center", va="bottom", fontsize=8.5, color="#7f1d1d", fontweight="bold")
+        ax1.text(rect.get_x() + rect.get_width() / 2, v + 0.016, f"{v:.2f}", ha="center", va="bottom", fontsize=8.0, color="#7f1d1d", fontweight="bold")
     ax1.set_xticks(x)
-    ax1.set_xticklabels(models, fontsize=8.8)
-    ax1.set_ylim(0, 1.05)
-    ax1.set_ylabel("Matthews Correlation Coefficient (MCC)")
-    ax1.set_title("A. Table 2 Inflation & SHOGUN Algorithm Reversal", fontweight="bold", pad=10)
-    ax1.legend(frameon=False, loc="upper right", fontsize=8.5)
+    ax1.set_xticklabels(models, fontsize=8.4)
+    ax1.set_ylim(0, 1.12)
+    ax1.set_ylabel("MCC (Exact Table S1/S2)")
+    ax1.set_title("A. Table 2 Inflation & Reversal", fontweight="bold", pad=8)
+    ax1.legend(frameon=False, loc="upper right", fontsize=8.0)
 
     labels_b = [
-        f"SHOGUN-Voom\nRaw Zeros Only ({zl['raw_zero_fraction']*100:.1f}%)",
+        f"SHOGUN-Voom\nRaw Zeros ({zl['raw_zero_fraction']*100:.1f}%)",
         "SHOGUN-Raw\nBinary Presence",
-        "Within-UNC Control\nLibrary Size Only",
+        "Within-UNC\nRead-Count Floor",
     ]
     vals_b = [zl["voom_at_raw_zeros_rf_mcc"], zl["raw_binary_presence_rf_mcc"], unc["rf_mcc"]]
     y_b = np.arange(len(labels_b))[::-1]
     ax2.barh(y_b, vals_b, color=["#b91c1c", "#64748b", "#0f766e"], height=0.52)
     for y, v in zip(y_b, vals_b):
-        ax2.text(v + 0.018, y, f"MCC {v:.3f}", va="center", fontweight="bold", color="#0f172a")
+        ax2.text(v + 0.018, y, f"{v:.3f}", va="center", fontweight="bold", fontsize=8.6, color="#0f172a")
     ax2.set_yticks(y_b)
-    ax2.set_yticklabels(labels_b, fontsize=9)
-    ax2.set_xlim(0, 0.98)
+    ax2.set_yticklabels(labels_b, fontsize=8.4)
+    ax2.set_xlim(0, 0.96)
     ax2.set_xlabel("3-Fold GroupCase CV RF MCC")
-    ax2.set_title("B. Target Leakage Into Exact Raw-Zero Cells", fontweight="bold", pad=10)
+    ax2.set_title("B. Zero-Cell Target Leakage", fontweight="bold", pad=8)
     return fig
 
 
-def plot_transfer_collapse(metrics: dict[str, Any]) -> plt.Figure:
+def plot_layer3_transfer_collapse(metrics: dict[str, Any]) -> plt.Figure:
+    """Layer 3 (Technical): Exact Table S1/S2 cross-center & cross-assay transfer collapse."""
     _apply_style()
     kr = metrics["kraken_raw_exact_mrmr_groupcase_cv"]
     sh = metrics["shogun_voom_exact_mrmr_groupcase_cv"]
@@ -94,51 +134,63 @@ def plot_transfer_collapse(metrics: dict[str, Any]) -> plt.Figure:
         ("SHOGUN-Voom (Table S2)", [sh["rf_mcc"], sh_t["wgs_only_loco_rf_mcc"], sh_t["rna_to_wgs_rf_mcc"], sh_t["disjoint_wgs_to_rna_rf_mcc"]], "#b91c1c"),
         ("SHOGUN-Raw (Sensitivity)", [sr_cv["rf_mcc"], sr_t["wgs_only_loco_rf_mcc"], sr_t["rna_to_wgs_rf_mcc"], sr_t["disjoint_wgs_to_rna_rf_mcc"]], "#d97706"),
     ]
-    fig, ax = plt.subplots(figsize=(10.5, 4.4), constrained_layout=True)
+    fig, ax = plt.subplots(figsize=(8.2, 3.4), constrained_layout=True)
     x = np.arange(len(regimes))
     w = 0.25
     for idx, (lbl, vals, col) in enumerate(series):
         bars = ax.bar(x + (idx - 1) * w, vals, width=w, color=col, label=lbl)
         for rect, v in zip(bars, vals):
-            yt = (v + 0.018) if v >= 0 else (v - 0.045)
-            ax.text(rect.get_x() + rect.get_width() / 2, yt, f"{v:.3f}", ha="center", va="bottom", fontsize=8.0, fontweight="bold")
+            yt = (v + 0.018) if v >= 0 else (v - 0.050)
+            ax.text(rect.get_x() + rect.get_width() / 2, yt, f"{v:.3f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
     ax.axhline(0, color="#334155", linewidth=0.8)
     ax.set_xticks(x)
-    ax.set_xticklabels(regimes, fontsize=9.2)
-    ax.set_ylim(-0.10, 0.96)
+    ax.set_xticklabels(regimes, fontsize=8.8)
+    ax.set_ylim(-0.11, 0.96)
     ax.set_ylabel("Random Forest MCC")
-    ax.set_title("Exact Table S1/S2 Classifiers Collapse Across Centers & Assays", fontweight="bold", pad=10)
-    ax.legend(frameon=False, loc="upper right")
+    ax.legend(frameon=False, loc="upper right", fontsize=8.5)
     return fig
 
 
 FIGURES: list[dict[str, Any]] = [
     {
-        "filename": "fig1_smote_and_zero_leakage.png",
-        "title": "1. Pre-CV SMOTE Inflation & SHOGUN Voom Raw-Zero Leakage",
-        "caption": "Removing pre-CV SMOTE collapses Table 2 kNN (0.804→0.363 Kraken-Raw; 0.889→0.562 SHOGUN-Voom), while Voom values at exact raw-zero cells alone achieve MCC 0.774.",
-        "func": "plot_smote_and_zero_leakage",
+        "layer": 1,
+        "filename": "fig1_layer1_plain_english.png",
+        "title": "Figure 1 · Plain-English Summary: Leakage Inflation & Real-World Collapse",
+        "caption": "Chen et al.'s #1 SHOGUN model drops from 0.89 to 0.56 once pre-CV oversampling is removed; empty raw-zero cells alone score 0.77, while held-out hospitals (0.07) and same-patient RNA → DNA (0.03) collapse near the read-count floor (0.01).",
+        "func": "plot_layer1_plain_english",
     },
     {
-        "filename": "fig2_transfer_collapse.png",
-        "title": "2. Cross-Center (WGS LOCO) & Same-Patient Cross-Assay Collapse",
-        "caption": "Both Kraken-Raw and SHOGUN-Voom collapse to near-chance across held-out sequencing centers and across RNA-Seq vs. WGS DNA of the exact same patients.",
-        "func": "plot_transfer_collapse",
+        "layer": 2,
+        "filename": "fig2_layer2_smote_and_zero_leakage.png",
+        "title": "Figure 2 · Pre-CV SMOTE Inflation & SHOGUN-Voom Raw-Zero Leakage",
+        "caption": "Left: Leak-free 3-fold GroupCase CV drops Table 2 kNN by −0.441 (Kraken-Raw) and −0.327 (SHOGUN-Voom), reversing SHOGUN's winning algorithm. Right: Voom values at exact raw-zero cells (85.9% of cells) score MCC 0.774 vs. 0.558 for raw binary presence.",
+        "func": "plot_layer2_smote_and_zero_leakage",
+    },
+    {
+        "layer": 3,
+        "filename": "fig3_layer3_transfer_collapse.png",
+        "title": "Figure 3 · Cross-Center (WGS LOCO) & Cross-Assay Transfer Across All 3 Matrices",
+        "caption": "Both Kraken-Raw (Table S1) and SHOGUN-Voom / SHOGUN-Raw (Table S2) collapse from in-distribution MCC 0.74–0.82 to near-chance across held-out WGS centers and across RNA-Seq vs. WGS of the exact same patients.",
+        "func": "plot_layer3_transfer_collapse",
     },
 ]
 
 
 def main() -> None:
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    os.environ.setdefault("MPLCONFIGDIR", tempfile.mkdtemp(prefix="mpl_fig_"))
+    plt.switch_backend("Agg")
+
     metrics = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     manifest = []
     for spec in FIGURES:
         fig = globals()[spec["func"]](metrics)
-        fig.savefig(FIGURES_DIR / spec["filename"], dpi=150, bbox_inches="tight", facecolor="white")
+        fig.savefig(FIGURES_DIR / spec["filename"], dpi=300, bbox_inches="tight", facecolor="white")
         plt.close(fig)
-        manifest.append({k: spec.get(k, "") for k in ("filename", "title", "caption", "func", "table_func")})
+        manifest.append({k: spec.get(k, "") for k in ("layer", "filename", "title", "caption", "func", "table_func")})
     (FIGURES_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    print(f"Generated {len(manifest)} figure(s) in {FIGURES_DIR}")
+    print(f"Generated {len(manifest)} 300-DPI tiered figure(s) in {FIGURES_DIR}")
 
 
 if __name__ == "__main__":

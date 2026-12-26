@@ -1,16 +1,26 @@
 [
   {
-    "filename": "fig1_tiers_and_paired_wgs.png",
-    "title": "1. Decontamination Attrition & Paired RNA-vs-WGS Collapse",
-    "caption": "All 9/9 headline genera are removed under Most-Stringent filtering, and flagship RNA-Seq microbe\u2013immune correlations (Lachnoclostridium \u00d7 M1: +0.307) vanish in paired WGS DNA (+0.001, n=138).",
-    "func": "plot_tiers_and_paired_wgs",
+    "layer": 1,
+    "filename": "fig1_layer1_plain_english.png",
+    "title": "Figure 1 \u00b7 Plain-English Summary: RNA-Seq Microbe\u2013Immune Links Vanish in DNA",
+    "caption": "Across 138 lung tumors sequenced by both RNA and DNA, the study's flagship Lachnoclostridium\u2013M1 macrophage link (+0.307 in RNA) drops to +0.001 in paired DNA from the exact same tumors.",
+    "func": "plot_layer1_plain_english",
     "table_func": ""
   },
   {
-    "filename": "fig2_permanova_and_cox.png",
-    "title": "2. Batch-Driven Beta Diversity & In-Sample vs. Out-of-Fold Cox Survival",
-    "caption": "Bray-Curtis beta diversity is driven by Tissue Source Site (R\u00b2=0.126, p=0.002) rather than OS (R\u00b2=0.0025, p=0.258); host immune-gene Cox drops from C=0.785 in-sample to 0.658 OOF.",
-    "func": "plot_permanova_and_cox",
+    "layer": 2,
+    "filename": "fig2_layer2_tiers_and_paired_wgs.png",
+    "title": "Figure 2 \u00b7 Decontamination Attrition & Paired RNA-vs-WGS Correlation Check",
+    "caption": "All 9/9 headline genera are removed under Poore's Most-Stringent filter (only 4/9 survive All-Putative), and paired RNA-Seq microbe\u2013immune correlations fail to replicate in WGS DNA.",
+    "func": "plot_layer2_tiers_and_paired_wgs",
+    "table_func": ""
+  },
+  {
+    "layer": 3,
+    "filename": "fig3_layer3_permanova_and_cox.png",
+    "title": "Figure 3 \u00b7 Hospital-Driven Beta Diversity & In-Sample vs. OOF Cox Survival",
+    "caption": "Bray-Curtis beta diversity is driven by Tissue Source Site (R\u00b2=0.126, p=0.002) rather than OS (R\u00b2=0.0025, p=0.258); host immune-gene Cox drops from C=0.785 in-sample to 0.658 under 5-fold OOF CV.",
+    "func": "plot_layer3_permanova_and_cox",
     "table_func": "table_summary"
   }
 ]

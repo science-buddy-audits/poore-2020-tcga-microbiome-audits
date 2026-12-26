@@ -1,9 +1,18 @@
 [
   {
-    "filename": "fig1_preselection_and_cox_overfit.png",
-    "title": "1. Pre-Selection Leakage (Random Labels Hit 0.856) & Overparameterized Cox Collapse",
-    "caption": "Global pre-selection before CV inflates random labels to AUC 0.856 (DFI) and 0.786 (PFI); 34 Gaussian noise features hit in-sample 4-year KM AUCs of 0.82\u20130.97 while leak-free OOF collapses to 0.38\u20130.53.",
-    "func": "plot_preselection_and_cox_overfit",
+    "layer": 1,
+    "filename": "fig1_layer1_plain_english.png",
+    "title": "Figure 1 \u00b7 Plain-English Summary: Random Labels Beat Leak-Free Models",
+    "caption": "Because the authors' ML pipeline selects features before cross-validation, 20 random-label shuffles achieve AUC 0.856\u2014higher than real labels (0.835)\u2014while leak-free nested CV drops to 0.587 (published 19 features: 0.375).",
+    "func": "plot_layer1_plain_english",
+    "table_func": ""
+  },
+  {
+    "layer": 2,
+    "filename": "fig2_layer2_preselection_and_cox_overfit.png",
+    "title": "Figure 2 \u00b7 Pre-Selection Leakage Across DFI/PFI & Overparameterized Cox Survival",
+    "caption": "Left: Leaky pre-selection inflates random labels to 0.856 (DFI) and 0.786 (PFI). Right: 34 Gaussian noise features hit 4-year in-sample KM AUCs of 0.82\u20130.97 while leak-free OOF collapses to 0.38\u20130.53.",
+    "func": "plot_layer2_preselection_and_cox_overfit",
     "table_func": ""
   }
 ]

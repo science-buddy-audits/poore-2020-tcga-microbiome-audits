@@ -1,9 +1,18 @@
 [
   {
-    "filename": "fig1_batch_negative_control.png",
-    "title": "1. Negative-Control Proof of Batch Separation (AUC 0.999) vs. Within-Hainan Signal",
-    "caption": "Healthy Hainan controls separate external PD and HB cohorts at AUC 0.999 using the exact same 5 MAGs (87,233\u00d7 raw cohort scale ratio), proving cross-disease separation is pure cohort/batch effect despite genuine within-Hainan signal.",
-    "func": "plot_batch_negative_control",
+    "layer": 1,
+    "filename": "fig1_layer1_plain_english.png",
+    "title": "Figure 1 \u00b7 Plain-English Summary: Healthy Controls Separate External Cohorts at AUC 0.999",
+    "caption": "Using the exact same 5 MAGs, healthy Hainan controls separate external Parkinson's (0.9992) and Hepatitis B (0.9990) cohorts even better than Graves' disease (0.9948), proving the cross-disease specificity claim is pure cohort/batch separation.",
+    "func": "plot_layer1_plain_english",
+    "table_func": ""
+  },
+  {
+    "layer": 2,
+    "filename": "fig2_layer2_batch_negative_control.png",
+    "title": "Figure 2 \u00b7 Cross-Cohort Batch Separation vs. Genuine Within-Hainan Signal",
+    "caption": "Left: 87,233\u00d7 raw cohort scale ratio drives AUC ~0.999 even on healthy controls. Right: Within-Hainan strict nested CV (AUC 0.94\u20130.96) holds cleanly, showing the defect is specifically the cross-disease specificity claim.",
+    "func": "plot_layer2_batch_negative_control",
     "table_func": ""
   }
 ]

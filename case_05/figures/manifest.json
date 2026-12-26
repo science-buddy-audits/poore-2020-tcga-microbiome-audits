@@ -1,9 +1,18 @@
 [
   {
-    "filename": "fig1_signature_and_cox_attenuation.png",
-    "title": "1. 15-Genus Signature Collapse on Raw Counts & MS1 Cox Attenuation",
-    "caption": "105 genera with zero raw reads across all 77 ACC patients reproduce MS1/MS2 at AUC 1.000; raw log-CPM 10\u00d75 CV drops to AUC 0.529, and MS1 survival attenuates to non-significance once adjusted for the zero-read shift.",
-    "func": "plot_signature_and_cox_attenuation",
+    "layer": 1,
+    "filename": "fig1_layer1_plain_english.png",
+    "title": "Figure 1 \u00b7 Plain-English Summary: Absent Microbes Drive Clusters; Raw Counts Fail",
+    "caption": "105 genera with zero raw reads across all 77 TCGA-ACC patients reproduce MS1/MS2 at AUC 1.000, while leak-free cross-validation on raw counts collapses to AUC 0.529\u20130.530 (near a coin flip).",
+    "func": "plot_layer1_plain_english",
+    "table_func": ""
+  },
+  {
+    "layer": 2,
+    "filename": "fig2_layer2_signature_and_cox.png",
+    "title": "Figure 2 \u00b7 15-Genus Signature Collapse & Multivariate Cox Attenuation",
+    "caption": "Left: 50 random permutations hit in-sample AUC 0.921 vs. leak-free raw CV 0.529. Right: MS1 survival attenuates to non-significance (p=0.09\u20130.25) once adjusted for the zero-read shift (zb_pr) or Stage + C1A.",
+    "func": "plot_layer2_signature_and_cox",
     "table_func": "table_zero_read_diagnostics"
   }
 ]

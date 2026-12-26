@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline comprehensive audit reproduction for Case 01 (Chen et al., Front. Mol. Biosci. 2020).
 
-Uses the complete public dataset bundle in benchmarks/m3_poore_pack/cases/case_01/data/:
+Uses the complete public dataset bundle in data/case_01/:
 - Poore et al. (2020) Kraken Raw (17,625 x 1,993) & Metadata
 - Poore et al. (2020) SHOGUN Voom-SNM-Quantile (13,517 x 1,594) + SHOGUN Raw (sensitivity) & Metadata
 - Chen et al. (2020) Supplementary Tables S1 & S2 (exact mRMR feature rankings via NCBI BioC)

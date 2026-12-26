@@ -1,9 +1,18 @@
 [
   {
-    "filename": "fig1_basal_and_concordance.png",
-    "title": "1. RNA-Only Basal Gradient Collapse & Direct RNA-vs-WGS Concordance",
-    "caption": "Across n=157 paired TCGA-HNSC tumors, HPV replicates its basal gradient in both RNA and WGS, whereas Lactobacillus, Wolbachia, and Mannheimia vanish in WGS DNA and fail cross-assay concordance (median \u03c1=\u22120.071).",
-    "func": "plot_basal_and_concordance",
+    "layer": 1,
+    "filename": "fig1_layer1_plain_english.png",
+    "title": "Figure 1 \u00b7 Plain-English Summary: Highlighted Basal Gradient Vanishes in DNA",
+    "caption": "In 157 head-and-neck tumors with both RNA and DNA sequencing, HPV replicates cleanly in both assays (\u22120.40 RNA, \u22120.35 DNA), whereas Lactobacillus, Wolbachia, and Mannheimia vanish in paired DNA (+0.02 to +0.12).",
+    "func": "plot_layer1_plain_english",
+    "table_func": ""
+  },
+  {
+    "layer": 2,
+    "filename": "fig2_layer2_basal_and_concordance.png",
+    "title": "Figure 2 \u00b7 Paired RNA-vs-WGS Basal Gradient & Direct Taxon Concordance",
+    "caption": "Positive controls Fusobacterium (+0.815) and HPV (+0.505) replicate strongly between paired RNA-Seq and WGS, whereas all 5 highlighted genera have median concordance \u03c1=\u22120.071.",
+    "func": "plot_layer2_basal_and_concordance",
     "table_func": "table_tss_and_concordance"
   }
 ]

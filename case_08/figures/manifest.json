@@ -1,9 +1,18 @@
 [
   {
-    "filename": "fig1_clr_flip_and_biomarkers.png",
-    "title": "1. Compositional CLR Sign Flip & Biomarker Attrition (Null Survival Across All Tiers)",
-    "caption": "Negative co-occurrence edges jump from 5.6%\u201312.3% (raw relative) to 53.2%\u201362.9% under CLR; only 1/9 named biomarkers survives Most-Stringent filtering, and PAM-2 survival is null across every cohort and tier.",
-    "func": "plot_clr_flip_and_biomarkers",
+    "layer": 1,
+    "filename": "fig1_layer1_plain_english.png",
+    "title": "Figure 1 \u00b7 Plain-English Summary: Compositional Analysis Flips the Microbial Network",
+    "caption": "The paper's claim of predominantly positive microbial co-occurrence (only 6%\u201312% negative links) reverses to 53%\u201363% negative links under compositionally valid CLR analysis, while survival differences are null across all 3 cohorts (p=0.57\u20130.65).",
+    "func": "plot_layer1_plain_english",
+    "table_func": ""
+  },
+  {
+    "layer": 2,
+    "filename": "fig2_layer2_clr_and_biomarkers.png",
+    "title": "Figure 2 \u00b7 CLR Network Sign Flip & Biomarker Attrition Across Decontamination Tiers",
+    "caption": "Left: CLR flips negative edge share from 5.6%\u201312.3% to 53.2%\u201362.9%. Right: Only 1/9 named biomarkers survives Most-Stringent filtering, and PAM-2 survival remains null (p=0.18\u20130.84) at every tier.",
+    "func": "plot_layer2_clr_and_biomarkers",
     "table_func": "table_three_cohorts"
   }
 ]

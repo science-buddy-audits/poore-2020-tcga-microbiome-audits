@@ -48,12 +48,13 @@ POS_CONTROL_SUBSTRINGS = {
 }
 
 
-def load_matrices(data_dir: Path = DATA_DIR) -> dict[str, pd.DataFrame]:
+def load_matrices(data_dir: Path | None = None) -> dict[str, pd.DataFrame]:
     """Load the primary Poore et al. (2020) Kraken metadata and Voom All-Putative matrices."""
+    d = Path(data_dir) if data_dir is not None else DATA_DIR
     return {
-        "kraken_metadata": pd.read_csv(data_dir / "Metadata-TCGA-Kraken-17625-Samples.csv", index_col=0),
+        "kraken_metadata": pd.read_csv(d / "Metadata-TCGA-Kraken-17625-Samples.csv", index_col=0),
         "kraken_voom_all_putative": pd.read_csv(
-            data_dir / "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv", index_col=0
+            d / "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv", index_col=0
         ),
     }
 

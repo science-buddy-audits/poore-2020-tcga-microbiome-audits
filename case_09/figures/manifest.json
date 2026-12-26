@@ -1,9 +1,18 @@
 [
   {
-    "filename": "fig1_oral_vs_nonoral_collapse.png",
-    "title": "1. Oral Anaerobes Hold vs. Non-Oral Artifacts & Pathway Collapse",
-    "caption": "Four oral anaerobes replicate across RNA-Seq and deduplicated WGS after CLR+HPV+center adjustment, while Clostridium (HPV-confounded, r=0.775) and Pseudoalteromonas (center R\u00b2=0.426) collapse alongside non-oral host pathway FDR hits (98% \u2192 3\u20135%).",
-    "func": "plot_oral_vs_nonoral_collapse",
+    "layer": 1,
+    "filename": "fig1_layer1_plain_english.png",
+    "title": "Figure 1 \u00b7 Plain-English Summary: Oral Signals Hold; Non-Oral Pathways Collapse",
+    "caption": "All 12 oral-tumor host gene correlations survive HPV and lab-center adjustment (100%), while 95%\u201397% of highlighted non-oral pathway genes disappear once HPV and lab batch are controlled.",
+    "func": "plot_layer1_plain_english",
+    "table_func": ""
+  },
+  {
+    "layer": 2,
+    "filename": "fig2_layer2_oral_vs_nonoral_collapse.png",
+    "title": "Figure 2 \u00b7 Adjusted Oral vs. Non-Oral Microbial Effects & Pathway FDR Collapse",
+    "caption": "Four oral anaerobes replicate across RNA-Seq and deduplicated WGS after CLR+HPV+center adjustment, while Clostridium (HPV r=0.775) and Pseudoalteromonas (center R\u00b2=0.426) collapse alongside non-oral host pathways.",
+    "func": "plot_layer2_oral_vs_nonoral_collapse",
     "table_func": ""
   }
 ]

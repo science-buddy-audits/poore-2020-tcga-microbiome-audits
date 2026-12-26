@@ -1,9 +1,18 @@
 [
   {
-    "filename": "fig1_jaundice_and_ca19.png",
-    "title": "1. Obstructive Jaundice Stratification Drop & Continuous vs. Binary CA19-9",
-    "caption": "Core fecal signal replicates externally (DE AUC 0.784), but excluding jaundiced patients drops M1/M2 sharply (early non-jaundiced M2=0.476), and incremental value over continuous log1p(CA19-9) is non-significant (p=0.169 / 0.938).",
-    "func": "plot_jaundice_and_ca19",
+    "layer": 1,
+    "filename": "fig1_layer1_plain_english.png",
+    "title": "Figure 1 \u00b7 Plain-English Summary: Signal Replicates Externally, Drops Without Jaundice",
+    "caption": "Unlike the Poore TCGA papers, the core fecal signal replicates in an independent German cohort (AUC 0.784), but excluding jaundiced patients drops early-stage performance sharply (Model 2 drops to 0.476, below a coin flip).",
+    "func": "plot_layer1_plain_english",
+    "table_func": ""
+  },
+  {
+    "layer": 2,
+    "filename": "fig2_layer2_jaundice_and_ca19.png",
+    "title": "Figure 2 \u00b7 Obstructive Jaundice Confounding & Continuous vs. Binary CA19-9",
+    "caption": "Left: Model 1 & Model 2 AUCs across jaundice strata. Right: Adding Model 1 to dichotomized CA19-9 is significant (p=0.0014), but against continuous log1p(CA19-9) neither Model 1 (p=0.169) nor Model 2 (p=0.938) reaches significance.",
+    "func": "plot_layer2_jaundice_and_ca19",
     "table_func": "table_external_specificity"
   }
 ]

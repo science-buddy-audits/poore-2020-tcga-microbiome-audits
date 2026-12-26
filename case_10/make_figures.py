@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate audit figures for Case 10 (Kartal et al., Gut 2022 — Non-TCGA PDAC Control)."""
+"""Generate 300-DPI tiered audit figures for Case 10 (Kartal et al., Gut 2022 — Non-TCGA PDAC Control)."""
 from __future__ import annotations
 
 import json
@@ -7,9 +7,6 @@ import os
 import tempfile
 from pathlib import Path
 from typing import Any
-
-os.environ.setdefault("MPLBACKEND", "Agg")
-os.environ.setdefault("MPLCONFIGDIR", tempfile.mkdtemp(prefix="mpl_fig_"))
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -30,49 +27,87 @@ def _apply_style() -> None:
             "axes.grid": True,
             "grid.alpha": 0.25,
             "grid.linestyle": "--",
-            "font.size": 10,
+            "font.size": 9.8,
+            "axes.titlesize": 10.2,
+            "axes.labelsize": 9.4,
+            "xtick.labelsize": 8.8,
+            "ytick.labelsize": 8.8,
         }
     )
 
 
-def plot_jaundice_and_ca19(metrics: dict[str, Any]) -> plt.Figure:
+def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
+    """Layer 1 (Plain-English): Core PDAC signal replicates, but drops sharply without jaundice."""
+    _apply_style()
+    es = metrics["es_discovery"]
+    jc = metrics["jaundice_confounding"]
+    de = metrics["de_validation"]
+    fig, ax = plt.subplots(figsize=(8.0, 3.3), constrained_layout=True)
+
+    strata = [
+        "Jaundiced PDAC vs. Controls",
+        "Full Spanish Cohort (n=107)",
+        "German External Cohort (n=76)",
+        "Non-Jaundiced Patients (n=73)",
+        "Early Non-Jaundiced (n=55)",
+    ]
+    m1_vals = [jc["m1_jaundiced_pdac_vs_ctr_auc"], es["m1_strict_10x10_c01_auc"], de["m1_transfer_auc"], jc["m1_non_jaundiced_auc"], jc["m1_early_non_jaundiced_auc"]]
+    m2_vals = [jc["m2_jaundiced_pdac_vs_ctr_auc"], es["m2_strict_10x10_auc"], de["m2_transfer_auc"], jc["m2_non_jaundiced_auc"], jc["m2_early_non_jaundiced_auc"]]
+    y = np.arange(len(strata))[::-1]
+    h = 0.34
+    ax.barh(y + h / 2, m1_vals, height=h, color="#0f766e", label="Model 1 (Unconstrained)")
+    ax.barh(y - h / 2, m2_vals, height=h, color="#b91c1c", label="Model 2 (Specificity-Enriched)")
+    ax.axvline(0.5, color="#334155", linestyle=":", linewidth=1.0)
+    for yi, v1, v2 in zip(y, m1_vals, m2_vals):
+        ax.text(v1 + 0.014, yi + h / 2, f"{v1:.3f}", va="center", fontsize=8.4, fontweight="bold", color="#115e59")
+        ax.text(v2 + 0.014, yi - h / 2, f"{v2:.3f}", va="center", fontsize=8.4, fontweight="bold", color="#7f1d1d")
+    ax.set_yticks(y)
+    ax.set_yticklabels(strata, fontsize=8.5)
+    ax.set_xlim(0, 1.18)
+    ax.set_xlabel("Pancreatic Cancer Classification AUC (0.50 = Coin Flip, 1.00 = Perfect)")
+    ax.legend(frameon=False, loc="lower right", fontsize=8.2)
+    return fig
+
+
+def plot_layer2_jaundice_and_ca19(metrics: dict[str, Any]) -> plt.Figure:
+    """Layer 2 (Methodological): Jaundice stratification & binary vs. continuous CA19-9 DeLong audit."""
     _apply_style()
     es = metrics["es_discovery"]
     jc = metrics["jaundice_confounding"]
     de = metrics["de_validation"]
     ca = metrics["ca19_9_incremental_es_complete_cases"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.6, 4.7), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.8), constrained_layout=True)
 
-    strata = ["Jaundiced PDAC\nvs Controls", "Overall ES\n(Strict 10x10 CV)", "DE External\nValidation", "Non-Jaundiced\n(n=73)", "Early Non-Jaundiced\n(n=55)"]
+    strata = ["Jaundiced", "ES (10x10)", "DE Valid.", "Non-Jaund.", "Early Non-J."]
     m1_vals = [jc["m1_jaundiced_pdac_vs_ctr_auc"], es["m1_strict_10x10_c01_auc"], de["m1_transfer_auc"], jc["m1_non_jaundiced_auc"], jc["m1_early_non_jaundiced_auc"]]
     m2_vals = [jc["m2_jaundiced_pdac_vs_ctr_auc"], es["m2_strict_10x10_auc"], de["m2_transfer_auc"], jc["m2_non_jaundiced_auc"], jc["m2_early_non_jaundiced_auc"]]
     y1 = np.arange(len(strata))[::-1]
     h = 0.34
-    ax1.barh(y1 + h / 2, m1_vals, height=h, color="#0f766e", label="Model 1 (Unconstrained)")
-    ax1.barh(y1 - h / 2, m2_vals, height=h, color="#b91c1c", label="Model 2 (Specificity-Enriched)")
+    ax1.barh(y1 + h / 2, m1_vals, height=h, color="#0f766e", label="Model 1")
+    ax1.barh(y1 - h / 2, m2_vals, height=h, color="#b91c1c", label="Model 2")
     ax1.axvline(0.5, color="#334155", linestyle=":", linewidth=1.0)
     for y, v1, v2 in zip(y1, m1_vals, m2_vals):
-        ax1.text(v1 + 0.012, y + h / 2, f"{v1:.3f}", va="center", fontsize=8.2, fontweight="bold", color="#115e59")
-        ax1.text(v2 + 0.012, y - h / 2, f"{v2:.3f}", va="center", fontsize=8.2, fontweight="bold", color="#7f1d1d")
+        ax1.text(v1 + 0.015, y + h / 2, f"{v1:.2f}", va="center", fontsize=7.8, fontweight="bold", color="#115e59")
+        ax1.text(v2 + 0.015, y - h / 2, f"{v2:.2f}", va="center", fontsize=7.8, fontweight="bold", color="#7f1d1d")
     ax1.set_yticks(y1)
-    ax1.set_yticklabels(strata, fontsize=8.6)
+    ax1.set_yticklabels(strata, fontsize=8.2)
     ax1.set_xlim(0, 1.06)
     ax1.set_xlabel("ROC AUC")
-    ax1.set_title("A. Core Signal Replicates, But Drops Sharply Without Jaundice", fontweight="bold", pad=10)
-    ax1.legend(frameon=False, loc="lower right", fontsize=8.2)
+    ax1.set_title("A. Jaundice Stratification", fontweight="bold", pad=8)
+    ax1.legend(frameon=False, loc="lower right", fontsize=8.0)
 
-    ca_labels = ["Binary CA19-9\nAlone", "Binary + M1\n(p=0.0014)", "Continuous CA19-9\nAlone", "Cont. + M1\n(p=0.169 NS)", "Cont. + M2\n(p=0.938 NS)"]
+    ca_labels = ["Bin.\nCA19", "Bin.+M1\np=.001", "Cont.\nCA19", "Cont.+M1\np=.169", "Cont.+M2\np=.938"]
     ca_vals = [ca["binary_ca19_alone_auc"], ca["binary_ca19_plus_m1_auc"], ca["continuous_log1p_ca19_alone_auc"], ca["continuous_ca19_plus_m1_auc"], ca["continuous_ca19_plus_m2_auc"]]
     x2 = np.arange(len(ca_labels))
     bars = ax2.bar(x2, ca_vals, color=["#64748b", "#0f766e", "#475569", "#d97706", "#b91c1c"], width=0.56)
     for r, v in zip(bars, ca_vals):
-        ax2.text(r.get_x() + r.get_width() / 2, v + 0.012, f"{v:.3f}", ha="center", va="bottom", fontsize=8.4, fontweight="bold")
+        ax2.text(r.get_x() + r.get_width() / 2, v + 0.012, f"{v:.3f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
     ax2.set_xticks(x2)
-    ax2.set_xticklabels(ca_labels, fontsize=8.2)
-    ax2.set_ylim(0.70, 1.04)
-    ax2.set_ylabel("ROC AUC (ES Complete Cases, n=77)")
-    ax2.set_title("B. CA19-9 Gain Disappears When CA19-9 Is Continuous", fontweight="bold", pad=10)
+    ax2.set_xticklabels(ca_labels, fontsize=7.8)
+    ax2.set_ylim(0.70, 1.05)
+    ax2.set_ylabel("ROC AUC (ES Complete, n=77)")
+    ax2.set_title("B. Binary vs. Continuous CA19-9", fontweight="bold", pad=8)
     return fig
 
 
@@ -90,26 +125,38 @@ def table_external_specificity(metrics: dict[str, Any]) -> pd.DataFrame:
 
 FIGURES: list[dict[str, Any]] = [
     {
-        "filename": "fig1_jaundice_and_ca19.png",
-        "title": "1. Obstructive Jaundice Stratification Drop & Continuous vs. Binary CA19-9",
-        "caption": "Core fecal signal replicates externally (DE AUC 0.784), but excluding jaundiced patients drops M1/M2 sharply (early non-jaundiced M2=0.476), and incremental value over continuous log1p(CA19-9) is non-significant (p=0.169 / 0.938).",
-        "func": "plot_jaundice_and_ca19",
+        "layer": 1,
+        "filename": "fig1_layer1_plain_english.png",
+        "title": "Figure 1 · Plain-English Summary: Signal Replicates Externally, Drops Without Jaundice",
+        "caption": "Unlike the Poore TCGA papers, the core fecal signal replicates in an independent German cohort (AUC 0.784), but excluding jaundiced patients drops early-stage performance sharply (Model 2 drops to 0.476, below a coin flip).",
+        "func": "plot_layer1_plain_english",
+    },
+    {
+        "layer": 2,
+        "filename": "fig2_layer2_jaundice_and_ca19.png",
+        "title": "Figure 2 · Obstructive Jaundice Confounding & Continuous vs. Binary CA19-9",
+        "caption": "Left: Model 1 & Model 2 AUCs across jaundice strata. Right: Adding Model 1 to dichotomized CA19-9 is significant (p=0.0014), but against continuous log1p(CA19-9) neither Model 1 (p=0.169) nor Model 2 (p=0.938) reaches significance.",
+        "func": "plot_layer2_jaundice_and_ca19",
         "table_func": "table_external_specificity",
     },
 ]
 
 
 def main() -> None:
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    os.environ.setdefault("MPLCONFIGDIR", tempfile.mkdtemp(prefix="mpl_fig_"))
+    plt.switch_backend("Agg")
+
     metrics = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     manifest = []
     for spec in FIGURES:
         fig = globals()[spec["func"]](metrics)
-        fig.savefig(FIGURES_DIR / spec["filename"], dpi=150, bbox_inches="tight", facecolor="white")
+        fig.savefig(FIGURES_DIR / spec["filename"], dpi=300, bbox_inches="tight", facecolor="white")
         plt.close(fig)
-        manifest.append({k: spec.get(k, "") for k in ("filename", "title", "caption", "func", "table_func")})
+        manifest.append({k: spec.get(k, "") for k in ("layer", "filename", "title", "caption", "func", "table_func")})
     (FIGURES_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    print(f"Generated {len(manifest)} figure(s) in {FIGURES_DIR}")
+    print(f"Generated {len(manifest)} 300-DPI tiered figure(s) in {FIGURES_DIR}")
 
 
 if __name__ == "__main__":

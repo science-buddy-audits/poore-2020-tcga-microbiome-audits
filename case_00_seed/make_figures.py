@@ -268,7 +268,7 @@ FIGURES: list[dict[str, Any]] = [
         "layer": 3,
         "filename": "fig4_layer3_technical_diagnostics.png",
         "title": "Figure 4 · Per-Center WGS LOCO & Paired HNSC Positive Controls",
-        "caption": "Left: Held-out center MCC collapses across every major TCGA WGS center (Harvard, Broad, WashU, MD Anderson IACS, Baylor); *MD Anderson RPPA is a tiny 11-sample, 5-cancer subset. Right: Known pathogens (Fusobacterium ρ=+0.811, HPV ρ=+0.506) replicate across paired RNA-Seq & WGS while the 1,351 non-zero raw genera have a median of +0.0033 (55 genera are all-zero in HNSC).",
+        "caption": "Left: Held-out center MCC collapses across every major TCGA WGS center (Harvard, Broad, WashU, MD Anderson IACS, Baylor); note that MD Anderson RPPA (marked *) is a tiny 11-sample, 5-cancer subset. Right: Known pathogens (Fusobacterium ρ=+0.811, HPV ρ=+0.506) replicate across paired RNA-Seq & WGS while the 1,351 non-zero raw genera have a median of +0.0033 (55 genera are all-zero in HNSC).",
         "func": "plot_layer3_technical_diagnostics",
         "table_func": "table_decontamination_tiers",
     },

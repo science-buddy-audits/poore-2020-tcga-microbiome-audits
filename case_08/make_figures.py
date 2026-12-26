@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate audit figures for Case 08 (Xu et al., Frontiers in Microbiology 2023, TCGA-CRC)."""
+"""Generate 300-DPI tiered audit figures for Case 08 (Xu et al., Frontiers in Microbiology 2023, TCGA-CRC)."""
 from __future__ import annotations
 
 import json
@@ -7,9 +7,6 @@ import os
 import tempfile
 from pathlib import Path
 from typing import Any
-
-os.environ.setdefault("MPLBACKEND", "Agg")
-os.environ.setdefault("MPLCONFIGDIR", tempfile.mkdtemp(prefix="mpl_fig_"))
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -30,50 +27,81 @@ def _apply_style() -> None:
             "axes.grid": True,
             "grid.alpha": 0.25,
             "grid.linestyle": "--",
-            "font.size": 10,
+            "font.size": 9.8,
+            "axes.titlesize": 10.2,
+            "axes.labelsize": 9.4,
+            "xtick.labelsize": 8.8,
+            "ytick.labelsize": 8.8,
         }
     )
 
 
-def plot_clr_flip_and_biomarkers(metrics: dict[str, Any]) -> plt.Figure:
+def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
+    """Layer 1 (Plain-English): Compositional correction flips co-occurrence networks from positive to negative."""
+    _apply_style()
+    net = metrics["cooccurrence_network_n575"]
+    fig, ax = plt.subplots(figsize=(8.0, 3.2), constrained_layout=True)
+
+    subsets = ["All 37 Phyla\n(n=575)", "33 Bacterial Phyla\n(n=575)", "Cluster 0\n(n=473)", "Cluster 1\n(n=102)"]
+    keys = ["pooled_all_phyla", "pooled_bacteria_33phyla", "cluster_0_bacteria_33phyla", "cluster_1_bacteria_33phyla"]
+    raw_neg = [net[k]["raw_rel_pearson"]["neg_prop"] * 100 for k in keys]
+    clr_neg = [net[k]["clr_pearson"]["neg_prop"] * 100 for k in keys]
+    x = np.arange(len(subsets))
+    w = 0.34
+    b1 = ax.bar(x - w / 2, raw_neg, width=w, color="#64748b", label="Uncorrected Relative Percentages")
+    b2 = ax.bar(x + w / 2, clr_neg, width=w, color="#b91c1c", label="Compositionally Valid (CLR)")
+    for r, v in zip(b1, raw_neg):
+        ax.text(r.get_x() + r.get_width() / 2, v + 1.4, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    for r, v in zip(b2, clr_neg):
+        ax.text(r.get_x() + r.get_width() / 2, v + 1.4, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color="#7f1d1d")
+    ax.set_xticks(x)
+    ax.set_xticklabels(subsets, fontsize=8.8)
+    ax.set_ylim(0, 84)
+    ax.set_ylabel("% Negative Microbe–Microbe Links")
+    ax.legend(frameon=False, loc="upper center", ncol=2, fontsize=8.5)
+    return fig
+
+
+def plot_layer2_clr_and_biomarkers(metrics: dict[str, Any]) -> plt.Figure:
+    """Layer 2 (Methodological): CLR sign flip & biomarker attrition with null PAM-2 survival."""
     _apply_style()
     net = metrics["cooccurrence_network_n575"]
     decon = metrics["voom_snm_decontamination_n575"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.4, 4.6), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.8), constrained_layout=True)
 
-    subsets = ["Pooled All\n(37 Phyla)", "Pooled Bact.\n(33 Phyla)", "Cluster 0\n(n=473)", "Cluster 1\n(n=102)"]
+    subsets = ["All 37", "Bact. 33", "Clust. 0", "Clust. 1"]
     keys = ["pooled_all_phyla", "pooled_bacteria_33phyla", "cluster_0_bacteria_33phyla", "cluster_1_bacteria_33phyla"]
     raw_neg = [net[k]["raw_rel_pearson"]["neg_prop"] * 100 for k in keys]
     clr_neg = [net[k]["clr_pearson"]["neg_prop"] * 100 for k in keys]
     x1 = np.arange(len(subsets))
-    w = 0.34
-    b1 = ax1.bar(x1 - w / 2, raw_neg, width=w, color="#64748b", label="Raw Relative Abundance (Pearson)")
-    b2 = ax1.bar(x1 + w / 2, clr_neg, width=w, color="#b91c1c", label="Compositional CLR (Pearson)")
+    w = 0.35
+    b1 = ax1.bar(x1 - w / 2, raw_neg, width=w, color="#64748b", label="Raw Rel. %")
+    b2 = ax1.bar(x1 + w / 2, clr_neg, width=w, color="#b91c1c", label="CLR Pearson")
     for r, v in zip(b1, raw_neg):
-        ax1.text(r.get_x() + r.get_width() / 2, v + 1.2, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.2, fontweight="bold")
+        ax1.text(r.get_x() + r.get_width() / 2, v + 1.4, f"{v:.0f}%", ha="center", va="bottom", fontsize=8.0, fontweight="bold")
     for r, v in zip(b2, clr_neg):
-        ax1.text(r.get_x() + r.get_width() / 2, v + 1.2, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color="#7f1d1d")
+        ax1.text(r.get_x() + r.get_width() / 2, v + 1.4, f"{v:.0f}%", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#7f1d1d")
     ax1.set_xticks(x1)
-    ax1.set_xticklabels(subsets, fontsize=8.8)
-    ax1.set_ylim(0, 76)
-    ax1.set_ylabel("% Negative Co-Occurrence Edges")
-    ax1.set_title("A. Compositional CLR Flips Network From Positive to Negative", fontweight="bold", pad=10)
-    ax1.legend(frameon=False, loc="upper right", fontsize=8.4)
+    ax1.set_xticklabels(subsets, fontsize=8.4)
+    ax1.set_ylim(0, 78)
+    ax1.set_ylabel("% Negative Edges")
+    ax1.set_title("A. Network Sign Flip Under CLR", fontweight="bold", pad=8)
+    ax1.legend(frameon=False, loc="upper right", fontsize=8.0)
 
-    t_order = [("Voom-Full", "voom_full"), ("Likely Contam. Rem.", "voom_likely_contaminants_removed"), ("Plate-Center Filt.", "voom_plate_center_filtering"), ("All-Putative Rem.", "voom_all_putative_removed"), ("Most-Stringent", "voom_most_stringent")]
+    t_order = [("Voom-Full", "voom_full"), ("Likely Rem.", "voom_likely_contaminants_removed"), ("Plate-Center", "voom_plate_center_filtering"), ("All-Putative", "voom_all_putative_removed"), ("Most-Stringent", "voom_most_stringent")]
     y2 = np.arange(len(t_order))[::-1]
     t_vals = [decon[k]["named_biomarker_genera_retained_of_9"] for _, k in t_order]
     t_ps = [decon[k]["pam2_logrank_p"] for _, k in t_order]
     t_cols = ["#64748b" if v >= 8 else ("#d97706" if v > 1 else "#b91c1c") for v in t_vals]
     ax2.barh(y2, t_vals, color=t_cols, height=0.56)
     for y, v, p in zip(y2, t_vals, t_ps):
-        ax2.text(v + 0.18, y, f"{v}/9 (PAM-2 p={p:.2f})", va="center", fontsize=8.4, fontweight="bold")
+        ax2.text(v + 0.22, y, f"{v}/9 (p={p:.2f})", va="center", fontsize=8.0, fontweight="bold")
     ax2.set_yticks(y2)
-    ax2.set_yticklabels([lbl for lbl, _ in t_order], fontsize=8.8)
-    ax2.set_xlim(0, 12.8)
-    ax2.set_xlabel("Named Biomarker Genera Retained (out of 9)")
-    ax2.set_title("B. Biomarker Attrition & Null Survival Across All Tiers", fontweight="bold", pad=10)
+    ax2.set_yticklabels([lbl for lbl, _ in t_order], fontsize=8.2)
+    ax2.set_xlim(0, 13.5)
+    ax2.set_xlabel("Biomarkers Retained (of 9)")
+    ax2.set_title("B. Attrition & Null PAM-2 OS", fontweight="bold", pad=8)
     return fig
 
 
@@ -92,26 +120,38 @@ def table_three_cohorts(metrics: dict[str, Any]) -> pd.DataFrame:
 
 FIGURES: list[dict[str, Any]] = [
     {
-        "filename": "fig1_clr_flip_and_biomarkers.png",
-        "title": "1. Compositional CLR Sign Flip & Biomarker Attrition (Null Survival Across All Tiers)",
-        "caption": "Negative co-occurrence edges jump from 5.6%–12.3% (raw relative) to 53.2%–62.9% under CLR; only 1/9 named biomarkers survives Most-Stringent filtering, and PAM-2 survival is null across every cohort and tier.",
-        "func": "plot_clr_flip_and_biomarkers",
+        "layer": 1,
+        "filename": "fig1_layer1_plain_english.png",
+        "title": "Figure 1 · Plain-English Summary: Compositional Analysis Flips the Microbial Network",
+        "caption": "The paper's claim of predominantly positive microbial co-occurrence (only 6%–12% negative links) reverses to 53%–63% negative links under compositionally valid CLR analysis, while survival differences are null across all 3 cohorts (p=0.57–0.65).",
+        "func": "plot_layer1_plain_english",
+    },
+    {
+        "layer": 2,
+        "filename": "fig2_layer2_clr_and_biomarkers.png",
+        "title": "Figure 2 · CLR Network Sign Flip & Biomarker Attrition Across Decontamination Tiers",
+        "caption": "Left: CLR flips negative edge share from 5.6%–12.3% to 53.2%–62.9%. Right: Only 1/9 named biomarkers survives Most-Stringent filtering, and PAM-2 survival remains null (p=0.18–0.84) at every tier.",
+        "func": "plot_layer2_clr_and_biomarkers",
         "table_func": "table_three_cohorts",
     },
 ]
 
 
 def main() -> None:
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    os.environ.setdefault("MPLCONFIGDIR", tempfile.mkdtemp(prefix="mpl_fig_"))
+    plt.switch_backend("Agg")
+
     metrics = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     manifest = []
     for spec in FIGURES:
         fig = globals()[spec["func"]](metrics)
-        fig.savefig(FIGURES_DIR / spec["filename"], dpi=150, bbox_inches="tight", facecolor="white")
+        fig.savefig(FIGURES_DIR / spec["filename"], dpi=300, bbox_inches="tight", facecolor="white")
         plt.close(fig)
-        manifest.append({k: spec.get(k, "") for k in ("filename", "title", "caption", "func", "table_func")})
+        manifest.append({k: spec.get(k, "") for k in ("layer", "filename", "title", "caption", "func", "table_func")})
     (FIGURES_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    print(f"Generated {len(manifest)} figure(s) in {FIGURES_DIR}")
+    print(f"Generated {len(manifest)} 300-DPI tiered figure(s) in {FIGURES_DIR}")
 
 
 if __name__ == "__main__":

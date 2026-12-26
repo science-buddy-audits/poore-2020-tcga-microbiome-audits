@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline comprehensive audit reproduction for Case 03 (Microbial Cell 2024, TCGA-LUAD).
 
-Uses the complete public dataset bundle in benchmarks/m3_poore_pack/cases/case_03/data/:
+Uses the complete public dataset bundle in data/case_03/:
 - All 6 Poore et al. (2020) TCGA Kraken matrices (Raw + 5 Voom-SNM decontamination tiers)
 - Real TCGA-LUAD RNA-Seq (UCSC Xena HiSeqV2) + OS survival (LUAD_survival.txt)
 - Real 22-cell CIBERSORT immune fractions (Thorsson et al., Immunity 2018)
