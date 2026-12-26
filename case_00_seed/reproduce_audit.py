@@ -6,8 +6,8 @@ cancer diagnostic approach" (doi:10.1038/s41586-020-2095-1; PMC7500457;
 retracted 2024-06-26, doi:10.1038/s41586-024-07656-x).
 
 Runs directly on the unmodified Poore et al. (2020) TCGA Kraken and SHOGUN
-matrices in data_raw/poore_tcga/ and writes deterministic results to
-deliverables/m3_poore_case_00_seed_dossier/audit_metrics.json.
+matrices in data/case_00/ (or DATA_DIR) and writes deterministic results to
+case_00_seed/audit_metrics.json.
 """
 
 from __future__ import annotations
@@ -46,6 +46,16 @@ POS_CONTROL_SUBSTRINGS = {
     "Alphapapillomavirus": "g__Alphapapillomavirus",
     "Fusobacterium": "g__Fusobacterium",
 }
+
+
+def load_matrices(data_dir: Path = DATA_DIR) -> dict[str, pd.DataFrame]:
+    """Load the primary Poore et al. (2020) Kraken metadata and Voom All-Putative matrices."""
+    return {
+        "kraken_metadata": pd.read_csv(data_dir / "Metadata-TCGA-Kraken-17625-Samples.csv", index_col=0),
+        "kraken_voom_all_putative": pd.read_csv(
+            data_dir / "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv", index_col=0
+        ),
+    }
 
 
 def find_col(columns: list[str], substring: str) -> str | None:

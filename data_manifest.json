@@ -1,10 +1,92 @@
 {
   "schema_version": "1.0",
   "cluster_id": "poore_2020",
-  "generated_at": "2026-12-26T17:46:40Z",
+  "generated_at": "2026-12-26T21:06:20Z",
   "total_unique_files": 1565,
   "total_unique_bytes": 3325958552,
   "cases": {
+    "case_00": [
+      {
+        "relative_path": "Kraken-TCGA-Raw-Data-17625-Samples.csv",
+        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Raw-Data-17625-Samples.csv",
+        "sha256": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
+        "size_bytes": 80494227,
+        "fetch_mode": "http",
+        "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+      },
+      {
+        "relative_path": "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv",
+        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv",
+        "sha256": "81d3b93d7640d51032c9a5f1425cb582968c5790ac674938398215b9e03d0c96",
+        "size_bytes": 427269919,
+        "fetch_mode": "http",
+        "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+      },
+      {
+        "relative_path": "Kraken-TCGA-Voom-SNM-Full-Data.csv",
+        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Full-Data.csv",
+        "sha256": "5598335f7bf4e5ac11172a17ae32501eaed53ce2dd3c175d6b04fa9008af4122",
+        "size_bytes": 561347961,
+        "fetch_mode": "http",
+        "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+      },
+      {
+        "relative_path": "Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
+        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
+        "sha256": "8c0e3f584cf8600b8fe9a74d83ade6824722c7b0106065b2312905d5941371d1",
+        "size_bytes": 491391104,
+        "fetch_mode": "http",
+        "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+      },
+      {
+        "relative_path": "Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv",
+        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv",
+        "sha256": "d9c04c616d40244867505abcbe1bb0a1701a4268a1840539b8ca8b61883bbac7",
+        "size_bytes": 52575714,
+        "fetch_mode": "http",
+        "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+      },
+      {
+        "relative_path": "Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv",
+        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv",
+        "sha256": "16a66b1f3eb6d75b5fdb97576b271fd3deff85c4bb6675704aa2ceea61b4220d",
+        "size_bytes": 391940435,
+        "fetch_mode": "http",
+        "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+      },
+      {
+        "relative_path": "Metadata-TCGA-Kraken-17625-Samples.csv",
+        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Metadata-TCGA-Kraken-17625-Samples.csv",
+        "sha256": "25661502631b475902472c223c52bbd3fbe995210026783a14b4c5b2cb30b701",
+        "size_bytes": 11401610,
+        "fetch_mode": "http",
+        "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+      },
+      {
+        "relative_path": "shogun/Metadata-TCGA-SHOGUN-13517-Samples.csv",
+        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/SHOGUN/Metadata-TCGA-SHOGUN-13517-Samples.csv",
+        "sha256": "6e1dd14f0485e4b6b6a3eebce5de3e8e82573362d0422edd9a4c07a9a0609a1c",
+        "size_bytes": 8694369,
+        "fetch_mode": "http",
+        "release": "Poore et al. (2020) TCGA SHOGUN public release"
+      },
+      {
+        "relative_path": "shogun/SHOGUN-TCGA-Raw-Data-13517-Samples.csv",
+        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/SHOGUN/SHOGUN-TCGA-Raw-Data-13517-Samples.csv",
+        "sha256": "38756c43bd62473c4b683f3724cecf367205b686748ecdb376fd9d5b11838704",
+        "size_bytes": 44658732,
+        "fetch_mode": "http",
+        "release": "Poore et al. (2020) TCGA SHOGUN public release"
+      },
+      {
+        "relative_path": "shogun/SHOGUN-TCGA-Voom-SNM-Quantile-Data-13517-Samples.csv",
+        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/SHOGUN/SHOGUN-TCGA-Voom-SNM-Quantile-Data-13517-Samples.csv",
+        "sha256": "6507276e72794523666036269704eb5f215c60f04f079d3de17f2d24ef47e6ca",
+        "size_bytes": 379820028,
+        "fetch_mode": "http",
+        "release": "Poore et al. (2020) TCGA SHOGUN public release"
+      }
+    ],
     "case_01": [
       {
         "relative_path": "Metadata-TCGA-Kraken-17625-Samples.csv",
@@ -15050,88 +15132,6 @@
         "fetch_mode": "git",
         "release": "GitHub Graves_Disease_Microbiome (HEAD)",
         "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367"
-      }
-    ],
-    "case_00": [
-      {
-        "relative_path": "Kraken-TCGA-Raw-Data-17625-Samples.csv",
-        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Raw-Data-17625-Samples.csv",
-        "sha256": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
-        "size_bytes": 80494227,
-        "fetch_mode": "http",
-        "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
-      },
-      {
-        "relative_path": "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv",
-        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv",
-        "sha256": "81d3b93d7640d51032c9a5f1425cb582968c5790ac674938398215b9e03d0c96",
-        "size_bytes": 427269919,
-        "fetch_mode": "http",
-        "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
-      },
-      {
-        "relative_path": "Kraken-TCGA-Voom-SNM-Full-Data.csv",
-        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Full-Data.csv",
-        "sha256": "5598335f7bf4e5ac11172a17ae32501eaed53ce2dd3c175d6b04fa9008af4122",
-        "size_bytes": 561347961,
-        "fetch_mode": "http",
-        "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
-      },
-      {
-        "relative_path": "Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
-        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
-        "sha256": "8c0e3f584cf8600b8fe9a74d83ade6824722c7b0106065b2312905d5941371d1",
-        "size_bytes": 491391104,
-        "fetch_mode": "http",
-        "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
-      },
-      {
-        "relative_path": "Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv",
-        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv",
-        "sha256": "d9c04c616d40244867505abcbe1bb0a1701a4268a1840539b8ca8b61883bbac7",
-        "size_bytes": 52575714,
-        "fetch_mode": "http",
-        "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
-      },
-      {
-        "relative_path": "Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv",
-        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv",
-        "sha256": "16a66b1f3eb6d75b5fdb97576b271fd3deff85c4bb6675704aa2ceea61b4220d",
-        "size_bytes": 391940435,
-        "fetch_mode": "http",
-        "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
-      },
-      {
-        "relative_path": "Metadata-TCGA-Kraken-17625-Samples.csv",
-        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Metadata-TCGA-Kraken-17625-Samples.csv",
-        "sha256": "25661502631b475902472c223c52bbd3fbe995210026783a14b4c5b2cb30b701",
-        "size_bytes": 11401610,
-        "fetch_mode": "http",
-        "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
-      },
-      {
-        "relative_path": "shogun/Metadata-TCGA-SHOGUN-13517-Samples.csv",
-        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/SHOGUN/Metadata-TCGA-SHOGUN-13517-Samples.csv",
-        "sha256": "6e1dd14f0485e4b6b6a3eebce5de3e8e82573362d0422edd9a4c07a9a0609a1c",
-        "size_bytes": 8694369,
-        "fetch_mode": "http",
-        "release": "Poore et al. (2020) TCGA SHOGUN public release"
-      },
-      {
-        "relative_path": "shogun/SHOGUN-TCGA-Raw-Data-13517-Samples.csv",
-        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/SHOGUN/SHOGUN-TCGA-Raw-Data-13517-Samples.csv",
-        "sha256": "38756c43bd62473c4b683f3724cecf367205b686748ecdb376fd9d5b11838704",
-        "size_bytes": 44658732,
-        "fetch_mode": "http",
-        "release": "Poore et al. (2020) TCGA SHOGUN public release"
-      },
-      {
-        "relative_path": "shogun/SHOGUN-TCGA-Voom-SNM-Quantile-Data-13517-Samples.csv",
-        "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/SHOGUN/SHOGUN-TCGA-Voom-SNM-Quantile-Data-13517-Samples.csv",
-        "sha256": "6507276e72794523666036269704eb5f215c60f04f079d3de17f2d24ef47e6ca",
-        "size_bytes": 379820028,
-        "fetch_mode": "http",
-        "release": "Poore et al. (2020) TCGA SHOGUN public release"
       }
     ]
   }

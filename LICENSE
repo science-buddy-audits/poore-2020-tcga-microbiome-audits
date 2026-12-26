@@ -1,0 +1,18 @@
+Dual License: MIT (Code) / CC-BY-4.0 (Audit Briefs & Figures)
+=============================================================
+
+1. Source Code (MIT License)
+   All Python scripts (*.py), notebooks (*.ipynb), and configuration files
+   in this repository are licensed under the MIT License:
+   https://opensource.org/licenses/MIT
+
+2. Audit Briefs, Narrative Text & Figures (CC-BY-4.0)
+   All Markdown briefs (*.md), PDF reports (*.pdf), and generated figures
+   (figures/*.png, figures/*.svg) are licensed under Creative Commons
+   Attribution 4.0 International (CC BY 4.0):
+   https://creativecommons.org/licenses/by/4.0/
+
+3. Third-Party Public Data
+   No raw third-party datasets are redistributed in this repository.
+   Public datasets fetched via download_data.py remain subject to their
+   respective upstream licenses and terms of use.

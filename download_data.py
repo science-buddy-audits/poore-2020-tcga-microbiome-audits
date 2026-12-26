@@ -45,12 +45,28 @@ def stage_file(src: Path, dst: Path) -> None:
         shutil.copy2(src, dst)
 
 
-def download_http(url: str, dest: Path) -> None:
+def download_http(url: str, dest: Path, *, expected_bytes: int = 0) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
     req = urllib.request.Request(url, headers={"User-Agent": "science-buddy-data-fetcher/1.0"})
     with urllib.request.urlopen(req, timeout=300) as resp, tmp.open("wb") as out:
-        shutil.copyfileobj(resp, out, length=1 << 20)
+        total = expected_bytes or int(resp.headers.get("Content-Length") or 0)
+        downloaded = 0
+        last_pct = -1
+        while True:
+            chunk = resp.read(1 << 20)
+            if not chunk:
+                break
+            out.write(chunk)
+            downloaded += len(chunk)
+            if total > 10 * 1024 * 1024:
+                pct = min(100, int(downloaded * 100 / total))
+                if pct >= last_pct + 20 or pct == 100:
+                    print(
+                        f"    {dest.name}: {downloaded / (1024 * 1024):.1f} / {total / (1024 * 1024):.1f} MB ({pct}%)",
+                        flush=True,
+                    )
+                    last_pct = pct
     tmp.replace(dest)
 
 
@@ -191,7 +207,9 @@ def process_case(
                 verified += 1
                 continue
 
-        print(f"[{case_id}] Fetching {rel} ({mode}) ...", flush=True)
+        size_mb = entry.get("size_bytes", 0) / (1024 * 1024)
+        size_note = f", ~{size_mb:.1f} MB" if size_mb >= 1.0 else ""
+        print(f"[{case_id}] Fetching {rel} ({mode}{size_note}) ...", flush=True)
         try:
             if mode == "git":
                 fetch_git_file(url, rel, cache_dir, dst, git_commit=entry.get("git_commit"))
@@ -200,7 +218,7 @@ def process_case(
             elif mode == "gdc_uuid_map":
                 fetch_gdc_uuid_map(dst)
             else:
-                download_http(url, dst)
+                download_http(url, dst, expected_bytes=int(entry.get("size_bytes", 0) or 0))
         except Exception as exc:
             failures.append(f"{case_id}/{rel}: download failed ({exc})")
             continue
@@ -225,6 +243,21 @@ def process_case(
     return verified, failures
 
 
+def _normalize_case_token(raw: str, available: set[str]) -> str:
+    tok = raw.strip()
+    if tok in available:
+        return tok
+    if tok.isdigit():
+        cand = f"case_{int(tok):02d}"
+        if cand in available:
+            return cand
+    if tok.endswith("_seed"):
+        base = tok[: -len("_seed")]
+        if base in available:
+            return base
+    return tok
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Download and verify public audit datasets.")
     parser.add_argument("--manifest", type=Path, default=MANIFEST_PATH, help="Path to data_manifest.json")
@@ -235,14 +268,24 @@ def main() -> None:
 
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     cases: dict[str, list[dict[str, Any]]] = manifest.get("cases", {})
-    selected = args.case if args.case else sorted(cases.keys())
+    available = set(cases.keys())
+
+    if args.case:
+        selected = [_normalize_case_token(c, available) for c in args.case]
+        unknown = [c for c in selected if c not in available]
+        if unknown:
+            print(
+                f"ERROR: unknown case(s): {', '.join(unknown)}. "
+                f"Available: {', '.join(sorted(available))}",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+    else:
+        selected = sorted(cases.keys())
 
     total_ok = 0
     all_failures: list[str] = []
     for cid in selected:
-        if cid not in cases:
-            print(f"Warning: unknown case '{cid}' in manifest", file=sys.stderr)
-            continue
         ok, fails = process_case(cid, cases[cid], data_dir=args.data_dir, verify_only=args.verify_only)
         total_ok += ok
         all_failures.extend(fails)
