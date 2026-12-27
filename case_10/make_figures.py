@@ -88,8 +88,8 @@ def plot_layer2_jaundice_and_ca19(metrics: dict[str, Any]) -> plt.Figure:
     ax1.barh(y1 - h / 2, m2_vals, height=h, color="#b91c1c", label="Model 2")
     ax1.axvline(0.5, color="#334155", linestyle=":", linewidth=1.0)
     for y, v1, v2 in zip(y1, m1_vals, m2_vals):
-        ax1.text(v1 + 0.015, y + h / 2, f"{v1:.2f}", va="center", fontsize=7.8, fontweight="bold", color="#115e59")
-        ax1.text(v2 + 0.015, y - h / 2, f"{v2:.2f}", va="center", fontsize=7.8, fontweight="bold", color="#7f1d1d")
+        ax1.text(v1 + 0.015, y + h / 2, f"{v1:.2f}", va="center", fontsize=7.8, fontweight="bold", color="#115e59", bbox=dict(facecolor="white", edgecolor="none", pad=1.0))
+        ax1.text(v2 + 0.015, y - h / 2, f"{v2:.2f}", va="center", fontsize=7.8, fontweight="bold", color="#7f1d1d", bbox=dict(facecolor="white", edgecolor="none", pad=1.0))
     ax1.set_yticks(y1)
     ax1.set_yticklabels(strata, fontsize=8.2)
     ax1.set_xlim(0, 1.06)

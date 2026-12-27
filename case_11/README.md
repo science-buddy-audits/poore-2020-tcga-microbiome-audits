@@ -2,7 +2,7 @@
 
 **Independent Audit Brief · `CASE_11`** — **Recommendation: Retraction / Major Correction**
 
-- **Paper:** The ISME Journal (2021) · Unretracted (Non-TCGA Control)
+- **Paper:** Zhu et al., The ISME Journal (2021) · Unretracted (Non-TCGA Control)
 - **Published:** The ISME Journal (2021)
 - **DOI:** [10.1038/s41396-021-01016-7](https://doi.org/10.1038/s41396-021-01016-7)
 - **Full Text:** [PMC8528855](https://pmc.ncbi.nlm.nih.gov/articles/PMC8528855/)

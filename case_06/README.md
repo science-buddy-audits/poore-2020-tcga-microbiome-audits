@@ -2,7 +2,7 @@
 
 **Independent Audit Brief · `CASE_06`** — **Recommendation: Retraction / Major Correction**
 
-- **Paper:** Journal of Translational Medicine (2023) · Unretracted
+- **Paper:** Zhou et al., Journal of Translational Medicine (2023) · Unretracted
 - **Published:** Journal of Translational Medicine (2023)
 - **DOI:** [10.1186/s12967-023-04582-w](https://doi.org/10.1186/s12967-023-04582-w)
 - **Full Text:** [PMC10636862](https://pmc.ncbi.nlm.nih.gov/articles/PMC10636862/)

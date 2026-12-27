@@ -51,7 +51,8 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
     for r, v in zip(b1, raw_frac):
         ax.text(r.get_x() + r.get_width() / 2, v + 2.0, f"{v:.0f}%", ha="center", va="bottom", fontsize=8.8, fontweight="bold")
     for r, v in zip(b2, adj_frac):
-        ax.text(r.get_x() + r.get_width() / 2, v + 2.0, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.8, fontweight="bold", color="#7f1d1d")
+        lbl = f"{v:.0f}%" if v >= 99.5 else f"{v:.1f}%"
+        ax.text(r.get_x() + r.get_width() / 2, v + 2.0, lbl, ha="center", va="bottom", fontsize=8.8, fontweight="bold", color="#7f1d1d")
     ax.set_xticks(x)
     ax.set_xticklabels(sets, fontsize=8.8)
     ax.set_ylim(0, 134)
@@ -96,7 +97,8 @@ def plot_layer2_oral_vs_nonoral_collapse(metrics: dict[str, Any]) -> plt.Figure:
     for r, v in zip(b1, raw_frac):
         ax2.text(r.get_x() + r.get_width() / 2, v + 2.0, f"{v:.0f}%", ha="center", va="bottom", fontsize=8.0, fontweight="bold")
     for r, v in zip(b2, adj_frac):
-        ax2.text(r.get_x() + r.get_width() / 2, v + 2.0, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#7f1d1d")
+        lbl = f"{v:.0f}%" if v >= 99.5 else f"{v:.1f}%"
+        ax2.text(r.get_x() + r.get_width() / 2, v + 2.0, lbl, ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#7f1d1d")
     ax2.set_xticks(x2)
     ax2.set_xticklabels(sets, fontsize=8.4)
     ax2.set_ylim(0, 122)

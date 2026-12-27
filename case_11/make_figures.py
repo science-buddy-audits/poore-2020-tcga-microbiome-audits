@@ -60,6 +60,7 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=8.5)
     ax.set_xlim(0.70, 1.09)
+    ax.set_xticks(np.arange(0.70, 1.01, 0.05))
     ax.set_xlabel("5-MAG CLR Random Forest ROC AUC (5×5 CV)")
     return fig
 
@@ -92,6 +93,7 @@ def plot_layer2_batch_negative_control(metrics: dict[str, Any]) -> plt.Figure:
     ax1.set_yticks(y1)
     ax1.set_yticklabels(labels_a, fontsize=8.2)
     ax1.set_xlim(0.70, 1.09)
+    ax1.set_xticks(np.arange(0.70, 1.01, 0.05))
     ax1.set_xlabel("5-MAG CLR 5×5 CV AUC")
     ax1.set_title("A. Cross-Cohort Batch Artifact", fontweight="bold", pad=8)
 

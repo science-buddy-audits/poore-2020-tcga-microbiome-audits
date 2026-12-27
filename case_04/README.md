@@ -2,7 +2,7 @@
 
 **Independent Audit Brief · `CASE_04`** — **Recommendation: Retraction / Major Correction**
 
-- **Paper:** Frontiers in Oncology (2022) · Unretracted
+- **Paper:** Bard et al., Frontiers in Oncology (2022) · Unretracted
 - **Published:** Frontiers in Oncology (2022)
 - **DOI:** [10.3389/fonc.2022.892207](https://doi.org/10.3389/fonc.2022.892207)
 - **Full Text:** [PMC9326399](https://pmc.ncbi.nlm.nih.gov/articles/PMC9326399/)

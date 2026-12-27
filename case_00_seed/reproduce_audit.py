@@ -26,7 +26,6 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, matthews_corrcoef
 from sklearn.model_selection import GroupKFold
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = Path(os.environ.get("DATA_DIR", str(Path(__file__).resolve().parent.parent / "data" / "case_00")))
 OUT_JSON = Path(__file__).resolve().parent / "audit_metrics.json"
 

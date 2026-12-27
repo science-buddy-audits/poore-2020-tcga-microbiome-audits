@@ -59,7 +59,10 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
     ax.barh(y, vals, color=["#d97706", "#64748b", "#b91c1c", "#991b1b"], height=0.56)
     ax.axvline(0.5, color="#334155", linestyle=":", linewidth=1.1)
     for yi, v in zip(y, vals):
-        ax.text(v + 0.015, yi, f"C = {v:.3f}", va="center", fontweight="bold", fontsize=9.2, color="#0f172a")
+        ax.text(
+            v + 0.015, yi, f"C = {v:.3f}", va="center", fontweight="bold", fontsize=9.2, color="#0f172a",
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.2),
+        )
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=8.5)
     ax.set_xlim(0, 1.05)
@@ -112,7 +115,10 @@ def plot_layer2_noise_vs_nested_cv(metrics: dict[str, Any]) -> plt.Figure:
     for idx, (vals, col, lbl) in enumerate([(s1, "#d97706", "Pure Noise Median"), (s2, "#64748b", "In-Sample MAPS"), (s3, "#b91c1c", "Leak-Free Nested CV")]):
         bars = ax2.bar(x + (idx - 1) * w, vals, width=w, color=col, label=lbl)
         for r, v in zip(bars, vals):
-            ax2.text(r.get_x() + r.get_width() / 2, v + 0.018, f"{v:.2f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
+            ax2.text(
+                r.get_x() + r.get_width() / 2, v + 0.018, f"{v:.2f}", ha="center", va="bottom",
+                fontsize=7.8, fontweight="bold", bbox=dict(facecolor="white", edgecolor="none", pad=1.0),
+            )
     ax2.axhline(0.5, color="#334155", linestyle=":", linewidth=1.0)
     ax2.set_xticks(x)
     ax2.set_xticklabels(horizons, fontsize=8.8)
@@ -135,7 +141,10 @@ def plot_layer3_raw_sparsity(metrics: dict[str, Any]) -> plt.Figure:
     ax.barh(y, vals, color=cols, height=0.62)
     ax.axvline(50, color="#334155", linestyle="--", linewidth=0.9)
     for yi, v in zip(y, vals):
-        ax.text(v + 1.4, yi, f"{v:.1f}%", va="center", fontsize=8.2, fontweight="bold")
+        ax.text(
+            v + 1.4, yi, f"{v:.1f}%", va="center", fontsize=8.2, fontweight="bold",
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.2),
+        )
     ax.set_yticks(y)
     ax.set_yticklabels([k.replace("g__", "") for k, _ in ordered], fontsize=8.4)
     ax.set_xlim(0, 108)

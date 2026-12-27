@@ -2,7 +2,7 @@
 
 **Independent Audit Brief · `CASE_02`** — **Recommendation: Retraction / Major Correction**
 
-- **Paper:** Microbiology Spectrum (2023) · Unretracted
+- **Paper:** Yue et al., Microbiology Spectrum (2023) · Unretracted
 - **Published:** Microbiology Spectrum (2023)
 - **DOI:** [10.1128/spectrum.00904-23](https://doi.org/10.1128/spectrum.00904-23)
 - **Full Text:** [PMC10434028](https://pmc.ncbi.nlm.nih.gov/articles/PMC10434028/)

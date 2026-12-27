@@ -2,7 +2,7 @@
 
 **Independent Audit Brief · `CASE_03`** — **Verdict: Fragile / Substantially Overstated**
 
-- **Paper:** Microbial Cell (2024) · Unretracted
+- **Paper:** Shi et al., Microbial Cell (2024) · Unretracted
 - **Published:** Microbial Cell (2024)
 - **DOI:** [10.15698/mic2024.02.813](https://doi.org/10.15698/mic2024.02.813)
 - **Full Text:** [PMC10876218](https://pmc.ncbi.nlm.nih.gov/articles/PMC10876218/)
