@@ -6,7 +6,7 @@
 - **Published:** Frontiers in Microbiology (2023)
 - **DOI:** [10.3389/fmicb.2023.1100873](https://doi.org/10.3389/fmicb.2023.1100873)
 - **Full Text:** [PMC10072283](https://pmc.ncbi.nlm.nih.gov/articles/PMC10072283/)
-- **Audit Date:** 2026-12-26
+- **Audit Date:** 2026-12-27
 - **PDF Brief:** [case_08_audit_brief.pdf](./case_08_audit_brief.pdf)
 - **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
 

@@ -19,7 +19,6 @@ import statsmodels.api as sm
 from scipy import stats
 from statsmodels.stats.multitest import multipletests
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = Path(
     os.environ.get(
         "DATA_DIR",

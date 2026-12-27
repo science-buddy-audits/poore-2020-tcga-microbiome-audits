@@ -20,7 +20,6 @@ from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.tree import DecisionTreeClassifier
 
-REPO = Path(__file__).resolve().parent.parent.parent
 DATA = Path(os.environ.get("DATA_DIR", str(Path(__file__).resolve().parent.parent / "data" / "case_01")))
 OUT = Path(__file__).resolve().parent / "audit_metrics.json"
 

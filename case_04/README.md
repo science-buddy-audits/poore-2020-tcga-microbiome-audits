@@ -6,7 +6,7 @@
 - **Published:** Frontiers in Oncology (2022)
 - **DOI:** [10.3389/fonc.2022.892207](https://doi.org/10.3389/fonc.2022.892207)
 - **Full Text:** [PMC9326399](https://pmc.ncbi.nlm.nih.gov/articles/PMC9326399/)
-- **Audit Date:** 2026-12-26
+- **Audit Date:** 2026-12-27
 - **PDF Brief:** [case_04_audit_brief.pdf](./case_04_audit_brief.pdf)
 - **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
 

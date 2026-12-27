@@ -23,7 +23,6 @@ from sklearn.model_selection import StratifiedGroupKFold
 
 warnings.filterwarnings("ignore")
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = Path(
     os.environ.get(
         "DATA_DIR",

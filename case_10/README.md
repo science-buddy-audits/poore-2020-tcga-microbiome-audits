@@ -6,7 +6,7 @@
 - **Published:** Gut (2022)
 - **DOI:** [10.1136/gutjnl-2021-324755](https://doi.org/10.1136/gutjnl-2021-324755)
 - **Full Text:** [PMC9185815](https://pmc.ncbi.nlm.nih.gov/articles/PMC9185815/)
-- **Audit Date:** 2026-12-26
+- **Audit Date:** 2026-12-27
 - **PDF Brief:** [case_10_audit_brief.pdf](./case_10_audit_brief.pdf)
 - **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
 

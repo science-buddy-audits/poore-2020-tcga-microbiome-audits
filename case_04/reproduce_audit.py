@@ -18,7 +18,6 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-REPO = Path(__file__).resolve().parent.parent.parent
 DATA = Path(os.environ.get("DATA_DIR", str(Path(__file__).resolve().parent.parent / "data" / "case_04")))
 HNSC_REPO = DATA / "multimodal-tcga-hnsc"
 OUT_DIR = Path(__file__).resolve().parent

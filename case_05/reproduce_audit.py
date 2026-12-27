@@ -24,7 +24,6 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = Path(
     os.environ.get(
         "DATA_DIR",

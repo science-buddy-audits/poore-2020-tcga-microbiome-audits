@@ -6,7 +6,7 @@
 - **Published:** Journal of Translational Medicine (2023)
 - **DOI:** [10.1186/s12967-023-04582-w](https://doi.org/10.1186/s12967-023-04582-w)
 - **Full Text:** [PMC10636862](https://pmc.ncbi.nlm.nih.gov/articles/PMC10636862/)
-- **Audit Date:** 2026-12-26
+- **Audit Date:** 2026-12-27
 - **PDF Brief:** [case_06_audit_brief.pdf](./case_06_audit_brief.pdf)
 - **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
 

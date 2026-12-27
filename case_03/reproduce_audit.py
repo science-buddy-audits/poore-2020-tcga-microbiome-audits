@@ -26,7 +26,6 @@ from statsmodels.stats.multitest import multipletests
 
 warnings.filterwarnings("ignore")
 
-REPO = Path(__file__).resolve().parent.parent.parent
 DATA = Path(os.environ.get("DATA_DIR", str(Path(__file__).resolve().parent.parent / "data" / "case_03")))
 OUT = Path(__file__).resolve().parent / "audit_metrics.json"
 

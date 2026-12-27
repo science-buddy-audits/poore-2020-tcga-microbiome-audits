@@ -20,7 +20,6 @@ from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import GroupKFold, StratifiedKFold
 from sklearn.preprocessing import StandardScaler
 
-REPO = Path(__file__).resolve().parent.parent.parent
 DATA = Path(os.environ.get("DATA_DIR", str(Path(__file__).resolve().parent.parent / "data" / "case_02")))
 STAD_REPO = DATA / "TCGA_STAD"
 OUT_DIR = Path(__file__).resolve().parent
