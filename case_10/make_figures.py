@@ -39,9 +39,6 @@ def _apply_style() -> None:
 def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 1 (Plain-English): Core PDAC signal replicates, but drops sharply without jaundice."""
     _apply_style()
-    es = metrics["es_discovery"]
-    jc = metrics["jaundice_confounding"]
-    de = metrics["de_validation"]
     fig, ax = plt.subplots(figsize=(8.0, 3.3), constrained_layout=True)
 
     strata = [
@@ -51,8 +48,8 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
         "Non-Jaundiced Patients (n=73)",
         "Early Non-Jaundiced (n=55)",
     ]
-    m1_vals = [jc["m1_jaundiced_pdac_vs_ctr_auc"], es["m1_strict_10x10_c01_auc"], de["m1_transfer_auc"], jc["m1_non_jaundiced_auc"], jc["m1_early_non_jaundiced_auc"]]
-    m2_vals = [jc["m2_jaundiced_pdac_vs_ctr_auc"], es["m2_strict_10x10_auc"], de["m2_transfer_auc"], jc["m2_non_jaundiced_auc"], jc["m2_early_non_jaundiced_auc"]]
+    m1_vals = [metrics["m1_jaundiced_pdac_vs_ctr_auc"], metrics["es_m1_strict_10x10_c01_auc"], metrics["de_m1_transfer_auc"], metrics["m1_non_jaundiced_auc"], metrics["m1_early_non_jaundiced_auc"]]
+    m2_vals = [metrics["m2_jaundiced_pdac_vs_ctr_auc"], metrics["es_m2_strict_10x10_auc"], metrics["de_m2_transfer_auc"], metrics["m2_non_jaundiced_auc"], metrics["m2_early_non_jaundiced_auc"]]
     y = np.arange(len(strata))[::-1]
     h = 0.34
     ax.barh(y + h / 2, m1_vals, height=h, color="#0f766e", label="Model 1 (Unconstrained)")
@@ -72,16 +69,12 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
 def plot_layer2_jaundice_and_ca19(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 2 (Methodological): Jaundice stratification & binary vs. continuous CA19-9 DeLong audit."""
     _apply_style()
-    es = metrics["es_discovery"]
-    jc = metrics["jaundice_confounding"]
-    de = metrics["de_validation"]
-    ca = metrics["ca19_9_incremental_es_complete_cases"]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.8), constrained_layout=True)
 
     strata = ["Jaundiced", "ES (10x10)", "DE Valid.", "Non-Jaund.", "Early Non-J."]
-    m1_vals = [jc["m1_jaundiced_pdac_vs_ctr_auc"], es["m1_strict_10x10_c01_auc"], de["m1_transfer_auc"], jc["m1_non_jaundiced_auc"], jc["m1_early_non_jaundiced_auc"]]
-    m2_vals = [jc["m2_jaundiced_pdac_vs_ctr_auc"], es["m2_strict_10x10_auc"], de["m2_transfer_auc"], jc["m2_non_jaundiced_auc"], jc["m2_early_non_jaundiced_auc"]]
+    m1_vals = [metrics["m1_jaundiced_pdac_vs_ctr_auc"], metrics["es_m1_strict_10x10_c01_auc"], metrics["de_m1_transfer_auc"], metrics["m1_non_jaundiced_auc"], metrics["m1_early_non_jaundiced_auc"]]
+    m2_vals = [metrics["m2_jaundiced_pdac_vs_ctr_auc"], metrics["es_m2_strict_10x10_auc"], metrics["de_m2_transfer_auc"], metrics["m2_non_jaundiced_auc"], metrics["m2_early_non_jaundiced_auc"]]
     y1 = np.arange(len(strata))[::-1]
     h = 0.34
     ax1.barh(y1 + h / 2, m1_vals, height=h, color="#0f766e", label="Model 1")
@@ -98,7 +91,7 @@ def plot_layer2_jaundice_and_ca19(metrics: dict[str, Any]) -> plt.Figure:
     ax1.legend(frameon=False, loc="lower right", fontsize=8.0)
 
     ca_labels = ["Bin.\nCA19", "Bin.+M1\np=.001", "Cont.\nCA19", "Cont.+M1\np=.169", "Cont.+M2\np=.938"]
-    ca_vals = [ca["binary_ca19_alone_auc"], ca["binary_ca19_plus_m1_auc"], ca["continuous_log1p_ca19_alone_auc"], ca["continuous_ca19_plus_m1_auc"], ca["continuous_ca19_plus_m2_auc"]]
+    ca_vals = [metrics["binary_ca19_alone_auc"], metrics["binary_ca19_plus_m1_auc"], metrics["continuous_log1p_ca19_alone_auc"], metrics["continuous_ca19_plus_m1_auc"], metrics["continuous_ca19_plus_m2_auc"]]
     x2 = np.arange(len(ca_labels))
     bars = ax2.bar(x2, ca_vals, color=["#64748b", "#0f766e", "#475569", "#d97706", "#b91c1c"], width=0.56)
     for r, v in zip(bars, ca_vals):
@@ -112,13 +105,11 @@ def plot_layer2_jaundice_and_ca19(metrics: dict[str, Any]) -> plt.Figure:
 
 
 def table_external_specificity(metrics: dict[str, Any]) -> pd.DataFrame:
-    ext = metrics["external_25_study_specificity"]
-    es = metrics["es_discovery"]
     return pd.DataFrame(
         [
-            {"External Specificity Metric (25 Studies)": "External Controls FPR (n=3,703)", "Model 1": f"{ext['m1_control_fpr']*100:.1f}%", "Model 2": f"{ext['m2_control_fpr']*100:.2f}%"},
-            {"External Specificity Metric (25 Studies)": "External T2D FPR (n=382)", "Model 1": f"{ext['m1_t2d_fpr']*100:.1f}%", "Model 2": f"{ext['m2_t2d_fpr']*100:.2f}%"},
-            {"External Specificity Metric (25 Studies)": "ES Sensitivity at 90% Specificity", "Model 1": f"{es['m1_sens_at_90spec']*100:.1f}%", "Model 2": f"{es['m2_sens_at_90spec']*100:.1f}%"},
+            {"External Specificity Metric (25 Studies)": "External Controls FPR (n=3,703)", "Model 1": f"{metrics['ext_m1_control_fpr']*100:.1f}%", "Model 2": f"{metrics['ext_m2_control_fpr']*100:.2f}%"},
+            {"External Specificity Metric (25 Studies)": "External T2D FPR (n=382)", "Model 1": f"{metrics['ext_m1_t2d_fpr']*100:.1f}%", "Model 2": f"{metrics['ext_m2_t2d_fpr']*100:.2f}%"},
+            {"External Specificity Metric (25 Studies)": "ES Sensitivity at 90% Specificity", "Model 1": f"{metrics['es_m1_sens_at_90spec']*100:.1f}%", "Model 2": f"{metrics['es_m2_sens_at_90spec']*100:.1f}%"},
         ]
     )
 
@@ -128,7 +119,7 @@ FIGURES: list[dict[str, Any]] = [
         "layer": 1,
         "filename": "fig1_layer1_plain_english.png",
         "title": "Figure 1 · Plain-English Summary: Signal Replicates Externally, Drops Without Jaundice",
-        "caption": "Unlike the Poore TCGA papers, the core fecal signal replicates in an independent German cohort (AUC 0.784), but excluding jaundiced patients drops early-stage performance sharply (Model 2 drops to 0.476, below a coin flip).",
+        "caption": "Unlike the Poore TCGA papers, the core fecal signal replicates in an independent German cohort (AUC 0.784), but excluding jaundiced patients drops early-stage performance sharply (Model 2 drops to 0.476, below a coin flip). Plotted bars show the strict Python L1 10×10 nested-CV replication (0.820 ES, 0.696 non-jaundiced, 0.476 early M2) alongside the saved SIAMCAT ensemble values quoted in Layer 1 prose (0.836 ES, 0.711 non-jaundiced, 0.446 early M2).",
         "func": "plot_layer1_plain_english",
     },
     {

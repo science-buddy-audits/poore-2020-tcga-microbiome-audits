@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Standalone deterministic reproduction script for Case 08 (PMC10072283, Front Microbiol 2023):
+"""Independent offline audit reproduction script for Case 08 (PMC10072283, Front Microbiol 2023):
 The microbiome types of colorectal tissue are potentially associated with the prognosis of
 patients with colorectal cancer.
 
-Outputs deterministic JSON to ./audit_metrics.json.
+Reads public datasets from DATA_DIR (default: ../data/case_08 or staged benchmark
+pack) and writes flat deterministic metrics to `audit_metrics.json` and safe
+aggregate summaries to `intermediate_results.json`.
+
+All core analytical stages are exposed as modular, callable functions so
+`analysis.ipynb` and `reproduce_audit.py` execute the exact same code paths.
 """
 from __future__ import annotations
 
@@ -13,6 +18,7 @@ import os
 import re
 import warnings
 from pathlib import Path
+from typing import Any
 
 warnings.filterwarnings("ignore")
 
@@ -24,25 +30,40 @@ from lifelines.statistics import logrank_test
 from scipy import stats
 from scipy.spatial.distance import pdist, squareform
 
-DATA_DIR = Path(
-    os.environ.get(
-        "DATA_DIR",
-        str(Path(__file__).resolve().parent.parent / "data" / "case_08"),
+CASE_ID = "case_08"
+CASE_DIR = Path(__file__).resolve().parent
+
+PARTS15: list[tuple[int, ...]] = sorted(
+    set(
+        tuple(sorted(c)) if min(c) < min(set(range(5)) - set(c)) else tuple(sorted(set(range(5)) - set(c)))
+        for r in (1, 2)
+        for c in itertools.combinations(range(5), r)
     )
 )
-OUT_JSON = Path(__file__).resolve().parent / "audit_metrics.json"
+PARTS8_S1: list[tuple[int, ...]] = [(0,), (0, 1), (0, 2), (0, 3), (0, 4), (0, 1, 2), (0, 1, 3), (0, 1, 4)]
 
 
-def r6(x: float | int | None) -> float | int | None:
-    if x is None:
-        return None
+def resolve_data_dir(data_dir: Path | None = None) -> Path:
+    """Resolve the case_08 data directory respecting DATA_DIR and published/workspace fallbacks."""
+    if data_dir is not None:
+        return Path(data_dir)
+    env_override = os.environ.get("DATA_DIR")
+    if env_override:
+        return Path(env_override)
+    candidates = [CASE_DIR.parent / "data" / CASE_ID]
+    for cand in candidates:
+        if cand.is_dir():
+            return cand
+    return candidates[0]
+
+
+def _r6(x: float | int) -> float | int:
     if isinstance(x, (np.integer, int)):
         return int(x)
-    f = float(x)
-    return None if (np.isnan(f) or np.isinf(f)) else round(f, 6)
+    return round(float(x), 6)
 
 
-def pam_exact(X: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _pam_exact(X: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     D = squareform(pdist(X, metric="euclidean"))
     n = D.shape[0]
     medoids = [int(np.argmin(D.sum(axis=1)))]
@@ -70,12 +91,12 @@ def pam_exact(X: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray, np.ndarray
     return np.argmin(D[medoids_arr], axis=0), medoids_arr, D
 
 
-def fit_cox(dc: pd.DataFrame, cols_m: list[str]) -> tuple[float, float, int, float]:
+def _fit_cox(dc: pd.DataFrame, cols_m: list[str]) -> tuple[float, float, int, float]:
     s = dc[["T", "E"] + cols_m].dropna()
     keep = [c for c in cols_m if s[c].nunique() > 1]
     if not keep or s["E"].sum() < 5:
         return float("nan"), float("nan"), len(s), float("nan")
-    for pen in [0.0, 0.01, 0.1]:
+    for pen in (0.0, 0.01, 0.1):
         try:
             cph = CoxPHFitter(penalizer=pen).fit(s[["T", "E"] + keep], "T", "E")
             return float(cph.hazard_ratios_[keep[0]]), float(cph.summary.loc[keep[0], "p"]), len(s), pen
@@ -84,7 +105,7 @@ def fit_cox(dc: pd.DataFrame, cols_m: list[str]) -> tuple[float, float, int, flo
     return float("nan"), float("nan"), len(s), float("nan")
 
 
-def fast_lr_p(T: np.ndarray, E: np.ndarray, m: np.ndarray) -> float:
+def _fast_lr_p(T: np.ndarray, E: np.ndarray, m: np.ndarray) -> float:
     u = np.unique(T[E == 1])
     if len(u) == 0 or m.sum() == 0 or m.sum() == len(m):
         return 1.0
@@ -100,21 +121,22 @@ def fast_lr_p(T: np.ndarray, E: np.ndarray, m: np.ndarray) -> float:
     return float(stats.chi2.sf((O1.sum() - E1.sum()) ** 2 / V.sum(), 1)) if V.sum() > 1e-12 else 1.0
 
 
-def main() -> None:
-    meta = pd.read_csv(DATA_DIR / "Metadata-TCGA-Kraken-17625-Samples.csv", index_col=0)
+def _load_case08_bundle(data_dir: Path | None = None) -> dict[str, Any]:
+    d = resolve_data_dir(data_dir)
+    meta = pd.read_csv(d / "Metadata-TCGA-Kraken-17625-Samples.csv", index_col=0)
     crc = meta[meta["investigation"].isin(["TCGA-COAD", "TCGA-READ"])].copy()
     crc = crc.sort_index(kind="mergesort")
     orig_idx = crc.index.copy()
     crc["bc_fn"] = crc["filename"].astype(str).str.extract(r"(TCGA-[A-Z0-9]{2}-[A-Z0-9]{4})")[0]
 
-    coad_c = pd.read_csv(DATA_DIR / "xena" / "COAD_clinicalMatrix.tsv", sep="\t")
-    read_c = pd.read_csv(DATA_DIR / "xena" / "READ_clinicalMatrix.tsv", sep="\t")
+    coad_c = pd.read_csv(d / "xena" / "COAD_clinicalMatrix.tsv", sep="\t")
+    read_c = pd.read_csv(d / "xena" / "READ_clinicalMatrix.tsv", sep="\t")
     coad_c["inv"], read_c["inv"] = "TCGA-COAD", "TCGA-READ"
     clin = pd.concat([coad_c, read_c], ignore_index=True, sort=False).sort_values(["_PATIENT", "sampleID"], kind="mergesort")
     xsurv = pd.concat(
         [
-            pd.read_csv(DATA_DIR / "xena" / "COAD_survival.txt", sep="\t"),
-            pd.read_csv(DATA_DIR / "xena" / "READ_survival.txt", sep="\t"),
+            pd.read_csv(d / "xena" / "COAD_survival.txt", sep="\t"),
+            pd.read_csv(d / "xena" / "READ_survival.txt", sep="\t"),
         ],
         ignore_index=True,
     )
@@ -136,7 +158,7 @@ def main() -> None:
         )
         .reset_index()
     )
-    for df_k, m_cols in [
+    for df_k, m_cols in (
         (cpat, ("inv", "age", "gender", "yod", "dtd", "vital", "stage", "pt", "pn")),
         (
             crc,
@@ -152,7 +174,7 @@ def main() -> None:
                 "pathologic_n_label",
             ),
         ),
-    ]:
+    ):
         df_k["k_inv"] = df_k[m_cols[0]].astype(str)
         df_k["k_age"] = pd.to_numeric(df_k[m_cols[1]], errors="coerce").round(0)
         df_k["k_gen"] = df_k[m_cols[2]].astype(str).str.upper().str.strip()
@@ -174,7 +196,7 @@ def main() -> None:
         ["k_inv", "k_age", "k_gen", "k_stg", "k_pt", "k_pn"],
     ]
 
-    def run_sig_match(df1: pd.DataFrame, df2: pd.DataFrame, pre: dict[str, str] | None = None) -> dict[str, str]:
+    def _run_sig_match(df1: pd.DataFrame, df2: pd.DataFrame, pre: dict[str, str] | None = None) -> dict[str, str]:
         matched = dict(pre) if pre else {}
         for ks in key_tiers:
             c1 = df1[~df1["case_uuid"].isin(matched)]
@@ -186,10 +208,9 @@ def main() -> None:
                 matched[cu] = pid
         return matched
 
-    # Extract all known filename barcodes BEFORE deduplicating crc_u so zero filename barcodes are dropped
     known_m = (
         crc.dropna(subset=["bc_fn"])
-        .assign(_sid_num=lambda d: d.index.to_series().str.extract(r"(\d+)")[0].astype(float))
+        .assign(_sid_num=lambda df_: df_.index.to_series().str.extract(r"(\d+)")[0].astype(float))
         .sort_values(["case_uuid", "_sid_num"], kind="mergesort")
         .drop_duplicates("case_uuid", keep="first")
         .set_index("case_uuid")["bc_fn"]
@@ -200,9 +221,9 @@ def main() -> None:
         .sort_values(["case_uuid", "_has_fn"], ascending=[True, False], kind="mergesort")
         .drop_duplicates("case_uuid", keep="first")
     )
-    bench_m = run_sig_match(crc_u[crc_u["case_uuid"].isin(known_m)], cpat)
+    bench_m = _run_sig_match(crc_u[crc_u["case_uuid"].isin(known_m)], cpat)
     bench_acc = sum(bench_m[k] == known_m[k] for k in bench_m) / max(len(bench_m), 1)
-    full_m = run_sig_match(crc_u, cpat, pre=known_m)
+    full_m = _run_sig_match(crc_u, cpat, pre=known_m)
     crc["patient_id"] = crc["case_uuid"].map(full_m)
     crc = (
         crc.reset_index()
@@ -217,7 +238,7 @@ def main() -> None:
     raw = pd.concat(
         [
             ch.loc[ch.index.intersection(crc_ids)]
-            for ch in pd.read_csv(DATA_DIR / "Kraken-TCGA-Raw-Data-17625-Samples.csv", index_col=0, chunksize=3000)
+            for ch in pd.read_csv(d / "Kraken-TCGA-Raw-Data-17625-Samples.csv", index_col=0, chunksize=3000)
         ]
     ).loc[orig_idx]
     cols = raw.columns.tolist()
@@ -230,24 +251,136 @@ def main() -> None:
     p_rel = p_mat.div(p_mat.sum(axis=1), axis=0)
     g_rel = raw.div(raw.sum(axis=1), axis=0)
     crc["sh_ln"] = -(g_rel * np.log(g_rel.replace(0, np.nan))).sum(axis=1)
-    for p in ["Proteobacteria", "Firmicutes", "Actinobacteria", "Bacteroidetes"]:
+    for p in ("Proteobacteria", "Firmicutes", "Actinobacteria", "Bacteroidetes"):
         crc[p] = p_rel[p]
-    pt = crc[crc["sample_type"] == "Primary Tumor"].copy()
 
-    # Table S1 correlated null simulation (N=533, 50,000 replicates)
-    parts15 = sorted(
-        set(
-            tuple(sorted(c)) if min(c) < min(set(range(5)) - set(c)) else tuple(sorted(set(range(5)) - set(c)))
-            for r in [1, 2]
-            for c in itertools.combinations(range(5), r)
-        )
+    pt = crc[crc["sample_type"] == "Primary Tumor"].copy()
+    pt["_sid_num"] = pt.index.to_series().str.extract(r"(\d+)")[0].astype(float)
+    pt["_is_wgs"] = (pt["experimental_strategy"] == "WGS").astype(int)
+    pt["_is_hiseq"] = (pt["platform"] == "Illumina HiSeq").astype(int)
+
+    pt_rna_dedup = (
+        pt[pt["experimental_strategy"] == "RNA-Seq"]
+        .sort_values(["case_uuid", "_is_hiseq", "_sid_num"], ascending=[True, False, True], kind="mergesort")
+        .drop_duplicates("case_uuid", keep="first")
     )
-    parts8_s1 = [(0,), (0, 1), (0, 2), (0, 3), (0, 4), (0, 1, 2), (0, 1, 3), (0, 1, 4)]
+    ds_575 = pt_rna_dedup[pt_rna_dedup["OS"].notna() & (pt_rna_dedup["OS.time"] > 0)].copy()
+    lab2_575, _, _ = _pam_exact(ds_575[["Proteobacteria", "Firmicutes", "Actinobacteria", "Bacteroidetes"]].values, 2)
+    ds_575["pam2"] = lab2_575
+    ds_575["T"], ds_575["E"] = ds_575["OS.time"], ds_575["OS"]
+
+    bact_p_cols = [c for c in p_cols if c.startswith("k__Bacteria.")]
+    bact_p_mat = raw[bact_p_cols].T.groupby(phyla[bact_p_cols]).sum().T
+
+    return {
+        "data_dir": d,
+        "crc": crc,
+        "pt": pt,
+        "ds_575": ds_575,
+        "p_mat": p_mat,
+        "bact_p_mat": bact_p_mat,
+        "bench_acc": bench_acc,
+        "bench_matched": int(len(bench_m)),
+        "known_total": int(len(known_m)),
+    }
+
+
+def _audit_single_cohort(df_in: pd.DataFrame, prefix: str) -> dict[str, Any]:
+    ds = df_in[df_in["OS"].notna() & (df_in["OS.time"] > 0)].copy()
+    X4 = ds[["Proteobacteria", "Firmicutes", "Actinobacteria", "Bacteroidetes"]].values
+    lab2, _, _ = _pam_exact(X4, 2)
+    lab5, _, _ = _pam_exact(X4, 5)
+    ds["pam2"], ds["pam5"] = lab2, lab5
+    T, E = ds["OS.time"].values, ds["OS"].values
+    p_lr2 = float(logrank_test(T[lab2 == 0], T[lab2 == 1], E[lab2 == 0], E[lab2 == 1]).p_value)
+    pres = sorted(
+        [
+            (
+                p,
+                float(
+                    logrank_test(
+                        T[np.isin(lab5, list(p))], T[~np.isin(lab5, list(p))],
+                        E[np.isin(lab5, list(p))], E[~np.isin(lab5, list(p))],
+                    ).p_value
+                ),
+            )
+            for p in PARTS15
+        ],
+        key=lambda x: x[1],
+    )
+    bp, mp_obs = pres[0]
+    pmasks = [np.isin(lab5, list(p)) for p in PARTS15]
+    rng = np.random.default_rng(7)
+    perm_p = float(
+        (np.array([min(_fast_lr_p(T[i], E[i], pm) for pm in pmasks) for i in (rng.permutation(len(T)) for _ in range(300))]) <= mp_obs).mean()
+    )
+    ds["best_merge"] = np.isin(lab5, list(bp)).astype(int)
+    ds["stage_num"] = (
+        ds["pathologic_stage_label"]
+        .astype(str)
+        .str.extract(r"(Stage\s+I[VX]?|Stage\s+I{1,3})")[0]
+        .map({"Stage I": 1, "Stage II": 2, "Stage III": 3, "Stage IV": 4})
+    )
+    ds["age"] = pd.to_numeric(ds["age_at_diagnosis"], errors="coerce")
+    ds["is_wgs"] = (ds["experimental_strategy"] == "WGS").astype(int)
+    ds["is_hiseq"] = (ds["platform"] == "Illumina HiSeq").astype(int)
+    ds["is_read"] = (ds["investigation"] == "TCGA-READ").astype(int)
+    ds["is_male"] = (ds["gender"].astype(str).str.upper() == "MALE").astype(int)
+    ds["T"], ds["E"] = ds["OS.time"], ds["OS"]
+
+    ct_p, ct_s = pd.crosstab(ds["pam2"], ds["platform"]), pd.crosstab(ds["pam2"], ds["experimental_strategy"])
+    chi_p, pv_p = stats.chi2_contingency(ct_p)[:2] if ct_p.shape[1] > 1 else (0.0, 1.0)
+    chi_s, pv_s = stats.chi2_contingency(ct_s)[:2] if ct_s.shape[1] > 1 else (0.0, 1.0)
+
+    hr_u, p_u, _, _ = _fit_cox(ds, ["pam2"])
+    hr_f, p_f, n_f, _ = _fit_cox(ds, ["pam2", "age", "stage_num", "is_read", "is_male", "is_wgs", "is_hiseq"])
+    hr_bm, p_bm, _, _ = _fit_cox(ds, ["best_merge", "age", "stage_num", "is_read", "is_male", "is_wgs", "is_hiseq"])
+
+    out: dict[str, Any] = {
+        f"{prefix}n": int(len(ds)),
+        f"{prefix}deaths": int(ds["OS"].sum()),
+        f"{prefix}pam2_unadj_hr": _r6(hr_u),
+        f"{prefix}pam2_unadj_cox_p": _r6(p_u),
+        f"{prefix}pam2_logrank_p": _r6(p_lr2),
+        f"{prefix}pam2_full_adj_hr": _r6(hr_f),
+        f"{prefix}pam2_full_adj_p": _r6(p_f),
+        f"{prefix}pam2_full_adj_n": int(n_f),
+        f"{prefix}best_merge15_obs_min_lr_p": _r6(mp_obs),
+        f"{prefix}best_merge15_perm_snoop_p": _r6(perm_p),
+        f"{prefix}best_merge15_full_adj_hr": _r6(hr_bm),
+        f"{prefix}best_merge15_full_adj_p": _r6(p_bm),
+        f"{prefix}chi2_pam2_vs_platform": _r6(chi_p),
+        f"{prefix}p_pam2_vs_platform": float(pv_p),
+        f"{prefix}chi2_pam2_vs_strategy": _r6(chi_s),
+        f"{prefix}p_pam2_vs_strategy": float(pv_s),
+    }
+    for ph in ("Proteobacteria", "Firmicutes", "Actinobacteria", "Bacteroidetes"):
+        ph_l = ph.lower()
+        ds["hi"] = (ds[ph] >= ds[ph].median()).astype(int)
+        h0, p0, _, _ = _fit_cox(ds, ["hi"])
+        hf, pf, nf, _ = _fit_cox(ds, ["hi", "age", "stage_num", "is_read", "is_male", "is_wgs", "is_hiseq"])
+        out[f"{prefix}{ph_l}_unadj_hr"] = _r6(h0)
+        out[f"{prefix}{ph_l}_unadj_p"] = _r6(p0)
+        out[f"{prefix}{ph_l}_full_hr"] = _r6(hf)
+        out[f"{prefix}{ph_l}_full_p"] = _r6(pf)
+        out[f"{prefix}{ph_l}_n"] = int(nf)
+    return out
+
+
+def audit_table_s1_null_and_linkage(
+    data_dir: Path | None = None,
+    _bundle: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Audit TCGA-CRC linkage, Table S1 50k correlated 5->2 merge null, and un-deduplicated PT strategy confounding."""
+    warnings.filterwarnings("ignore")
+    b = _bundle if _bundle is not None else _load_case08_bundle(data_dir)
+    crc, pt = b["crc"], b["pt"]
+
     pi_s1 = np.array([240, 71, 96, 86, 40], dtype=float) / 533.0
     ev, evec = np.linalg.eigh(np.diag(pi_s1) - np.outer(pi_s1, pi_s1))
     Z_sim = np.random.default_rng(2024).standard_normal((50000, 5)) @ (evec * np.sqrt(np.maximum(ev, 0))[None, :]).T
 
-    def sim_minp(plist: list[tuple[int, ...]]) -> np.ndarray:
+    def _sim_minp(plist: list[tuple[int, ...]]) -> np.ndarray:
         W = np.zeros((5, len(plist)))
         den = np.zeros(len(plist))
         for j, p in enumerate(plist):
@@ -256,207 +389,304 @@ def main() -> None:
             den[j] = np.sqrt(pp * (1.0 - pp))
         return stats.chi2.sf((((Z_sim @ W) / den[None, :]) ** 2).max(axis=1), 1)
 
-    s1_p8 = float((sim_minp(parts8_s1) <= 0.0067).mean())
-    s1_p15 = float((sim_minp(parts15) <= 0.0067).mean())
+    s1_p8 = float((_sim_minp(PARTS8_S1) <= 0.0067).mean())
+    s1_p15 = float((_sim_minp(PARTS15) <= 0.0067).mean())
 
-    def audit_cohort(df_in: pd.DataFrame, allow_zero_t: bool = False):
-        ds = df_in[df_in["OS"].notna() & (df_in["OS.time"] >= 0 if allow_zero_t else df_in["OS.time"] > 0)].copy()
-        X4 = ds[["Proteobacteria", "Firmicutes", "Actinobacteria", "Bacteroidetes"]].values
-        lab2, _, _ = pam_exact(X4, 2)
-        lab5, _, _ = pam_exact(X4, 5)
-        ds["pam2"], ds["pam5"] = lab2, lab5
-        T, E = ds["OS.time"].values, ds["OS"].values
-        p_lr2 = float(logrank_test(T[lab2 == 0], T[lab2 == 1], E[lab2 == 0], E[lab2 == 1]).p_value)
-        pres = sorted(
-            [
-                (
-                    p,
-                    float(
-                        logrank_test(
-                            T[np.isin(lab5, list(p))], T[~np.isin(lab5, list(p))],
-                            E[np.isin(lab5, list(p))], E[~np.isin(lab5, list(p))],
-                        ).p_value
-                    ),
-                )
-                for p in parts15
-            ],
-            key=lambda x: x[1],
-        )
-        bp, mp_obs = pres[0]
-        pmasks = [np.isin(lab5, list(p)) for p in parts15]
-        rng = np.random.default_rng(7)
-        perm_p = float(
-            (np.array([min(fast_lr_p(T[i], E[i], pm) for pm in pmasks) for i in (rng.permutation(len(T)) for _ in range(300))]) <= mp_obs).mean()
-        )
-        ds["best_merge"] = np.isin(lab5, list(bp)).astype(int)
-        ds["stage_num"] = (
-            ds["pathologic_stage_label"]
-            .astype(str)
-            .str.extract(r"(Stage\s+I[VX]?|Stage\s+I{1,3})")[0]
-            .map({"Stage I": 1, "Stage II": 2, "Stage III": 3, "Stage IV": 4})
-        )
-        ds["age"] = pd.to_numeric(ds["age_at_diagnosis"], errors="coerce")
-        ds["is_wgs"] = (ds["experimental_strategy"] == "WGS").astype(int)
-        ds["is_hiseq"] = (ds["platform"] == "Illumina HiSeq").astype(int)
-        ds["is_read"] = (ds["investigation"] == "TCGA-READ").astype(int)
-        ds["is_male"] = (ds["gender"].astype(str).str.upper() == "MALE").astype(int)
-        ds["T"], ds["E"] = ds["OS.time"], ds["OS"]
-        ct_p, ct_s = pd.crosstab(ds["pam2"], ds["platform"]), pd.crosstab(ds["pam2"], ds["experimental_strategy"])
-        chi_p, pv_p = stats.chi2_contingency(ct_p)[:2] if ct_p.shape[1] > 1 else (0.0, 1.0)
-        chi_s, pv_s = stats.chi2_contingency(ct_s)[:2] if ct_s.shape[1] > 1 else (0.0, 1.0)
-        hr_u, p_u, n_u, _ = fit_cox(ds, ["pam2"])
-        hr_f, p_f, n_f, _ = fit_cox(ds, ["pam2", "age", "stage_num", "is_read", "is_male", "is_wgs", "is_hiseq"])
-        hr_bm, p_bm, n_bm, _ = fit_cox(ds, ["best_merge", "age", "stage_num", "is_read", "is_male", "is_wgs", "is_hiseq"])
-        ph_res = {}
-        for ph in ["Proteobacteria", "Firmicutes", "Actinobacteria", "Bacteroidetes"]:
-            ds["hi"] = (ds[ph] >= ds[ph].median()).astype(int)
-            h0, p0, _, _ = fit_cox(ds, ["hi"])
-            hf, pf, nf, _ = fit_cox(ds, ["hi", "age", "stage_num", "is_read", "is_male", "is_wgs", "is_hiseq"])
-            ph_res[ph] = {"unadj_hr": r6(h0), "unadj_p": r6(p0), "full_hr": r6(hf), "full_p": r6(pf), "n": int(nf)}
-        return ds, {
-            "n": int(len(ds)),
-            "deaths": int(ds["OS"].sum()),
-            "pam2_unadj_hr": r6(hr_u),
-            "pam2_unadj_cox_p": r6(p_u),
-            "pam2_logrank_p": r6(p_lr2),
-            "pam2_full_adj_hr": r6(hr_f),
-            "pam2_full_adj_p": r6(p_f),
-            "pam2_full_adj_n": int(n_f),
-            "best_merge15_obs_min_lr_p": r6(mp_obs),
-            "best_merge15_perm_snoop_p": r6(perm_p),
-            "best_merge15_full_adj_hr": r6(hr_bm),
-            "best_merge15_full_adj_p": r6(p_bm),
-            "chi2_pam2_vs_platform": r6(chi_p),
-            "p_pam2_vs_platform": float(pv_p),
-            "chi2_pam2_vs_strategy": r6(chi_s),
-            "p_pam2_vs_strategy": float(pv_s),
-            "phyla": ph_res,
-        }
-
-    # Explicit deterministic strategy/platform/numeric-sample-id tie-breakers (no ASCII "s1000" < "s999" dependence)
-    pt["_sid_num"] = pt.index.to_series().str.extract(r"(\d+)")[0].astype(float)
-    pt["_is_wgs"] = (pt["experimental_strategy"] == "WGS").astype(int)
-    pt["_is_hiseq"] = (pt["platform"] == "Illumina HiSeq").astype(int)
-
-    # All un-deduplicated PT samples strategy confounding check (independent of any deduplication rule)
     pt_all_os = pt[pt["OS"].notna() & (pt["OS.time"] > 0)].copy()
-    lab2_all_pt, _, _ = pam_exact(pt_all_os[["Proteobacteria", "Firmicutes", "Actinobacteria", "Bacteroidetes"]].values, 2)
+    lab2_all_pt, _, _ = _pam_exact(pt_all_os[["Proteobacteria", "Firmicutes", "Actinobacteria", "Bacteroidetes"]].values, 2)
     ct_all_strat = pd.crosstab(lab2_all_pt, pt_all_os["experimental_strategy"])
     chi_all_strat, pv_all_strat = stats.chi2_contingency(ct_all_strat)[:2]
+
+    return {
+        "linkage_signature_benchmark_precision": _r6(b["bench_acc"]),
+        "linkage_signature_benchmark_matched": b["bench_matched"],
+        "linkage_signature_benchmark_known_total": b["known_total"],
+        "linkage_linked_crc_cases_with_os": int(crc[crc["OS"].notna()]["case_uuid"].nunique()),
+        "linkage_total_crc_cases_in_poore": int(crc["case_uuid"].nunique()),
+        "table_s1_n_reported": 533,
+        "table_s1_reported_min_p": 0.0067,
+        "table_s1_p_min_le_00067_given_8_merges": _r6(s1_p8),
+        "table_s1_p_min_le_00067_given_15_merges": _r6(s1_p15),
+        "table_s1_bonferroni_15_merges": _r6(0.0067 * 15),
+        "all_pt_n_samples": int(len(pt_all_os)),
+        "all_pt_chi2_pam2_vs_strategy": _r6(chi_all_strat),
+        "all_pt_p_pam2_vs_strategy": float(pv_all_strat),
+    }
+
+
+def audit_cohort_survival_and_batch(
+    data_dir: Path | None = None,
+    _bundle: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Audit PAM k=2 survival, 15-merge snooping permutations, batch confounding, and phylum Cox across 3 cohorts."""
+    warnings.filterwarnings("ignore")
+    b = _bundle if _bundle is not None else _load_case08_bundle(data_dir)
+    pt = b["pt"]
 
     pt_fn = (
         pt[pt["bc_fn"].notna()]
         .sort_values(["case_uuid", "_is_wgs", "_is_hiseq", "_sid_num"], ascending=[True, False, False, True], kind="mergesort")
         .drop_duplicates("case_uuid", keep="first")
     )
-    _, m_fn = audit_cohort(pt_fn, allow_zero_t=False)
     pt_all_dedup = (
         pt.sort_values(["case_uuid", "_is_wgs", "_is_hiseq", "_sid_num"], ascending=[True, False, False, True], kind="mergesort")
         .drop_duplicates("case_uuid", keep="first")
     )
-    _, m_573 = audit_cohort(pt_all_dedup, allow_zero_t=False)
     pt_rna_dedup = (
         pt[pt["experimental_strategy"] == "RNA-Seq"]
         .sort_values(["case_uuid", "_is_hiseq", "_sid_num"], ascending=[True, False, True], kind="mergesort")
         .drop_duplicates("case_uuid", keep="first")
     )
-    ds_575, m_575 = audit_cohort(pt_rna_dedup, allow_zero_t=False)
 
-    # Co-occurrence network sign check: 33 bacterial phyla (k__Bacteria) within Cluster 1 & Cluster 2 + pooled N=575
-    bact_p_cols = [c for c in p_cols if c.startswith("k__Bacteria.")]
-    bact_p_mat = raw[bact_p_cols].T.groupby(phyla[bact_p_cols]).sum().T
+    out: dict[str, Any] = {}
+    out.update(_audit_single_cohort(pt_fn, "fn267_"))
+    out.update(_audit_single_cohort(pt_all_dedup, "all577_"))
+    out.update(_audit_single_cohort(pt_rna_dedup, "rna575_"))
+    return out
 
-    def compute_net(sub_pm: pd.DataFrame) -> dict:
+
+def audit_cooccurrence_networks(
+    data_dir: Path | None = None,
+    _bundle: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Audit phylum co-occurrence network edge sign proportions (raw relative vs CLR) in N=575 RNA-Seq cohort."""
+    warnings.filterwarnings("ignore")
+    b = _bundle if _bundle is not None else _load_case08_bundle(data_dir)
+    ds_575, p_mat, bact_p_mat = b["ds_575"], b["p_mat"], b["bact_p_mat"]
+
+    def _compute_net(sub_pm: pd.DataFrame, prefix: str) -> dict[str, Any]:
         pm_c = sub_pm.loc[:, (sub_pm > 0).sum(axis=0) > 0]
         rel_c = pm_c.div(pm_c.sum(axis=1), axis=0)
         clr_c = np.log(pm_c + 0.5)
         clr_c = clr_c.sub(clr_c.mean(axis=1), axis=0)
-        out_n = {"n_samples": int(len(pm_c)), "n_phyla": int(pm_c.shape[1])}
-        for nm, mat, mth in [("raw_rel_pearson", rel_c, "pearson"), ("raw_rel_spearman", rel_c, "spearman"), ("clr_pearson", clr_c, "pearson")]:
+        out_n: dict[str, Any] = {
+            f"{prefix}n_samples": int(len(pm_c)),
+            f"{prefix}n_phyla": int(pm_c.shape[1]),
+        }
+        for nm, mat, mth in (
+            ("raw_pearson", rel_c, "pearson"),
+            ("raw_spearman", rel_c, "spearman"),
+            ("clr_pearson", clr_c, "pearson"),
+        ):
             R = mat.corr(method=mth).values
             n_m = len(mat)
             P = 2 * stats.t.sf(np.abs(R * np.sqrt((n_m - 2) / np.maximum(1 - R**2, 1e-12))), df=n_m - 2)
             iu = np.triu_indices_from(R, k=1)
             rs = R[iu][(P[iu] < 0.01) & (np.abs(R[iu]) > 0.2)]
             neg_prop = float((rs < 0).sum() / max(len(rs), 1))
-            out_n[nm] = {"edges": int(len(rs)), "pos": int((rs > 0).sum()), "neg": int((rs < 0).sum()), "neg_prop": r6(neg_prop)}
+            out_n[f"{prefix}{nm}_edges"] = int(len(rs))
+            out_n[f"{prefix}{nm}_pos"] = int((rs > 0).sum())
+            out_n[f"{prefix}{nm}_neg"] = int((rs < 0).sum())
+            out_n[f"{prefix}{nm}_neg_prop"] = _r6(neg_prop)
         return out_n
 
-    net_res = {
-        "pooled_all_phyla": compute_net(p_mat.loc[ds_575.index]),
-        "pooled_bacteria_33phyla": compute_net(bact_p_mat.loc[ds_575.index]),
-        "cluster_0_bacteria_33phyla": compute_net(bact_p_mat.loc[ds_575.index[ds_575["pam2"] == 0]]),
-        "cluster_1_bacteria_33phyla": compute_net(bact_p_mat.loc[ds_575.index[ds_575["pam2"] == 1]]),
-    }
+    out: dict[str, Any] = {}
+    out.update(_compute_net(p_mat.loc[ds_575.index], "net_pooled_all_"))
+    out.update(_compute_net(bact_p_mat.loc[ds_575.index], "net_pooled_bact33_"))
+    out.update(_compute_net(bact_p_mat.loc[ds_575.index[ds_575["pam2"] == 0]], "net_cluster0_bact33_"))
+    out.update(_compute_net(bact_p_mat.loc[ds_575.index[ds_575["pam2"] == 1]], "net_cluster1_bact33_"))
+    return out
 
-    # Poore Voom-SNM decontamination sensitivity across all 5 staged tiers (N=575, linearized 2^x phylum relative abundances)
-    voom_res = {}
+
+def audit_voom_decontamination_tiers(
+    data_dir: Path | None = None,
+    _bundle: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Audit PAM k=2 survival and named biomarker retention across all 5 linearized Poore Voom-SNM tiers (N=575)."""
+    warnings.filterwarnings("ignore")
+    b = _bundle if _bundle is not None else _load_case08_bundle(data_dir)
+    d, ds_575 = b["data_dir"], b["ds_575"]
+
     ids_575 = set(ds_575.index)
-    named_g = ["Escherichia", "Staphylococcus", "Enterococcus", "Pseudomonas", "Neisseria", "Mycobacterium", "Streptococcus", "Lactobacillus", "Bacteroides"]
-    for tag_v, fn in [
+    named_g = (
+        "Escherichia", "Staphylococcus", "Enterococcus", "Pseudomonas",
+        "Neisseria", "Mycobacterium", "Streptococcus", "Lactobacillus", "Bacteroides",
+    )
+    out: dict[str, Any] = {}
+    for tag_v, fn in (
         ("voom_full", "Kraken-TCGA-Voom-SNM-Full-Data.csv"),
-        ("voom_likely_contaminants_removed", "Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv"),
-        ("voom_plate_center_filtering", "Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv"),
-        ("voom_all_putative_removed", "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv"),
+        ("voom_likely", "Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv"),
+        ("voom_plate_center", "Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv"),
+        ("voom_all_putative", "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv"),
         ("voom_most_stringent", "Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv"),
-    ]:
+    ):
         vm = pd.concat(
-            [c for c in (ch.loc[ch.index.intersection(ids_575)] for ch in pd.read_csv(DATA_DIR / fn, index_col=0, chunksize=3000)) if len(c) > 0]
+            [c for c in (ch.loc[ch.index.intersection(ids_575)] for ch in pd.read_csv(d / fn, index_col=0, chunksize=3000)) if len(c) > 0]
         ).loc[ds_575.index]
         vlin = np.power(2.0, vm.values.astype(float))
         vlin_df = pd.DataFrame(vlin, index=vm.index, columns=vm.columns)
         vc = vm.columns.tolist()
         vp = pd.Series([re.search(r"p__([^.]+)", c).group(1) if re.search(r"p__([^.]+)", c) else "NA" for c in vc], index=vc)
         tot_lin = vlin_df.sum(axis=1).replace(0, np.nan)
-        pdf = pd.DataFrame({p: vlin_df[vp[vp == p].index].sum(axis=1) / tot_lin for p in ["Proteobacteria", "Firmicutes", "Actinobacteria", "Bacteroidetes"] if (vp == p).any()}).fillna(0.0)
-        l2v, _, _ = pam_exact(pdf.values, 2)
+        pdf = pd.DataFrame(
+            {
+                p: vlin_df[vp[vp == p].index].sum(axis=1) / tot_lin
+                for p in ("Proteobacteria", "Firmicutes", "Actinobacteria", "Bacteroidetes")
+                if (vp == p).any()
+            }
+        ).fillna(0.0)
+        l2v, _, _ = _pam_exact(pdf.values, 2)
         p2v = float(logrank_test(ds_575.loc[l2v == 0, "T"], ds_575.loc[l2v == 1, "T"], ds_575.loc[l2v == 0, "E"], ds_575.loc[l2v == 1, "E"]).p_value)
         pg = sum(any(f"g__{g}" in c for c in vc) for g in named_g)
-        voom_res[tag_v] = {
-            "taxa": int(vm.shape[1]),
-            "base_rate_vs_raw_1993": r6(vm.shape[1] / 1993.0),
-            "retention_vs_voom_full_1795": r6(vm.shape[1] / 1795.0),
-            "named_biomarker_genera_retained_of_9": int(pg),
-            "pam2_logrank_p": r6(p2v),
-        }
+        out[f"{tag_v}_taxa"] = int(vm.shape[1])
+        out[f"{tag_v}_base_rate_vs_raw_1993"] = _r6(vm.shape[1] / 1993.0)
+        out[f"{tag_v}_retention_vs_voom_full_1795"] = _r6(vm.shape[1] / 1795.0)
+        out[f"{tag_v}_named_biomarker_genera_retained_of_9"] = int(pg)
+        out[f"{tag_v}_pam2_logrank_p"] = _r6(p2v)
+    return out
 
-    metrics = {
-        "case_id": "case_08",
-        "pmcid": "PMC10072283",
-        "doi": "10.3389/fmicb.2023.1100873",
-        "linkage": {
-            "signature_benchmark_precision": r6(bench_acc),
-            "signature_benchmark_matched": int(len(bench_m)),
-            "signature_benchmark_known_total": int(len(known_m)),
-            "linked_crc_cases_with_os": int(crc[crc["OS"].notna()]["case_uuid"].nunique()),
-            "total_crc_cases_in_poore": int(crc["case_uuid"].nunique()),
+
+def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Run all modular audit functions and return (flat_audit_metrics, intermediate_results)."""
+    bundle = _load_case08_bundle(data_dir)
+    m1 = audit_table_s1_null_and_linkage(_bundle=bundle)
+    m2 = audit_cohort_survival_and_batch(_bundle=bundle)
+    m3 = audit_cooccurrence_networks(_bundle=bundle)
+    m4 = audit_voom_decontamination_tiers(_bundle=bundle)
+
+    metrics: dict[str, Any] = {}
+    for block in (m1, m2, m3, m4):
+        metrics.update(block)
+
+    intermediates: dict[str, Any] = {
+        "schema_version": "public_intermediates_v1",
+        "case_id": CASE_ID,
+        "regeneration_command": f"uv run --frozen python {CASE_ID}/reproduce_audit.py",
+        "redistribution_policy": "aggregate_only_no_patient_level_records",
+        "cohort_accounting": {
+            "crc_rnaseq_unique": {
+                "eligible_n": m1["linkage_linked_crc_cases_with_os"],
+                "evaluated_n": m2["rna575_n"],
+                "events": m2["rna575_deaths"],
+                "non_events": m2["rna575_n"] - m2["rna575_deaths"],
+                "note": "Primary deduplicated TCGA-COAD/READ RNA-Seq primary tumor cohort with OS.time > 0 (N=575, 122 deaths; N=561 complete clinical covariates).",
+            },
+            "crc_all_pt_wgs_pref": {
+                "eligible_n": m1["linkage_linked_crc_cases_with_os"],
+                "evaluated_n": m2["all577_n"],
+                "events": m2["all577_deaths"],
+                "non_events": m2["all577_n"] - m2["all577_deaths"],
+                "note": "All-primary-tumor deduplicated CRC cohort preferring WGS over RNA-Seq (N=577, 123 deaths; N=563 complete clinical covariates).",
+            },
+            "crc_filename_only": {
+                "eligible_n": m1["linkage_signature_benchmark_known_total"],
+                "evaluated_n": m2["fn267_n"],
+                "events": m2["fn267_deaths"],
+                "non_events": m2["fn267_n"] - m2["fn267_deaths"],
+                "note": "Exact filename-barcoded CRC primary tumor cohort with OS.time > 0 (N=267, 53 deaths).",
+            },
+            "crc_all_pt_undedup": {
+                "eligible_n": m1["all_pt_n_samples"],
+                "evaluated_n": m1["all_pt_n_samples"],
+                "note": "All un-deduplicated TCGA-COAD/READ primary tumor aliquots with OS.time > 0 (N=1,050) used for assay-strategy batch check.",
+            },
+            "table_s1_reported_cohort": {
+                "eligible_n": m1["table_s1_n_reported"],
+                "evaluated_n": m1["table_s1_n_reported"],
+                "note": "Paper Table S1 reported CRC cohort (N=533; 5 cluster sizes: 240, 71, 96, 86, 40) simulated across 50,000 correlated null replicates.",
+            },
         },
-        "table_s1_correlated_null_50k": {
-            "n_reported": 533,
-            "reported_min_p": 0.0067,
-            "p_min_le_00067_given_8_merges": r6(s1_p8),
-            "p_min_le_00067_given_15_merges": r6(s1_p15),
-            "bonferroni_15_merges": r6(0.0067 * 15),
+        "model_settings_and_seeds": {
+            "seed": 2024,
+            "n_permutations": 300,
+            "n_trials": 50000,
+            "alpha": 0.05,
+            "estimator": "Exact PAM k=2 & k=5 on 4 dominant phyla, Log-rank & CoxPHFitter (penalizer 0.0->0.1), 50k correlated Gaussian null (seed=2024), 300-perm 15-merge snooping test (seed=7), CLR/raw Pearson & Spearman networks",
+            "notes": "All three survival cohorts enforce OS.time > 0 uniformly with deterministic strategy/platform/numeric-ID tie-breakers.",
         },
-        "all_pt_un_deduplicated_strategy_check": {
-            "n_samples": int(len(pt_all_os)),
-            "chi2_pam2_vs_strategy": r6(chi_all_strat),
-            "p_pam2_vs_strategy": float(pv_all_strat),
-        },
-        "cohort_filename_only": m_fn,
-        "cohort_all_pt_unique_wgs_pref": m_573,
-        "cohort_rnaseq_unique": m_575,
-        "cooccurrence_network_n575": net_res,
-        "voom_snm_decontamination_n575": voom_res,
+        "sensitivity_checks": [
+            {
+                "check_id": "S1_TABLE_S1_8MERGES_VS_15MERGES",
+                "label": "Table S1 correlated null P(min p <= 0.0067): 8 reported merges vs all 15 bipartitions",
+                "assumption_changed": "Account for all 15 possible 5->2 cluster bipartitions instead of only the 8 listed in Table S1",
+                "baseline_value": m1["table_s1_p_min_le_00067_given_8_merges"],
+                "perturbed_value": m1["table_s1_p_min_le_00067_given_15_merges"],
+                "delta": round(m1["table_s1_p_min_le_00067_given_15_merges"] - m1["table_s1_p_min_le_00067_given_8_merges"], 6),
+                "baseline_metric_key": "table_s1_p_min_le_00067_given_8_merges",
+                "perturbed_metric_key": "table_s1_p_min_le_00067_given_15_merges",
+                "p_value": None,
+                "n_evaluated": m1["table_s1_n_reported"],
+                "direction_preserved": False,
+                "note": "Across 50,000 correlated null replicates at N=533, searching all 15 merges yields P=0.060520 (Bonferroni 0.100500), exceeding 0.05.",
+            },
+            {
+                "check_id": "S2_PAM2_RNA575_UNADJ_VS_FULL_ADJ",
+                "label": "RNA-Seq (N=575) PAM k=2 OS Cox HR: Unadjusted vs full clinical+batch adjusted",
+                "assumption_changed": "Adjust PAM k=2 Cox model for age, stage, READ vs COAD, sex, and sequencing platform",
+                "baseline_value": m2["rna575_pam2_unadj_hr"],
+                "perturbed_value": m2["rna575_pam2_full_adj_hr"],
+                "delta": round(m2["rna575_pam2_full_adj_hr"] - m2["rna575_pam2_unadj_hr"], 6),
+                "baseline_metric_key": "rna575_pam2_unadj_hr",
+                "perturbed_metric_key": "rna575_pam2_full_adj_hr",
+                "p_value": m2["rna575_pam2_full_adj_p"],
+                "p_value_metric_key": "rna575_pam2_full_adj_p",
+                "n_evaluated": m2["rna575_pam2_full_adj_n"],
+                "direction_preserved": False,
+                "note": "Unsupervised PAM k=2 is completely null unadjusted (p=0.653645) and after full adjustment (HR=0.984752, p=0.949899).",
+            },
+            {
+                "check_id": "S3_PAM2_RNA575_VS_ALL577",
+                "label": "PAM k=2 log-rank p: RNA-Seq deduplicated (N=575) vs All-PT WGS-preferred (N=577)",
+                "assumption_changed": "Include WGS primary tumors (preferring WGS on duplicate patients) instead of restricting to RNA-Seq",
+                "baseline_value": m2["rna575_pam2_logrank_p"],
+                "perturbed_value": m2["all577_pam2_logrank_p"],
+                "delta": round(m2["all577_pam2_logrank_p"] - m2["rna575_pam2_logrank_p"], 6),
+                "baseline_metric_key": "rna575_pam2_logrank_p",
+                "perturbed_metric_key": "all577_pam2_logrank_p",
+                "p_value": None,
+                "n_evaluated": m2["all577_n"],
+                "direction_preserved": True,
+                "note": "PAM k=2 survival remains completely null across RNA-Seq (p=0.6536), All-PT (p=0.6419), and Filename-Only (p=0.5725).",
+            },
+            {
+                "check_id": "S4_NETWORK_RAW_VS_CLR_SIGN_FLIP",
+                "label": "33-bacterial-phyla co-occurrence negative edge share (N=575): Raw relative Pearson vs CLR Pearson",
+                "assumption_changed": "Apply centered log-ratio (CLR) compositional transform instead of uncorrected relative abundances",
+                "baseline_value": m3["net_pooled_bact33_raw_pearson_neg_prop"],
+                "perturbed_value": m3["net_pooled_bact33_clr_pearson_neg_prop"],
+                "delta": round(m3["net_pooled_bact33_clr_pearson_neg_prop"] - m3["net_pooled_bact33_raw_pearson_neg_prop"], 6),
+                "baseline_metric_key": "net_pooled_bact33_raw_pearson_neg_prop",
+                "perturbed_metric_key": "net_pooled_bact33_clr_pearson_neg_prop",
+                "p_value": None,
+                "n_evaluated": m3["net_pooled_bact33_n_samples"],
+                "direction_preserved": False,
+                "note": "Raw relative abundances yield 5.63% negative edges (94.37% positive); CLR flips this to 61.68% negative edges.",
+            },
+            {
+                "check_id": "S5_VOOM_FULL_VS_MOST_STRINGENT",
+                "label": "Named biomarker retention (of 9) across Poore decontamination: Voom-Full vs Most-Stringent",
+                "assumption_changed": "Apply Poore Most-Stringent decontamination filter instead of Voom-Full",
+                "baseline_value": float(m4["voom_full_named_biomarker_genera_retained_of_9"]),
+                "perturbed_value": float(m4["voom_most_stringent_named_biomarker_genera_retained_of_9"]),
+                "delta": round(float(m4["voom_most_stringent_named_biomarker_genera_retained_of_9"]) - float(m4["voom_full_named_biomarker_genera_retained_of_9"]), 6),
+                "baseline_metric_key": "voom_full_named_biomarker_genera_retained_of_9",
+                "perturbed_metric_key": "voom_most_stringent_named_biomarker_genera_retained_of_9",
+                "p_value": None,
+                "p_value_metric_key": None,
+                "n_evaluated": m2["rna575_n"],
+                "direction_preserved": False,
+                "note": "Only 1/9 named genera survives Most-Stringent filtering, and PAM k=2 OS remains null across all 5 Voom tiers (p=0.176-0.843).",
+            },
+        ],
+        "paired_trials": {},
     }
+    return metrics, intermediates
 
-    OUT_JSON.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
-    print(f"[case_08] Wrote {OUT_JSON}")
-    print(
-        f"  Table S1 50k null: P(min p<=0.0067 | 15 merges)={s1_p15:.4f} (Bonf={0.0067*15:.4f}) | "
-        f"RNA-Seq N={m_575['n']} PAM2 LR p={m_575['pam2_logrank_p']} | Batch chi2 platform={m_575['chi2_pam2_vs_platform']} (p={m_575['p_pam2_vs_platform']:.2e})"
+
+def run_audit(data_dir: Path | None = None) -> dict[str, Any]:
+    """Run the full offline audit and write audit_metrics.json and intermediate_results.json."""
+    metrics, intermediates = build_outputs(data_dir)
+    (CASE_DIR / "audit_metrics.json").write_text(
+        json.dumps(metrics, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
     )
+    (CASE_DIR / "intermediate_results.json").write_text(
+        json.dumps(intermediates, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(f"[{CASE_ID}] Wrote audit_metrics.json ({len(metrics)} flat keys) and intermediate_results.json", flush=True)
+    return metrics
 
 
 if __name__ == "__main__":
-    main()
+    run_audit()

@@ -5,7 +5,10 @@
     "title": "Figure 1 \u00b7 Plain-English Summary: Hospital Confounding & Leakage Drop",
     "caption": "Tumor-vs-normal accuracy drops from AUC 0.802 when hospitals overlap across splits to 0.625 on held-out hospitals, barely above the 0.608 AUC produced by pre-split leakage on pure random noise.",
     "func": "plot_layer1_plain_english",
-    "table_func": ""
+    "table_func": "",
+    "sha256": "b570bb7402940d4ee4c9ad191e38bbe4feffbf83360911b747521f7beb7c38c2",
+    "width": 2434,
+    "height": 994
   },
   {
     "layer": 2,
@@ -13,6 +16,9 @@
     "title": "Figure 2 \u00b7 Tissue Source Site Variance Dominance (24.2\u00d7) & Cross-Hospital AUC",
     "caption": "Across 1,524 TCGA-STAD bacterial genera, Tissue Source Site explains 24.2\u00d7 more adjusted variance (0.1290) than Tumor vs. Normal (0.0053), driving diagnostic collapse across held-out hospitals.",
     "func": "plot_layer2_tss_and_auc",
-    "table_func": "table_code_defects"
+    "table_func": "table_code_defects",
+    "sha256": "2ccb559a3a55349640ff738c6b6b7989160fee66ac052b57a5b3045ed9cd70eb",
+    "width": 2854,
+    "height": 1144
   }
 ]

@@ -6,9 +6,9 @@
 - **Published:** The ISME Journal (2021)
 - **DOI:** [10.1038/s41396-021-01016-7](https://doi.org/10.1038/s41396-021-01016-7)
 - **Full Text:** [PMC8528855](https://pmc.ncbi.nlm.nih.gov/articles/PMC8528855/)
-- **Audit Date:** 2026-12-27
+- **Audit Date:** 2026-12-29
 - **PDF Brief:** [case_11_audit_brief.pdf](./case_11_audit_brief.pdf)
-- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
+- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`evidence.json`](./evidence.json) · [`intermediate_results.json`](./intermediate_results.json) · [`claims_metadata.json`](./claims_metadata.json) · [`make_figures.py`](./make_figures.py) · [`analysis.ipynb`](./analysis.ipynb) · [`explore.ipynb`](./explore.ipynb)
 
 ## Quickstart
 
@@ -51,7 +51,7 @@ Four quantitative checks on the authors' own GitHub files separate what holds fr
 
 ![Figure 1 · Plain-English Summary: Healthy Controls Separate External Cohorts at AUC 0.999](./figures/fig1_layer1_plain_english.png)
 
-*Using the exact same 5 MAGs, healthy Hainan controls separate external Parkinson's (0.9992) and Hepatitis B (0.9990) cohorts even better than Graves' disease (0.9948), proving the cross-disease specificity claim is pure cohort/batch separation.*
+*Using the exact same 5 MAGs, healthy Hainan controls separate external Parkinson's (0.9992) and external healthy (HB, 0.9990) cohorts even better than Graves' disease (0.9948), proving the cross-disease specificity claim is pure cohort/batch separation.*
 
 > [!WARNING]
 > **Scope of Invalidation — Released Diagnostic Artifacts vs. Community Shift**

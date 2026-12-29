@@ -39,13 +39,12 @@ def _apply_style() -> None:
 def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 1 (Plain-English): Compositional correction flips co-occurrence networks from positive to negative."""
     _apply_style()
-    net = metrics["cooccurrence_network_n575"]
     fig, ax = plt.subplots(figsize=(8.0, 3.2), constrained_layout=True)
 
     subsets = ["All 37 Phyla\n(n=575)", "33 Bacterial Phyla\n(n=575)", "Cluster 0\n(n=473)", "Cluster 1\n(n=102)"]
-    keys = ["pooled_all_phyla", "pooled_bacteria_33phyla", "cluster_0_bacteria_33phyla", "cluster_1_bacteria_33phyla"]
-    raw_neg = [net[k]["raw_rel_pearson"]["neg_prop"] * 100 for k in keys]
-    clr_neg = [net[k]["clr_pearson"]["neg_prop"] * 100 for k in keys]
+    keys = ["pooled_all", "pooled_bact33", "cluster0_bact33", "cluster1_bact33"]
+    raw_neg = [metrics[f"net_{k}_raw_pearson_neg_prop"] * 100 for k in keys]
+    clr_neg = [metrics[f"net_{k}_clr_pearson_neg_prop"] * 100 for k in keys]
     x = np.arange(len(subsets))
     w = 0.34
     b1 = ax.bar(x - w / 2, raw_neg, width=w, color="#64748b", label="Uncorrected Relative Percentages")
@@ -65,15 +64,13 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
 def plot_layer2_clr_and_biomarkers(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 2 (Methodological): CLR sign flip & biomarker attrition with null PAM-2 survival."""
     _apply_style()
-    net = metrics["cooccurrence_network_n575"]
-    decon = metrics["voom_snm_decontamination_n575"]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.8), constrained_layout=True)
 
     subsets = ["All 37", "Bact. 33", "Clust. 0", "Clust. 1"]
-    keys = ["pooled_all_phyla", "pooled_bacteria_33phyla", "cluster_0_bacteria_33phyla", "cluster_1_bacteria_33phyla"]
-    raw_neg = [net[k]["raw_rel_pearson"]["neg_prop"] * 100 for k in keys]
-    clr_neg = [net[k]["clr_pearson"]["neg_prop"] * 100 for k in keys]
+    keys = ["pooled_all", "pooled_bact33", "cluster0_bact33", "cluster1_bact33"]
+    raw_neg = [metrics[f"net_{k}_raw_pearson_neg_prop"] * 100 for k in keys]
+    clr_neg = [metrics[f"net_{k}_clr_pearson_neg_prop"] * 100 for k in keys]
     x1 = np.arange(len(subsets))
     w = 0.35
     b1 = ax1.bar(x1 - w / 2, raw_neg, width=w, color="#64748b", label="Raw Rel. %")
@@ -89,10 +86,16 @@ def plot_layer2_clr_and_biomarkers(metrics: dict[str, Any]) -> plt.Figure:
     ax1.set_title("A. Network Sign Flip Under CLR", fontweight="bold", pad=8)
     ax1.legend(frameon=False, loc="upper right", fontsize=8.0)
 
-    t_order = [("Voom-Full", "voom_full"), ("Likely Rem.", "voom_likely_contaminants_removed"), ("Plate-Center", "voom_plate_center_filtering"), ("All-Putative", "voom_all_putative_removed"), ("Most-Stringent", "voom_most_stringent")]
+    t_order = [
+        ("Voom-Full", "voom_full"),
+        ("Likely Rem.", "voom_likely"),
+        ("Plate-Center", "voom_plate_center"),
+        ("All-Putative", "voom_all_putative"),
+        ("Most-Stringent", "voom_most_stringent"),
+    ]
     y2 = np.arange(len(t_order))[::-1]
-    t_vals = [decon[k]["named_biomarker_genera_retained_of_9"] for _, k in t_order]
-    t_ps = [decon[k]["pam2_logrank_p"] for _, k in t_order]
+    t_vals = [metrics[f"{k}_named_biomarker_genera_retained_of_9"] for _, k in t_order]
+    t_ps = [metrics[f"{k}_pam2_logrank_p"] for _, k in t_order]
     t_cols = ["#64748b" if v >= 8 else ("#d97706" if v > 1 else "#b91c1c") for v in t_vals]
     ax2.barh(y2, t_vals, color=t_cols, height=0.56)
     for y, v, p in zip(y2, t_vals, t_ps):
@@ -106,14 +109,29 @@ def plot_layer2_clr_and_biomarkers(metrics: dict[str, Any]) -> plt.Figure:
 
 
 def table_three_cohorts(metrics: dict[str, Any]) -> pd.DataFrame:
-    c267 = metrics["cohort_filename_only"]
-    c577 = metrics["cohort_all_pt_unique_wgs_pref"]
-    c575 = metrics["cohort_rnaseq_unique"]
     return pd.DataFrame(
         [
-            {"Cohort": "Filename-Only (n=267)", "PAM-2 Unadj p": round(c267["pam2_logrank_p"], 3), "PAM-2 Adj p": round(c267["pam2_full_adj_p"], 3), "Best-15 Perm p": round(c267["best_merge15_perm_snoop_p"], 3), "PAM-2 vs Strategy/Platform χ²": round(c267["chi2_pam2_vs_strategy"], 1)},
-            {"Cohort": "All-PT Unique (n=577)", "PAM-2 Unadj p": round(c577["pam2_logrank_p"], 3), "PAM-2 Adj p": round(c577["pam2_full_adj_p"], 3), "Best-15 Perm p": round(c577["best_merge15_perm_snoop_p"], 3), "PAM-2 vs Strategy/Platform χ²": round(c577["chi2_pam2_vs_strategy"], 1)},
-            {"Cohort": "RNA-Seq Unique (n=575)", "PAM-2 Unadj p": round(c575["pam2_logrank_p"], 3), "PAM-2 Adj p": round(c575["pam2_full_adj_p"], 3), "Best-15 Perm p": round(c575["best_merge15_perm_snoop_p"], 3), "PAM-2 vs Strategy/Platform χ²": round(c575["chi2_pam2_vs_platform"], 1)},
+            {
+                "Cohort": "Filename-Only (n=267)",
+                "PAM-2 Unadj p": round(metrics["fn267_pam2_logrank_p"], 3),
+                "PAM-2 Adj p": round(metrics["fn267_pam2_full_adj_p"], 3),
+                "Best-15 Perm p": round(metrics["fn267_best_merge15_perm_snoop_p"], 3),
+                "PAM-2 vs Strategy/Platform χ²": round(metrics["fn267_chi2_pam2_vs_strategy"], 1),
+            },
+            {
+                "Cohort": "All-PT Unique (n=577)",
+                "PAM-2 Unadj p": round(metrics["all577_pam2_logrank_p"], 3),
+                "PAM-2 Adj p": round(metrics["all577_pam2_full_adj_p"], 3),
+                "Best-15 Perm p": round(metrics["all577_best_merge15_perm_snoop_p"], 3),
+                "PAM-2 vs Strategy/Platform χ²": round(metrics["all577_chi2_pam2_vs_strategy"], 1),
+            },
+            {
+                "Cohort": "RNA-Seq Unique (n=575)",
+                "PAM-2 Unadj p": round(metrics["rna575_pam2_logrank_p"], 3),
+                "PAM-2 Adj p": round(metrics["rna575_pam2_full_adj_p"], 3),
+                "Best-15 Perm p": round(metrics["rna575_best_merge15_perm_snoop_p"], 3),
+                "PAM-2 vs Strategy/Platform χ²": round(metrics["rna575_chi2_pam2_vs_platform"], 1),
+            },
         ]
     )
 
@@ -123,7 +141,7 @@ FIGURES: list[dict[str, Any]] = [
         "layer": 1,
         "filename": "fig1_layer1_plain_english.png",
         "title": "Figure 1 · Plain-English Summary: Compositional Analysis Flips the Microbial Network",
-        "caption": "The paper's claim of predominantly positive microbial co-occurrence (only 6%–12% negative links) reverses to 53%–63% negative links under compositionally valid CLR analysis, while survival differences are null across all 3 cohorts (p=0.57–0.65).",
+        "caption": "Contrary to the paper's claim of 87%–88% negative phylum links, uncorrected relative percentages yield only 5.6%–12.3% negative links (88%–94% positive), whereas compositionally valid CLR shifts networks to 53.2%–62.9% negative links and survival splits remain null across all 3 cohorts (p=0.57–0.65).",
         "func": "plot_layer1_plain_english",
     },
     {

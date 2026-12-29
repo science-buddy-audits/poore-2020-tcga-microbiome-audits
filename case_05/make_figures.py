@@ -39,9 +39,6 @@ def _apply_style() -> None:
 def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 1 (Plain-English): Absent microbes drive clusters; raw counts fall to coin flip."""
     _apply_style()
-    ac = metrics["author_clusters_and_zero_read_artifact"]
-    sig = metrics["fifteen_genus_signature"]
-
     fig, ax = plt.subplots(figsize=(8.0, 3.3), constrained_layout=True)
     labels = [
         "105 Completely Absent Microbes\nReproduce MS1/MS2 clusters (0 raw reads!)",
@@ -51,11 +48,11 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
         "Leak-Free Raw Counts (LogReg)\n10×5 cross-validation",
     ]
     vals = [
-        ac["zb_pr_auc_vs_ms1_putative"],
-        sig["perm_null_50_insample_aft_full_top15_auc"],
-        sig["insample_aft_voom_pr_auc"],
-        sig["cv_10x5_aft_raw_lcpm_auc"],
-        sig["cv_10x5_logreg_raw_lcpm_auc"],
+        float(metrics["zb_pr_auc_vs_ms1_putative"]),
+        float(metrics["perm_null_50_insample_aft_full_top15_auc"]),
+        float(metrics["insample_aft_voom_pr_auc"]),
+        float(metrics["cv_10x5_aft_raw_lcpm_auc"]),
+        float(metrics["cv_10x5_logreg_raw_lcpm_auc"]),
     ]
     y = np.arange(len(labels))[::-1]
     ax.barh(y, vals, color=["#b91c1c", "#d97706", "#64748b", "#0f766e", "#0d9488"], height=0.56)
@@ -72,10 +69,6 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
 def plot_layer2_signature_and_cox(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 2 (Methodological): 15-genus CV collapse & MS1 multivariate Cox attenuation."""
     _apply_style()
-    ac = metrics["author_clusters_and_zero_read_artifact"]
-    sig = metrics["fifteen_genus_signature"]
-    mc = metrics["multivariate_cox_ms1_pc"]
-
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.8), constrained_layout=True)
 
     labels_a = [
@@ -86,11 +79,11 @@ def plot_layer2_signature_and_cox(metrics: dict[str, Any]) -> plt.Figure:
         "Raw log-CPM\n10×5 CV (LogReg)",
     ]
     vals_a = [
-        sig["perm_null_50_insample_aft_full_top15_auc"],
-        sig["insample_aft_voom_pr_auc"],
-        sig["cv_10x5_aft_voom_pr_auc"],
-        sig["cv_10x5_aft_raw_lcpm_auc"],
-        sig["cv_10x5_logreg_raw_lcpm_auc"],
+        float(metrics["perm_null_50_insample_aft_full_top15_auc"]),
+        float(metrics["insample_aft_voom_pr_auc"]),
+        float(metrics["cv_10x5_aft_voom_pr_auc"]),
+        float(metrics["cv_10x5_aft_raw_lcpm_auc"]),
+        float(metrics["cv_10x5_logreg_raw_lcpm_auc"]),
     ]
     y_a = np.arange(len(labels_a))[::-1]
     ax1.barh(y_a, vals_a, color=["#d97706", "#94a3b8", "#dc2626", "#0f766e", "#0d9488"], height=0.56)
@@ -104,11 +97,11 @@ def plot_layer2_signature_and_cox(metrics: dict[str, Any]) -> plt.Figure:
     ax1.set_title("A. 15-Genus Signature Collapse", fontweight="bold", pad=8)
 
     cox_rows = [
-        ("Univariate MS1", ac["ms1_pc_univariate_hr"], ac["ms1_pc_univariate_cox_p"]),
-        ("+ Tumor Stage", mc["plus_stage"]["hr"], mc["plus_stage"]["p"]),
-        ("+ Zero-Read (zb_pr)", mc["plus_zb_pr"]["hr"], mc["plus_zb_pr"]["p"]),
-        ("+ Stage + C1A", mc["plus_stage_and_c1a"]["hr"], mc["plus_stage_and_c1a"]["p"]),
-        ("+ zb_pr + Stage", mc["plus_zb_pr_and_stage"]["hr"], mc["plus_zb_pr_and_stage"]["p"]),
+        ("Univariate MS1", float(metrics["ms1_pc_univariate_hr"]), float(metrics["ms1_pc_univariate_cox_p"])),
+        ("+ Tumor Stage", float(metrics["ms1_pc_plus_stage_hr"]), float(metrics["ms1_pc_plus_stage_p"])),
+        ("+ Zero-Read (zb_pr)", float(metrics["ms1_pc_plus_zb_pr_hr"]), float(metrics["ms1_pc_plus_zb_pr_p"])),
+        ("+ Stage + C1A", float(metrics["ms1_pc_plus_stage_c1a_hr"]), float(metrics["ms1_pc_plus_stage_c1a_p"])),
+        ("+ zb_pr + Stage", float(metrics["ms1_pc_plus_zb_pr_stage_hr"]), float(metrics["ms1_pc_plus_zb_pr_stage_p"])),
     ]
     y_b = np.arange(len(cox_rows))[::-1]
     hrs = [r[1] for r in cox_rows]
@@ -127,15 +120,12 @@ def plot_layer2_signature_and_cox(metrics: dict[str, Any]) -> plt.Figure:
 
 
 def table_zero_read_diagnostics(metrics: dict[str, Any]) -> pd.DataFrame:
-    ac = metrics["author_clusters_and_zero_read_artifact"]
-    raw_pam = metrics["raw_kraken_pam_15_specs"]
-    sig = metrics["fifteen_genus_signature"]
     return pd.DataFrame(
         [
-            {"Diagnostic": "105 Completely Absent Genera PAM Agreement w/ MS1", "Result": f"{ac['pam_105_absent_genera_agree_ms1_putative']*100:.1f}% (OS logrank p={ac['pam_105_absent_genera_os_logrank_p']:.4f})"},
-            {"Diagnostic": "Raw-Kraken PAM Specs Null (p ≥ 0.05)", "Result": f"{raw_pam['n_null_author_cm_p_ge_005']} / {raw_pam['n_specs']} ({raw_pam['prop_null_author_cm']*100:.1f}%)"},
-            {"Diagnostic": "15 Signature Genera Significant on Raw Median Split", "Result": f"{sig['raw_median_split_logrank_sig_count']} / 15 (min p={sig['raw_median_split_logrank_min_p']:.4f})"},
-            {"Diagnostic": "15 Signature Genera Significant After Adjusting for zb_pr", "Result": f"{sig['voom_pr_adj_zb_pr_cox_sig_count']} / 15 (median p={sig['voom_pr_adj_zb_pr_median_p']:.3f})"},
+            {"Diagnostic": "105 Completely Absent Genera PAM Agreement w/ MS1", "Result": f"{metrics['pam_105_absent_genera_agree_ms1_putative']*100:.1f}% (OS logrank p={metrics['pam_105_absent_genera_os_logrank_p']:.4f})"},
+            {"Diagnostic": "Raw-Kraken PAM Specs Null (p ≥ 0.05)", "Result": f"{metrics['raw_pam_n_null_author_cm_p_ge_005']} / {metrics['raw_pam_n_specs']} ({metrics['raw_pam_prop_null_author_cm']*100:.1f}%)"},
+            {"Diagnostic": "15 Signature Genera Significant on Raw Median Split", "Result": f"{metrics['raw_median_split_logrank_sig_count']} / 15 (min p={metrics['raw_median_split_logrank_min_p']:.4f})"},
+            {"Diagnostic": "15 Signature Genera Significant After Adjusting for zb_pr", "Result": f"{metrics['voom_pr_adj_zb_pr_cox_sig_count']} / 15 (median p={metrics['voom_pr_adj_zb_pr_median_p']:.3f})"},
         ]
     )
 

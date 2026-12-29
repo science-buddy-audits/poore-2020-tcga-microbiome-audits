@@ -1,0 +1,64 @@
+name: Verify Public Audit Format & Traceability
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify-publication:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Check lockfile and sync frozen Python environment
+        run: |
+          uv lock --check
+          uv sync --frozen
+
+      - name: Verify no raw data files are tracked in git
+        run: |
+          if git ls-files | grep -E '\.(csv|tsv|xlsx|xls|rds|rdata|parquet|h5|hdf5|zip|tar|gz)$'; then
+            echo "ERROR: tracked raw data file detected" >&2
+            exit 1
+          fi
+
+      - name: Run hygiene, recursive allowlist, and cross-artifact traceability checks
+        run: uv run --frozen python verify_publication.py
+
+      - name: Verify isolated figure regeneration matches checked-in figures (decoded RGBA)
+        run: |
+          uv run --frozen python - <<'PY'
+          import json, shutil, subprocess, sys, tempfile
+          from pathlib import Path
+          from PIL import Image
+
+          inv = json.loads(Path("publication_inventory.json").read_text(encoding="utf-8"))
+          for cid, meta in sorted((inv.get("expected_substantive_cases") or {}).items()):
+              slug = meta["export_slug"]
+              cdir = Path(slug)
+              if not (cdir / "make_figures.py").is_file():
+                  continue
+              with tempfile.TemporaryDirectory(prefix=f"fig_ci_{cid}_") as td:
+                  iso = Path(td) / slug
+                  shutil.copytree(cdir, iso)
+                  shutil.rmtree(iso / "figures", ignore_errors=True)
+                  res = subprocess.run([sys.executable, "-B", "make_figures.py"], cwd=str(iso), capture_output=True, text=True)
+                  if res.returncode != 0:
+                      raise SystemExit(f"{slug}/make_figures.py failed: {res.stderr or res.stdout}")
+                  exp_figs = meta.get("expected_figures") or []
+                  for fn in exp_figs:
+                      ref_fp = cdir / "figures" / fn
+                      new_fp = iso / "figures" / fn
+                      if not new_fp.is_file():
+                          raise SystemExit(f"{slug}: missing regenerated figure {fn}")
+                      ref_img = Image.open(ref_fp).convert("RGBA")
+                      new_img = Image.open(new_fp).convert("RGBA")
+                      if ref_img.size != new_img.size or ref_img.tobytes() != new_img.tobytes():
+                          raise SystemExit(f"{slug}/figures/{fn}: decoded RGBA pixels/dimensions differ from regenerated figure")
+          print("Isolated figure regeneration RGBA check PASSED.")
+          PY

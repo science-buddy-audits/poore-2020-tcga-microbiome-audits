@@ -38,7 +38,6 @@ def _apply_style() -> None:
 def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 1 (Plain-English): Leaky pre-selection makes random labels score 0.856."""
     _apply_style()
-    dfi = metrics["lusc_dfi_3yr"]
     fig, ax = plt.subplots(figsize=(8.0, 3.2), constrained_layout=True)
 
     labels = [
@@ -48,10 +47,10 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
         "Published 19 Available Features\nLeak-free 5-fold CV (n=105)",
     ]
     vals = [
-        dfi["ml_random_label_20perm_leaky_auc"],
-        dfi["ml_leaky_global_preselect_auc"],
-        dfi["ml_strict_nested_5fold_auc"],
-        dfi["ml_available_pub19_5fold_auc"],
+        metrics["dfi3y_ml_random_label_20perm_leaky_auc"],
+        metrics["dfi3y_ml_leaky_global_preselect_auc"],
+        metrics["dfi3y_ml_strict_nested_5fold_auc"],
+        metrics["dfi3y_ml_available_pub19_5fold_auc"],
     ]
     y = np.arange(len(labels))[::-1]
     ax.barh(y, vals, color=["#d97706", "#64748b", "#b91c1c", "#991b1b"], height=0.56)
@@ -68,14 +67,22 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
 def plot_layer2_preselection_and_cox_overfit(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 2 (Methodological): DFI/PFI pre-selection leakage & 34-feature Cox overfitting."""
     _apply_style()
-    dfi = metrics["lusc_dfi_3yr"]
-    pfi = metrics["lusc_pfi_3yr"]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.8), constrained_layout=True)
 
     ml_labels = ["Random (20x)\nLeaky Pre-Sel.", "Real Labels\nLeaky Pre-Sel.", "Real Labels\nNested 5-Fold", "Pub. 19 Feats\n5-Fold CV"]
-    dfi_ml = [dfi["ml_random_label_20perm_leaky_auc"], dfi["ml_leaky_global_preselect_auc"], dfi["ml_strict_nested_5fold_auc"], dfi["ml_available_pub19_5fold_auc"]]
-    pfi_ml = [pfi["ml_random_label_20perm_leaky_auc"], pfi["ml_leaky_global_preselect_auc"], pfi["ml_strict_nested_5fold_auc"], pfi["ml_available_pub19_5fold_auc"]]
+    dfi_ml = [
+        metrics["dfi3y_ml_random_label_20perm_leaky_auc"],
+        metrics["dfi3y_ml_leaky_global_preselect_auc"],
+        metrics["dfi3y_ml_strict_nested_5fold_auc"],
+        metrics["dfi3y_ml_available_pub19_5fold_auc"],
+    ]
+    pfi_ml = [
+        metrics["pfi3y_ml_random_label_20perm_leaky_auc"],
+        metrics["pfi3y_ml_leaky_global_preselect_auc"],
+        metrics["pfi3y_ml_strict_nested_5fold_auc"],
+        metrics["pfi3y_ml_available_pub19_5fold_auc"],
+    ]
     y1 = np.arange(len(ml_labels))[::-1]
     h = 0.34
     ax1.barh(y1 + h / 2, dfi_ml, height=h, color="#b91c1c", label="DFI-3yr (n=105)")
@@ -92,12 +99,12 @@ def plot_layer2_preselection_and_cox_overfit(metrics: dict[str, Any]) -> plt.Fig
     ax1.legend(frameon=False, loc="lower right", fontsize=8.0)
 
     eps = ["OS\n(EPV=0.74)", "DSS\n(EPV=0.41)", "DFI\n(EPV=1.06)"]
-    ep_keys = ["OS", "DSS", "DFI"]
+    ep_keys = ["os", "dss", "dfi"]
     x2 = np.arange(3)
     w = 0.25
-    noise_in = [dfi["cox_survival"][k]["noise34_insample_4yr_km_auc"] for k in ep_keys]
-    pub_in = [dfi["cox_survival"][k]["pub19_insample_4yr_km_auc"] for k in ep_keys]
-    pub_oof = [dfi["cox_survival"][k]["pub19_oof_4yr_km_auc"] for k in ep_keys]
+    noise_in = [metrics[f"dfi3y_cox_{k}_noise34_insample_4yr_km_auc"] for k in ep_keys]
+    pub_in = [metrics[f"dfi3y_cox_{k}_pub19_insample_4yr_km_auc"] for k in ep_keys]
+    pub_oof = [metrics[f"dfi3y_cox_{k}_pub19_oof_4yr_km_auc"] for k in ep_keys]
     for idx, (vals, col, lbl) in enumerate([(noise_in, "#d97706", "34 Noise (In-Sample)"), (pub_in, "#64748b", "Pub-19 (In-Sample)"), (pub_oof, "#b91c1c", "Pub-19 (OOF)")]):
         bars = ax2.bar(x2 + (idx - 1) * w, vals, width=w, color=col, label=lbl)
         for r, v in zip(bars, vals):

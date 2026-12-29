@@ -1,0 +1,742 @@
+{
+  "schema_version": "public_evidence_v1",
+  "case_id": "case_04",
+  "study": {
+    "title": "Multimodal Dimension Reduction and Subtype Classification of Head and Neck Squamous Cell Tumors",
+    "citation": "Bard et al., Frontiers in Oncology (2022) \u00b7 Unretracted",
+    "doi": "10.3389/fonc.2022.892207",
+    "pmcid": "PMC9326399",
+    "journal": "Frontiers in Oncology",
+    "pub_year": 2022
+  },
+  "verdict": {
+    "final_verdict": "INVALIDATED",
+    "badge_label": "INVALIDATED",
+    "mixed_evidence": true,
+    "combination_rule": "Study-level verdict is INVALIDATED because the paper's central novel multimodal claim\u2014that intratumoral bacterial gradients (Mannheimia, Wolbachia, Lactobacillus) define biological structure across basal HNSC clusters\u2014fails orthogonal paired WGS DNA validation on the exact same 157 tumors (C1: INVALIDATED, Mannheimia Voom-1406 WGS rho=+0.0850, p=0.2901; C2: INVALIDATED, highlighted 5-genus median RNA-vs-WGS concordance=-0.0709 vs HPV +0.5052 and Fusobacterium +0.8153) and shows severe Raw-vs-Voom clustering instability (C3: FRAGILE, ARI=0.1703). Established host RNA/DEG findings (KRT14, HPV) are retained as context (C4: HOLDS_WITH_CAVEATS).",
+    "rationale": "Auditing Bard et al. (Frontiers in Oncology 2022, PMC9326399) on TCGA-HNSC (N=519 RNA-Seq, N=157 matched same-tumor RNA-Seq + WGS DNA pairs, exact 1,406-genus Voom-SNM matrix, UCSC Xena HNSC_HiSeqV2, and jebard/multimodal-tcga-hnsc) proves the basal microbiome gradient is an RNA-Seq-only artifact: Mannheimia (+0.6546 Voom RNA), Wolbachia (+0.5925), and Lactobacillus (+0.5571) all vanish in matched WGS DNA of the exact same 157 tumors (+0.0850 p=0.2901, +0.0191 p=0.8124, +0.1228 p=0.1253; raw WGS -0.0935 to -0.1260), whereas true viral pathogen Alphapapillomavirus (HPV) replicates strongly in both RNA-Seq (-0.4015) and WGS DNA (-0.3479, p=8.01e-6). Direct paired RNA-vs-WGS concordance is +0.8153 for Fusobacterium and +0.5052 for HPV, versus median -0.0709 across the 5 highlighted genera."
+  },
+  "inputs": [
+    {
+      "relative_path": "Kraken-TCGA-Raw-Data-17625-Samples.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Raw-Data-17625-Samples.csv",
+      "fetch_mode": "http",
+      "sha256": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
+      "size_bytes": 80494227,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "81d3b93d7640d51032c9a5f1425cb582968c5790ac674938398215b9e03d0c96",
+      "size_bytes": 427269919,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Full-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Full-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "5598335f7bf4e5ac11172a17ae32501eaed53ce2dd3c175d6b04fa9008af4122",
+      "size_bytes": 561347961,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "8c0e3f584cf8600b8fe9a74d83ade6824722c7b0106065b2312905d5941371d1",
+      "size_bytes": 491391104,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "d9c04c616d40244867505abcbe1bb0a1701a4268a1840539b8ca8b61883bbac7",
+      "size_bytes": 52575714,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "16a66b1f3eb6d75b5fdb97576b271fd3deff85c4bb6675704aa2ceea61b4220d",
+      "size_bytes": 391940435,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Metadata-TCGA-Kraken-17625-Samples.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Metadata-TCGA-Kraken-17625-Samples.csv",
+      "fetch_mode": "http",
+      "sha256": "25661502631b475902472c223c52bbd3fbe995210026783a14b4c5b2cb30b701",
+      "size_bytes": 11401610,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "multimodal-tcga-hnsc/.gitignore",
+      "source_url": "https://github.com/jebard/multimodal-tcga-hnsc.git",
+      "fetch_mode": "git",
+      "sha256": "6952713e5543fb579018527f46b83c49fea74351fbf09e66f89cb5b8650384a6",
+      "size_bytes": 71,
+      "git_commit": "7613aac37134d8970db9557dc9c60f6169b7cdd6",
+      "release": "GitHub multimodal-tcga-hnsc (HEAD)"
+    },
+    {
+      "relative_path": "multimodal-tcga-hnsc/README.md",
+      "source_url": "https://github.com/jebard/multimodal-tcga-hnsc.git",
+      "fetch_mode": "git",
+      "sha256": "9b63e5523ab685bc187e1eb63af9e16099c5b3f4880654086204e57c8d55e5ba",
+      "size_bytes": 2486,
+      "git_commit": "7613aac37134d8970db9557dc9c60f6169b7cdd6",
+      "release": "GitHub multimodal-tcga-hnsc (HEAD)"
+    },
+    {
+      "relative_path": "multimodal-tcga-hnsc/data/README.txt",
+      "source_url": "https://github.com/jebard/multimodal-tcga-hnsc.git",
+      "fetch_mode": "git",
+      "sha256": "557220b2428dedaf546cc98ccca2693a0afee67117878d82a4686a54d7880d66",
+      "size_bytes": 97,
+      "git_commit": "7613aac37134d8970db9557dc9c60f6169b7cdd6",
+      "release": "GitHub multimodal-tcga-hnsc (HEAD)"
+    },
+    {
+      "relative_path": "multimodal-tcga-hnsc/figs/figure1.pdf",
+      "source_url": "https://github.com/jebard/multimodal-tcga-hnsc.git",
+      "fetch_mode": "git",
+      "sha256": "79633cabae37d43ec289d90e643089f2a6404eee9cf33c224c6eb0c2aaf5dcfd",
+      "size_bytes": 1133490,
+      "git_commit": "7613aac37134d8970db9557dc9c60f6169b7cdd6",
+      "release": "GitHub multimodal-tcga-hnsc (HEAD)"
+    },
+    {
+      "relative_path": "multimodal-tcga-hnsc/figs/figure2.pdf",
+      "source_url": "https://github.com/jebard/multimodal-tcga-hnsc.git",
+      "fetch_mode": "git",
+      "sha256": "c26c57e254e8275863f896f5314c0369ec71f202cd91c58faf777aae00aded97",
+      "size_bytes": 3374851,
+      "git_commit": "7613aac37134d8970db9557dc9c60f6169b7cdd6",
+      "release": "GitHub multimodal-tcga-hnsc (HEAD)"
+    },
+    {
+      "relative_path": "multimodal-tcga-hnsc/figs/figure3.pdf",
+      "source_url": "https://github.com/jebard/multimodal-tcga-hnsc.git",
+      "fetch_mode": "git",
+      "sha256": "b23741cac4b83b01dc34f106833413c3d860d2ec0e69234e19bca3d15d741e3d",
+      "size_bytes": 4393718,
+      "git_commit": "7613aac37134d8970db9557dc9c60f6169b7cdd6",
+      "release": "GitHub multimodal-tcga-hnsc (HEAD)"
+    },
+    {
+      "relative_path": "multimodal-tcga-hnsc/figs/figure4.pdf",
+      "source_url": "https://github.com/jebard/multimodal-tcga-hnsc.git",
+      "fetch_mode": "git",
+      "sha256": "57eb50307b858399f239d15ffdb4b0507a7cd1d768bab3c0d52f16ae4f5f71cd",
+      "size_bytes": 6439881,
+      "git_commit": "7613aac37134d8970db9557dc9c60f6169b7cdd6",
+      "release": "GitHub multimodal-tcga-hnsc (HEAD)"
+    },
+    {
+      "relative_path": "multimodal-tcga-hnsc/figs/figure5.pdf",
+      "source_url": "https://github.com/jebard/multimodal-tcga-hnsc.git",
+      "fetch_mode": "git",
+      "sha256": "3eb76e6c84c83e5c55474d21f944c8a9b56349b72ee7ff118871b502e528f5d1",
+      "size_bytes": 1270418,
+      "git_commit": "7613aac37134d8970db9557dc9c60f6169b7cdd6",
+      "release": "GitHub multimodal-tcga-hnsc (HEAD)"
+    },
+    {
+      "relative_path": "multimodal-tcga-hnsc/figs/figure6.pdf",
+      "source_url": "https://github.com/jebard/multimodal-tcga-hnsc.git",
+      "fetch_mode": "git",
+      "sha256": "5f67ba46074a24b01116a57f2f13ead7a90ba4c8b6bab0d37beaf43bef5cb945",
+      "size_bytes": 818685,
+      "git_commit": "7613aac37134d8970db9557dc9c60f6169b7cdd6",
+      "release": "GitHub multimodal-tcga-hnsc (HEAD)"
+    },
+    {
+      "relative_path": "multimodal-tcga-hnsc/figs/figure7.pdf",
+      "source_url": "https://github.com/jebard/multimodal-tcga-hnsc.git",
+      "fetch_mode": "git",
+      "sha256": "d57f0da59efedbc15aed0a4eb0d94eb4274aefc8f028db872a692fcca08c60ac",
+      "size_bytes": 650359,
+      "git_commit": "7613aac37134d8970db9557dc9c60f6169b7cdd6",
+      "release": "GitHub multimodal-tcga-hnsc (HEAD)"
+    },
+    {
+      "relative_path": "multimodal-tcga-hnsc/output/B1_B4_DEGS.xlsx",
+      "source_url": "https://github.com/jebard/multimodal-tcga-hnsc.git",
+      "fetch_mode": "git",
+      "sha256": "d5c6b7aea690a77c20ee5b0f3db59c75bb72346e8299dfd54d122062f88a65a1",
+      "size_bytes": 532277,
+      "git_commit": "7613aac37134d8970db9557dc9c60f6169b7cdd6",
+      "release": "GitHub multimodal-tcga-hnsc (HEAD)"
+    },
+    {
+      "relative_path": "multimodal-tcga-hnsc/output/IPA_B4_B1_Activation.xlsx",
+      "source_url": "https://github.com/jebard/multimodal-tcga-hnsc.git",
+      "fetch_mode": "git",
+      "sha256": "e96ada1c9d28819a9b68f6e2586b6725fcea8edadd7a28ce474823e144128564",
+      "size_bytes": 737883,
+      "git_commit": "7613aac37134d8970db9557dc9c60f6169b7cdd6",
+      "release": "GitHub multimodal-tcga-hnsc (HEAD)"
+    },
+    {
+      "relative_path": "multimodal-tcga-hnsc/scripts/analysis_plots.r",
+      "source_url": "https://github.com/jebard/multimodal-tcga-hnsc.git",
+      "fetch_mode": "git",
+      "sha256": "4bd5fe092ecbb5f4d2857053a1da2eb21de90277bc3c56eb734533cd5b4f2c4b",
+      "size_bytes": 5116,
+      "git_commit": "7613aac37134d8970db9557dc9c60f6169b7cdd6",
+      "release": "GitHub multimodal-tcga-hnsc (HEAD)"
+    },
+    {
+      "relative_path": "multimodal-tcga-hnsc/scripts/integrate_and_reduce.R",
+      "source_url": "https://github.com/jebard/multimodal-tcga-hnsc.git",
+      "fetch_mode": "git",
+      "sha256": "12ecba8c9492b047ce16bed7f456be875bd6af2cfd871d4e8de10d2da7c0d754",
+      "size_bytes": 2749,
+      "git_commit": "7613aac37134d8970db9557dc9c60f6169b7cdd6",
+      "release": "GitHub multimodal-tcga-hnsc (HEAD)"
+    },
+    {
+      "relative_path": "multimodal-tcga-hnsc/scripts/load_unified_hnsc.R",
+      "source_url": "https://github.com/jebard/multimodal-tcga-hnsc.git",
+      "fetch_mode": "git",
+      "sha256": "9fae5f8a3d261e3b42bc6956315c5b8a629dcaefa98a1696f8c76f7c308a4287",
+      "size_bytes": 1355,
+      "git_commit": "7613aac37134d8970db9557dc9c60f6169b7cdd6",
+      "release": "GitHub multimodal-tcga-hnsc (HEAD)"
+    },
+    {
+      "relative_path": "multimodal-tcga-hnsc/scripts/survival_analysis.R",
+      "source_url": "https://github.com/jebard/multimodal-tcga-hnsc.git",
+      "fetch_mode": "git",
+      "sha256": "f8d36b13457196fcdaa0ad7c0625e666ad4460ec9bfa5f36c0f73fce64b81e4b",
+      "size_bytes": 1611,
+      "git_commit": "7613aac37134d8970db9557dc9c60f6169b7cdd6",
+      "release": "GitHub multimodal-tcga-hnsc (HEAD)"
+    },
+    {
+      "relative_path": "supplements/1_Supplemental_Figures_Reviews.docx.bioc.json",
+      "source_url": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/supplmat.cgi/BioC_json/PMC9326399/list",
+      "fetch_mode": "bioc",
+      "sha256": "8eade3239f0f027d17e1dfdbf613f4924708ec43752928fcf34e9e7eb5ea3573",
+      "size_bytes": 6085,
+      "release": "PMC9326399 NCBI BioC supplementary material"
+    },
+    {
+      "relative_path": "supplements/2_Table_1.xlsx.bioc.json",
+      "source_url": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/supplmat.cgi/BioC_json/PMC9326399/list",
+      "fetch_mode": "bioc",
+      "sha256": "2865ff1eb750d6ef90077c378294043231a100cda0797184807dd7b655bc6f1f",
+      "size_bytes": 1031312,
+      "release": "PMC9326399 NCBI BioC supplementary material"
+    },
+    {
+      "relative_path": "supplements/3_Table_2.xlsx.bioc.json",
+      "source_url": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/supplmat.cgi/BioC_json/PMC9326399/list",
+      "fetch_mode": "bioc",
+      "sha256": "f58e6411744b0eea3429724edc568af349ef53c45e9492c7a0b75174cae06dab",
+      "size_bytes": 2805623,
+      "release": "PMC9326399 NCBI BioC supplementary material"
+    },
+    {
+      "relative_path": "xena/HNSC_HiSeqV2.gz",
+      "source_url": "https://tcga.xenahubs.net/download/TCGA.HNSC.sampleMap/HiSeqV2.gz",
+      "fetch_mode": "http",
+      "sha256": "ed2b083b327cc1ccb1274b017a9eb1b40ac28fc63b7942b31448e4a6885a596a",
+      "size_bytes": 30432155,
+      "release": "TCGA-HNSC public release (UCSC Xena / GDC / Thorsson 2018)"
+    },
+    {
+      "relative_path": "xena/HNSC_clinicalMatrix.tsv",
+      "source_url": "https://tcga.xenahubs.net/download/TCGA.HNSC.sampleMap/HNSC_clinicalMatrix",
+      "fetch_mode": "http",
+      "sha256": "d054a6727060d4d42077352772e1d7778908d2e134fa035ef399e464a9e52bf2",
+      "size_bytes": 684094,
+      "release": "TCGA-HNSC public release (UCSC Xena / GDC / Thorsson 2018)"
+    },
+    {
+      "relative_path": "xena/HNSC_survival.txt",
+      "source_url": "https://tcga.xenahubs.net/download/survival/HNSC_survival.txt",
+      "fetch_mode": "http",
+      "sha256": "78309dc75a56a1e5c781ad3305806f971a330e174049a58be8527a0f24251d49",
+      "size_bytes": 31329,
+      "release": "TCGA-HNSC public release (UCSC Xena / GDC / Thorsson 2018)"
+    },
+    {
+      "relative_path": "xena/gdc_case_uuid_to_barcode.tsv",
+      "source_url": "https://api.gdc.cancer.gov/cases",
+      "fetch_mode": "gdc_uuid_map",
+      "sha256": "7dd2a6a6235d8d63bdb97abfc1970a1424eaa370f57015cdefd8c1753c78608b",
+      "size_bytes": 152532,
+      "release": "TCGA-HNSC public release (UCSC Xena / GDC / Thorsson 2018)"
+    }
+  ],
+  "unavailable_inputs_and_manual_review": [
+    {
+      "item": "Illumina 450k DNA methylation matrix and private Box .RDS files referenced in load_unified_hnsc.R containing exact published 9-cluster labels",
+      "status": "not_publicly_archived",
+      "impact_on_audit": "Microbiome cross-assay concordance, TSS batch variance, exact 1,406-genus Voom-SNM clustering shift, and paired RNA-vs-WGS Basal Composite Score gradients are directly evaluated on unmodified TCGA-HNSC datasets, while exact 3-modality Spectrum re-clustering requires the 450k methylation RDS.",
+      "manual_review_or_reopening_path": "Stage the authors' 450k DNA methylation matrix and published cluster label RDS to re-run 3-modality Spectrum fusion directly."
+    }
+  ],
+  "numerical_tolerances": {
+    "locked_env_abs_tol": 1e-06,
+    "cross_platform_abs_tol": 0.0005,
+    "brief_display_rounding_tol": 0.002,
+    "notes": "Deterministic Spearman, ANOVA, and seeded KMeans (random_state=42) match within 1e-6 on locked Python 3.11; 5e-4 across BLAS platforms."
+  },
+  "headline_claims": [
+    {
+      "claim_id": "C1_BASAL_GRADIENT_WGS_FAILURE",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "Across 157 paired TCGA-HNSC tumors, the strong Voom-1406 RNA-Seq basal gradient for Mannheimia (rho=+0.6546, p=1.43e-20) vanishes in matched WGS DNA (rho=+0.0850, p=0.2901; raw WGS -0.0935), with identical collapse for Wolbachia (+0.0191) and Lactobacillus (+0.1228), while HPV replicates in both assays (-0.4015 RNA / -0.3479 WGS).",
+      "paper_claim": "Intratumoral bacterial genera including Mannheimia, Wolbachia, and Lactobacillus form biological abundance gradients across basal head-and-neck squamous cell carcinoma (HNSC) clusters.",
+      "paper_or_code_location": "Results / Fig. 4-6 (Microbiome bacterial gradients across basal HNSC clusters B1-B4)",
+      "input_version": {
+        "source_label": "Poore et al. (2020) TCGA-HNSC Kraken & UCSC Xena HNSC_HiSeqV2",
+        "version_or_commit": "Poore 2020 public release + UCSC Xena TCGA.HNSC",
+        "manifest_paths": [
+          "Metadata-TCGA-Kraken-17625-Samples.csv",
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv",
+          "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv",
+          "xena/HNSC_HiSeqV2.gz",
+          "xena/gdc_case_uuid_to_barcode.tsv"
+        ],
+        "file_checksums": {
+          "Metadata-TCGA-Kraken-17625-Samples.csv": "25661502631b475902472c223c52bbd3fbe995210026783a14b4c5b2cb30b701",
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
+          "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv": "81d3b93d7640d51032c9a5f1425cb582968c5790ac674938398215b9e03d0c96",
+          "xena/HNSC_HiSeqV2.gz": "ed2b083b327cc1ccb1274b017a9eb1b40ac28fc63b7942b31448e4a6885a596a",
+          "xena/gdc_case_uuid_to_barcode.tsv": "7dd2a6a6235d8d63bdb97abfc1970a1424eaa370f57015cdefd8c1753c78608b"
+        }
+      },
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_voom1406_and_basal_gradient",
+      "metric": {
+        "name": "spearman_rho",
+        "metric_key": "mannheimia_voom1406_wgs_vs_basal_rho",
+        "value": 0.085,
+        "direction": "two_sided_difference",
+        "unit_or_scale": "Spearman rank correlation [-1, 1] vs Basal Composite Score in paired WGS DNA (n=157)",
+        "paper_reported_value": null,
+        "direction_check": {
+          "operator": "<",
+          "comparator_metric_key": "mannheimia_voom1406_rna_vs_basal_rho",
+          "rationale": "Paired WGS DNA basal correlation (+0.0850, p=0.2901) collapses relative to RNA-Seq (+0.6546)."
+        }
+      },
+      "denominator": {
+        "cohort": "Paired same-patient TCGA-HNSC primary tumors with RNA-Seq, WGS DNA, and HiSeqV2 expression (n=157)",
+        "cohort_accounting_key": "hnsc_paired_rna_wgs",
+        "eligible_n": 157,
+        "evaluated_n": 157,
+        "events": null,
+        "exclusions_or_missing": "All 157 matched RNA-Seq + WGS TCGA-HNSC primary tumors map cleanly to UCSC Xena HNSC_HiSeqV2 via GDC case_uuid."
+      },
+      "uncertainty": {
+        "estimand": "Spearman rank correlation between Voom-1406 WGS Mannheimia and host Basal Composite Score across 157 paired HNSC tumors (+0.0850)",
+        "estimate_type": "spearman_rank_correlation",
+        "interval_type": "two_sided_p_value",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": 0.2901,
+        "p_value_metric_key": "mannheimia_voom1406_wgs_vs_basal_p",
+        "p_test": "Two-sided Spearman rank correlation test on matched WGS DNA (rho=+0.0850, p=0.2901; raw WGS rho=-0.0935, p=0.2439).",
+        "paired_split_summary": "Voom-1406 RNA vs WGS basal rho: Mannheimia +0.6546 -> +0.0850 (p=0.2901); Wolbachia +0.5925 -> +0.0191 (p=0.8124); Lactobacillus +0.5571 -> +0.1228 (p=0.1253); HPV control -0.4015 -> -0.3479 (p=8.01e-6).",
+        "notes": "Relative-abundance normalization strengthens the RNA-Seq gradient (+0.6068 Mannheimia), implicating host basal transcript misclassification."
+      },
+      "limitations": "Illumina 450k DNA methylation and the authors' private Box RDS cluster labels were not staged; this test reconstructs the paper's exact Basal Composite Score directly from TCGA-HNSC HiSeqV2.",
+      "verdict": "INVALIDATED",
+      "verdict_rationale": "All three headline bacterial basal gradients (Mannheimia, Wolbachia, Lactobacillus) vanish completely in matched WGS DNA of the exact same 157 tumors, whereas true viral pathogen HPV replicates strongly in both RNA-Seq and WGS DNA.",
+      "brief_anchors": [
+        "0.6546",
+        "0.0850",
+        "0.2901"
+      ]
+    },
+    {
+      "claim_id": "C2_CROSS_ASSAY_CONCORDANCE_FAILURE",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "Across 157 paired TCGA-HNSC tumors, positive controls Fusobacterium (+0.8153) and Alphapapillomavirus (+0.5052) replicate strongly between RNA-Seq and WGS DNA, whereas the 5 highlighted genera have median RNA-vs-WGS concordance of -0.0709.",
+      "paper_claim": "Highlighted bacterial genera in Poore TCGA-HNSC RNA-Seq represent genuine intratumoral microbes rather than RNA-Seq-specific technical artifacts.",
+      "paper_or_code_location": "Results / Fig. 4-6 (Five paper-highlighted HNSC genera)",
+      "input_version": {
+        "source_label": "Poore et al. (2020) TCGA-HNSC Raw Kraken",
+        "version_or_commit": "Poore 2020 public release (2020-04-04)",
+        "manifest_paths": [
+          "Metadata-TCGA-Kraken-17625-Samples.csv",
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv"
+        ],
+        "file_checksums": {
+          "Metadata-TCGA-Kraken-17625-Samples.csv": "25661502631b475902472c223c52bbd3fbe995210026783a14b4c5b2cb30b701",
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67"
+        }
+      },
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_hnsc_microbiome",
+      "metric": {
+        "name": "median_spearman_rho",
+        "metric_key": "highlighted5_median_rho",
+        "value": -0.0709,
+        "direction": "higher_is_better",
+        "unit_or_scale": "Median paired RNA-vs-WGS log2-CPM Spearman rho [-1, 1] across 5 highlighted genera",
+        "paper_reported_value": null,
+        "direction_check": {
+          "operator": "<",
+          "comparator_metric_key": "alphapapillomavirus_rna_wgs_rho",
+          "rationale": "Median concordance of the 5 highlighted genera (-0.0709) is near zero/negative versus positive control HPV (+0.5052)."
+        }
+      },
+      "denominator": {
+        "cohort": "Paired TCGA-HNSC primary tumor RNA-Seq and WGS aliquots (n=157 unique patients)",
+        "cohort_accounting_key": "hnsc_paired_rna_wgs",
+        "eligible_n": 157,
+        "evaluated_n": 157,
+        "events": null,
+        "exclusions_or_missing": "Deduplicated to 1 RNA-Seq and 1 WGS aliquot per unique case_uuid (n=157 pairs; 157/157 from different submitting centers)."
+      },
+      "uncertainty": {
+        "estimand": "Median within-patient RNA-Seq vs WGS log2-CPM Spearman concordance across 5 highlighted genera (-0.0709)",
+        "estimate_type": "median_spearman_concordance",
+        "interval_type": "per_genus_point_estimates",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": null,
+        "p_test": "No single p-value attached to the 5-genus median; per-genus tests: Lactobacillus -0.0709 (p=0.3777), Mannheimia -0.0583 (p=0.4682), Microvirga +0.0308 (p=0.7018), Wolbachia -0.1583 (p=0.0477), Prosthecomicrobium -0.1726 (p=0.0306).",
+        "paired_split_summary": "Positive controls: Fusobacterium +0.8153 (p=1.30e-38), HPV +0.5052 (p=1.50e-11); 760 prevalent background taxa median +0.0233.",
+        "notes": "4 of 5 highlighted genera have 100% prevalence in both assays with tens to thousands of median reads yet zero cross-assay agreement."
+      },
+      "limitations": "All 157 matched RNA-Seq and WGS pairs were sequenced at different TCGA submitting centers, though positive controls Fusobacterium (+0.8153) and HPV (+0.5052) replicate strongly despite center differences.",
+      "verdict": "INVALIDATED",
+      "verdict_rationale": "Despite 100% prevalence and high read counts in 4 of 5 highlighted genera, their median RNA-vs-WGS concordance is -0.0709 (indistinguishable from noise), whereas true oral/viral controls replicate at +0.5052 to +0.8153.",
+      "brief_anchors": [
+        "0.8153",
+        "0.5052",
+        "0.0709"
+      ]
+    },
+    {
+      "claim_id": "C3_VOOM1406_CLUSTERING_SHIFT",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "Across the exact 1,406 overlapping genera in 519 TCGA-HNSC RNA-Seq tumors, switching between raw counts and Voom-SNM All-Putative shifts k=9 KMeans cluster assignments with ARI 0.1703 (Mantel rho 0.7660).",
+      "paper_claim": "Microbiome clustering across 1,406 Voom-SNM genera provides stable subtype structure for equal-weight multimodal integration into 9 HNSC clusters.",
+      "paper_or_code_location": "Methods & Results / Fig. 1-2 (1,406-genus Voom-SNM microbiome view)",
+      "input_version": {
+        "source_label": "Poore et al. (2020) TCGA-HNSC Raw & Voom-1406 Kraken",
+        "version_or_commit": "Poore 2020 public release (2020-04-04)",
+        "manifest_paths": [
+          "Metadata-TCGA-Kraken-17625-Samples.csv",
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv",
+          "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv"
+        ],
+        "file_checksums": {
+          "Metadata-TCGA-Kraken-17625-Samples.csv": "25661502631b475902472c223c52bbd3fbe995210026783a14b4c5b2cb30b701",
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
+          "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv": "81d3b93d7640d51032c9a5f1425cb582968c5790ac674938398215b9e03d0c96"
+        }
+      },
+      "analysis_type": "alternative_specification",
+      "execution_mode": "alternative_specification",
+      "analysis_function": "audit_voom1406_and_basal_gradient",
+      "metric": {
+        "name": "adjusted_rand_index",
+        "metric_key": "raw_vs_voom1406_kmeans9_ari",
+        "value": 0.1703,
+        "direction": "higher_is_better",
+        "unit_or_scale": "Adjusted Rand Index [-1, 1] between Raw and Voom-1406 k=9 partitions",
+        "paper_reported_value": null,
+        "direction_check": {
+          "operator": "<",
+          "threshold": 0.5,
+          "rationale": "Low ARI (0.1703) indicates substantial cluster reassignment driven by Voom-SNM normalization."
+        }
+      },
+      "denominator": {
+        "cohort": "TCGA-HNSC primary tumor RNA-Seq samples (n=519 across 26 TSS levels; 1,406 exact overlapping genera)",
+        "cohort_accounting_key": "hnsc_pt_rnaseq_tss",
+        "eligible_n": 519,
+        "evaluated_n": 519,
+        "events": null,
+        "exclusions_or_missing": "All 519 unique TCGA-HNSC primary tumor RNA-Seq samples evaluated across the exact 1,406 overlapping genera."
+      },
+      "uncertainty": {
+        "estimand": "Adjusted Rand Index between k=9 KMeans partitions on standardized log2(Raw+1) vs Voom-1406 (0.1703)",
+        "estimate_type": "clustering_agreement_ari",
+        "interval_type": "deterministic_seeded_partition",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": null,
+        "p_test": "Deterministic seeded KMeans(k=9, random_state=42, n_init=10); standardized Euclidean Mantel rho=0.7660.",
+        "paired_split_summary": "1,406 overlapping genera across n=519 HNSC RNA-Seq tumors: Mantel rho=0.7660, k=9 KMeans ARI=0.1703.",
+        "notes": "Authors' integrate_and_reduce.R gives this normalization-sensitive microbiome view equal 1/3 kernel weight."
+      },
+      "limitations": "Evaluates the microbiome view alone via KMeans(k=9) rather than the full 3-modality Spectrum kernel including 450k methylation.",
+      "verdict": "FRAGILE",
+      "verdict_rationale": "Switching between raw counts and Voom-SNM on the exact 1,406 genera substantially alters 9-cluster assignments (ARI=0.1703), showing high normalization sensitivity in a modality given equal 1/3 integration weight.",
+      "brief_anchors": [
+        "0.1703",
+        "0.7660",
+        "1,406"
+      ]
+    },
+    {
+      "claim_id": "C4_AUTHOR_REPO_INTEGRATION_AND_DEGS",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "Static audit of jebard/multimodal-tcga-hnsc confirms equal-weight Spectrum::Spectrum integration (true), KRT14 overexpression (log2FC +2.04, q=1.72e-33) across 7,387 B1 vs B4 DEGs, TWIST1 absent from B1_B4_DEGS.xlsx, and leftover Lorem ipsum placeholder text in figs/figure7.pdf.",
+      "paper_claim": "The authors' integration code fuses RNA, methylation, and microbiome with equal kernel weight via Spectrum, and B1 vs B4 DEGs confirm KRT14 basal overexpression alongside EMT markers.",
+      "paper_or_code_location": "jebard/multimodal-tcga-hnsc (scripts/integrate_and_reduce.R, output/B1_B4_DEGS.xlsx, figs/figure7.pdf)",
+      "input_version": {
+        "source_label": "jebard/multimodal-tcga-hnsc GitHub repository",
+        "version_or_commit": "GitHub multimodal-tcga-hnsc (HEAD)",
+        "manifest_paths": [
+          "multimodal-tcga-hnsc/scripts/integrate_and_reduce.R",
+          "multimodal-tcga-hnsc/output/B1_B4_DEGS.xlsx",
+          "multimodal-tcga-hnsc/figs/figure7.pdf"
+        ],
+        "file_checksums": {
+          "multimodal-tcga-hnsc/scripts/integrate_and_reduce.R": "12ecba8c9492b047ce16bed7f456be875bd6af2cfd871d4e8de10d2da7c0d754",
+          "multimodal-tcga-hnsc/output/B1_B4_DEGS.xlsx": "d5c6b7aea690a77c20ee5b0f3db59c75bb72346e8299dfd54d122062f88a65a1",
+          "multimodal-tcga-hnsc/figs/figure7.pdf": "d57f0da59efedbc15aed0a4eb0d94eb4274aefc8f028db872a692fcca08c60ac"
+        }
+      },
+      "analysis_type": "static_code_inspection",
+      "execution_mode": "manual_source_check",
+      "analysis_function": "inspect_author_repo",
+      "metric": {
+        "name": "equal_weight_spectrum_verified",
+        "metric_key": "spectrum_equal_weight_call_found",
+        "value": true,
+        "direction": "boolean_indicator",
+        "unit_or_scale": "Boolean source-code verification indicator",
+        "paper_reported_value": null
+      },
+      "denominator": {
+        "cohort": "7,387 genes in authors' B1_B4_DEGS.xlsx (q <= 0.05) plus integration script and figure7.pdf",
+        "cohort_accounting_key": "hnsc_b1_b4_degs",
+        "eligible_n": 7387,
+        "evaluated_n": 7387,
+        "events": null,
+        "exclusions_or_missing": "Exact static inspection of staged author repository artifacts."
+      },
+      "uncertainty": {
+        "estimand": "Presence of equal-weight Spectrum::Spectrum call in scripts/integrate_and_reduce.R",
+        "estimate_type": "static_source_check",
+        "interval_type": "exact_boolean",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": null,
+        "p_test": "Deterministic static inspection; KRT14 in B1_B4_DEGS.xlsx has log2FC=+2.04, p=3.47e-37, q=1.72e-33.",
+        "paired_split_summary": "VIM=true, SNAI2=true, TWIST1=false in 7,387 DEGs; figure7.pdf has p=0.038=true and Lorem placeholder=true.",
+        "notes": "Confirms established host keratin/basal DEGs while documenting minor repository discrepancies."
+      },
+      "limitations": "Static repository inspection verifies released code and summary tables rather than re-running the missing 450k methylation RDS pipeline.",
+      "verdict": "HOLDS_WITH_CAVEATS",
+      "verdict_rationale": "Host KRT14/VIM/SNAI2 basal DEGs and equal-weight Spectrum integration are confirmed, while TWIST1 is absent from B1_B4_DEGS.xlsx and figure7.pdf retains Lorem ipsum placeholder text.",
+      "brief_anchors": [
+        "7,387",
+        "2.04",
+        "TWIST1"
+      ]
+    }
+  ],
+  "challenges_and_negative_controls": [
+    {
+      "challenge_id": "CH1_WOLBACHIA_ARTHROPOD_SYMBIONT_WGS_COLLAPSE",
+      "title": "Wolbachia (Arthropod Symbiont) Paired WGS Basal Gradient Collapse (n=157)",
+      "kind": "negative_control",
+      "selection_rationale": "Wolbachia is an obligate intracellular arthropod/nematode endosymbiont; testing whether its strong RNA-Seq basal gradient (+0.5925) vanishes in paired WGS DNA directly diagnoses host-transcript cross-mapping.",
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_voom1406_and_basal_gradient",
+      "metric_key": "wolbachia_voom1406_wgs_vs_basal_rho",
+      "observed_value": 0.0191,
+      "expected_benchmark": "Positive replication in paired WGS DNA if Wolbachia reflects genuine tumor-resident bacteria",
+      "supports_authors": false,
+      "material_effect_on_interpretation": "Wolbachia collapses from +0.5925 (p=2.97e-16) in Voom-1406 RNA-Seq to +0.0191 (p=0.8124) in paired WGS DNA (raw WGS -0.1260, p=0.1159).",
+      "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_04'); import reproduce_audit as ra; print(ra.audit_voom1406_and_basal_gradient()['wolbachia_voom1406_wgs_vs_basal_rho'])\""
+    },
+    {
+      "challenge_id": "CH2_TSS_BATCH_VARIANCE_LACTOBACILLUS",
+      "title": "Hospital Tissue Source Site (TSS) Batch Variance in HNSC RNA-Seq (n=519)",
+      "kind": "sensitivity_challenge",
+      "selection_rationale": "Quantifies the fraction of RNA-Seq log2-CPM variance in highlighted genera explained by 26 hospital Tissue Source Sites alone.",
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_hnsc_microbiome",
+      "metric_key": "lactobacillus_tss_r2",
+      "observed_value": 0.1762,
+      "expected_benchmark": "Minimal hospital batch variance if abundance reflects pure tumor biology",
+      "supports_authors": false,
+      "material_effect_on_interpretation": "Hospital Tissue Source Site explains 17.62% of Lactobacillus (p=1.51e-10), 17.59% of Mannheimia (p=1.61e-10), and 15.16% of Wolbachia (p=3.94e-8) variance in HNSC RNA-Seq.",
+      "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_04'); import reproduce_audit as ra; print(ra.audit_hnsc_microbiome()['lactobacillus_tss_r2'])\""
+    }
+  ],
+  "counterevidence_retained": [
+    {
+      "counterevidence_id": "CE1_HPV_POSITIVE_CONTROL_WGS_REPLICATION",
+      "summary": "True tumor virus Alphapapillomavirus (HPV) replicates its inverse basal gradient cleanly in both RNA-Seq (-0.4015) and matched WGS DNA (-0.3479, p=8.01e-6) with strong direct RNA-vs-WGS concordance (+0.5052, p=1.50e-11), alongside oral Fusobacterium (+0.8153).",
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_voom1406_and_basal_gradient",
+      "metric_key": "alphapapillomavirus_voom1406_wgs_vs_basal_rho",
+      "observed_value": -0.3479,
+      "how_it_supports_authors_or_temp_criticism": "Confirms both the validity of HPV+ host HNSC biology and the sensitivity of the paired WGS assay, proving the highlighted bacterial collapse is not an artifact of low WGS sensitivity."
+    },
+    {
+      "counterevidence_id": "CE2_HOST_KRT14_BASAL_DEG",
+      "summary": "Host keratin marker KRT14 is strongly overexpressed in B1 vs B4 in the authors' B1_B4_DEGS.xlsx (log2FC=+2.04, p=3.47e-37, q=1.72e-33) alongside VIM and SNAI2.",
+      "analysis_type": "static_code_inspection",
+      "execution_mode": "manual_source_check",
+      "analysis_function": "inspect_author_repo",
+      "metric_key": "krt14_log2fc",
+      "observed_value": 2.04,
+      "how_it_supports_authors_or_temp_criticism": "Clarifies that established host RNA and DNA-methylation HNSC subtype axes are not refuted by the invalidation of the microbiome basal gradient."
+    }
+  ],
+  "allowed_metric_keys": [
+    "alphapapillomavirus_raw_rna_vs_basal_p",
+    "alphapapillomavirus_raw_rna_vs_basal_rho",
+    "alphapapillomavirus_raw_wgs_vs_basal_p",
+    "alphapapillomavirus_raw_wgs_vs_basal_rho",
+    "alphapapillomavirus_rel_rna_vs_basal_p",
+    "alphapapillomavirus_rel_rna_vs_basal_rho",
+    "alphapapillomavirus_rna_median_reads",
+    "alphapapillomavirus_rna_pct_nonzero",
+    "alphapapillomavirus_rna_wgs_p",
+    "alphapapillomavirus_rna_wgs_rho",
+    "alphapapillomavirus_tss_adj_r2",
+    "alphapapillomavirus_tss_f_stat",
+    "alphapapillomavirus_tss_p",
+    "alphapapillomavirus_tss_r2",
+    "alphapapillomavirus_voom1406_rna_vs_basal_p",
+    "alphapapillomavirus_voom1406_rna_vs_basal_rho",
+    "alphapapillomavirus_voom1406_wgs_vs_basal_p",
+    "alphapapillomavirus_voom1406_wgs_vs_basal_rho",
+    "alphapapillomavirus_wgs_median_reads",
+    "alphapapillomavirus_wgs_pct_nonzero",
+    "b1_b4_deg_count",
+    "background_median_rho",
+    "background_prevalent_taxa_count",
+    "fig7_has_lorem_placeholder",
+    "fig7_has_p038",
+    "fusobacterium_rna_median_reads",
+    "fusobacterium_rna_pct_nonzero",
+    "fusobacterium_rna_wgs_p",
+    "fusobacterium_rna_wgs_rho",
+    "fusobacterium_tss_adj_r2",
+    "fusobacterium_tss_f_stat",
+    "fusobacterium_tss_p",
+    "fusobacterium_tss_r2",
+    "fusobacterium_wgs_median_reads",
+    "fusobacterium_wgs_pct_nonzero",
+    "highlighted5_median_rho",
+    "krt14_log2fc",
+    "krt14_p_value",
+    "krt14_q_value",
+    "lactobacillus_raw_rna_vs_basal_p",
+    "lactobacillus_raw_rna_vs_basal_rho",
+    "lactobacillus_raw_wgs_vs_basal_p",
+    "lactobacillus_raw_wgs_vs_basal_rho",
+    "lactobacillus_rel_rna_vs_basal_p",
+    "lactobacillus_rel_rna_vs_basal_rho",
+    "lactobacillus_rna_median_reads",
+    "lactobacillus_rna_pct_nonzero",
+    "lactobacillus_rna_wgs_p",
+    "lactobacillus_rna_wgs_rho",
+    "lactobacillus_tss_adj_r2",
+    "lactobacillus_tss_f_stat",
+    "lactobacillus_tss_p",
+    "lactobacillus_tss_r2",
+    "lactobacillus_voom1406_rna_vs_basal_p",
+    "lactobacillus_voom1406_rna_vs_basal_rho",
+    "lactobacillus_voom1406_wgs_vs_basal_p",
+    "lactobacillus_voom1406_wgs_vs_basal_rho",
+    "lactobacillus_wgs_median_reads",
+    "lactobacillus_wgs_pct_nonzero",
+    "mannheimia_raw_rna_vs_basal_p",
+    "mannheimia_raw_rna_vs_basal_rho",
+    "mannheimia_raw_wgs_vs_basal_p",
+    "mannheimia_raw_wgs_vs_basal_rho",
+    "mannheimia_rel_rna_vs_basal_p",
+    "mannheimia_rel_rna_vs_basal_rho",
+    "mannheimia_rna_median_reads",
+    "mannheimia_rna_pct_nonzero",
+    "mannheimia_rna_wgs_p",
+    "mannheimia_rna_wgs_rho",
+    "mannheimia_tss_adj_r2",
+    "mannheimia_tss_f_stat",
+    "mannheimia_tss_p",
+    "mannheimia_tss_r2",
+    "mannheimia_voom1406_rna_vs_basal_p",
+    "mannheimia_voom1406_rna_vs_basal_rho",
+    "mannheimia_voom1406_wgs_vs_basal_p",
+    "mannheimia_voom1406_wgs_vs_basal_rho",
+    "mannheimia_wgs_median_reads",
+    "mannheimia_wgs_pct_nonzero",
+    "microvirga_rna_median_reads",
+    "microvirga_rna_pct_nonzero",
+    "microvirga_rna_wgs_p",
+    "microvirga_rna_wgs_rho",
+    "microvirga_tss_adj_r2",
+    "microvirga_tss_f_stat",
+    "microvirga_tss_p",
+    "microvirga_tss_r2",
+    "microvirga_wgs_median_reads",
+    "microvirga_wgs_pct_nonzero",
+    "n_hnsc_pt_rna",
+    "n_hnsc_pt_total",
+    "n_hnsc_pt_wgs",
+    "n_matched_rna_wgs_pairs",
+    "n_pairs_different_center",
+    "n_tss_levels_rna",
+    "paired_basal_gradient_n",
+    "prosthecomicrobium_rna_median_reads",
+    "prosthecomicrobium_rna_pct_nonzero",
+    "prosthecomicrobium_rna_wgs_p",
+    "prosthecomicrobium_rna_wgs_rho",
+    "prosthecomicrobium_tss_adj_r2",
+    "prosthecomicrobium_tss_f_stat",
+    "prosthecomicrobium_tss_p",
+    "prosthecomicrobium_tss_r2",
+    "prosthecomicrobium_wgs_median_reads",
+    "prosthecomicrobium_wgs_pct_nonzero",
+    "raw_vs_voom1406_kmeans9_ari",
+    "raw_vs_voom1406_mantel_rho",
+    "snai2_in_b1_b4_degs",
+    "spectrum_equal_weight_call_found",
+    "tot_rna_vs_basal_p",
+    "tot_rna_vs_basal_rho",
+    "twist1_in_b1_b4_degs",
+    "vim_in_b1_b4_degs",
+    "voom1406_feature_count",
+    "wolbachia_raw_rna_vs_basal_p",
+    "wolbachia_raw_rna_vs_basal_rho",
+    "wolbachia_raw_wgs_vs_basal_p",
+    "wolbachia_raw_wgs_vs_basal_rho",
+    "wolbachia_rel_rna_vs_basal_p",
+    "wolbachia_rel_rna_vs_basal_rho",
+    "wolbachia_rna_median_reads",
+    "wolbachia_rna_pct_nonzero",
+    "wolbachia_rna_wgs_p",
+    "wolbachia_rna_wgs_rho",
+    "wolbachia_tss_adj_r2",
+    "wolbachia_tss_f_stat",
+    "wolbachia_tss_p",
+    "wolbachia_tss_r2",
+    "wolbachia_voom1406_rna_vs_basal_p",
+    "wolbachia_voom1406_rna_vs_basal_rho",
+    "wolbachia_voom1406_wgs_vs_basal_p",
+    "wolbachia_voom1406_wgs_vs_basal_rho",
+    "wolbachia_wgs_median_reads",
+    "wolbachia_wgs_pct_nonzero"
+  ]
+}

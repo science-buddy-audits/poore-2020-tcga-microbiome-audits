@@ -39,18 +39,17 @@ def _apply_style() -> None:
 def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 1 (Plain-English): Real HPV replicates in DNA; highlighted bacteria vanish."""
     _apply_style()
-    bg_map = metrics["voom1406_and_basal_gradient_audit"]["basal_gradient_paired_rna_vs_wgs"]
     fig, ax = plt.subplots(figsize=(8.0, 3.3), constrained_layout=True)
 
-    g_order = ["Alphapapillomavirus", "Lactobacillus", "Wolbachia", "Mannheimia"]
+    g_order = ["alphapapillomavirus", "lactobacillus", "wolbachia", "mannheimia"]
     g_labels = [
         "HPV (Known Pathogen)\nReplicates in RNA & DNA",
         "Lactobacillus (Paper Highlight)\nRNA-only artifact",
         "Wolbachia (Paper Highlight)\nRNA-only artifact",
         "Mannheimia (Paper Highlight)\nRNA-only artifact",
     ]
-    rna_vals = [bg_map[g]["voom1406_rna_vs_basal_rho"] for g in g_order]
-    wgs_vals = [bg_map[g]["voom1406_wgs_vs_basal_rho"] for g in g_order]
+    rna_vals = [float(metrics[f"{g}_voom1406_rna_vs_basal_rho"]) for g in g_order]
+    wgs_vals = [float(metrics[f"{g}_voom1406_wgs_vs_basal_rho"]) for g in g_order]
     y = np.arange(len(g_order))[::-1]
     h = 0.34
     ax.barh(y + h / 2, rna_vals, height=h, color="#0f766e", label="RNA Sequencing (same 157 tumors)")
@@ -70,16 +69,12 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
 def plot_layer2_basal_and_concordance(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 2 (Methodological): Paired RNA-vs-WGS basal gradient & direct concordance."""
     _apply_style()
-    hm = metrics["hnsc_microbiome_audit"]
-    bg_map = metrics["voom1406_and_basal_gradient_audit"]["basal_gradient_paired_rna_vs_wgs"]
-    ca = hm["cross_assay_concordance"]
-
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.8), constrained_layout=True)
 
-    g_order = ["Alphapapillomavirus", "Lactobacillus", "Wolbachia", "Mannheimia"]
+    g_order = ["alphapapillomavirus", "lactobacillus", "wolbachia", "mannheimia"]
     g_labels = ["HPV\n(Pos. Ctrl)", "Lactobacillus\n(Highlighted)", "Wolbachia\n(Highlighted)", "Mannheimia\n(Highlighted)"]
-    rna_vals = [bg_map[g]["voom1406_rna_vs_basal_rho"] for g in g_order]
-    wgs_vals = [bg_map[g]["voom1406_wgs_vs_basal_rho"] for g in g_order]
+    rna_vals = [float(metrics[f"{g}_voom1406_rna_vs_basal_rho"]) for g in g_order]
+    wgs_vals = [float(metrics[f"{g}_voom1406_wgs_vs_basal_rho"]) for g in g_order]
     y1 = np.arange(len(g_order))[::-1]
     h = 0.34
     ax1.barh(y1 + h / 2, rna_vals, height=h, color="#0f766e", label="Voom-1406 RNA")
@@ -96,7 +91,7 @@ def plot_layer2_basal_and_concordance(metrics: dict[str, Any]) -> plt.Figure:
     ax1.legend(frameon=False, loc="lower left", fontsize=7.8)
 
     ca_order = ["Fusobacterium", "Alphapapillomavirus", "Microvirga", "Mannheimia", "Lactobacillus", "Wolbachia", "Prosthecomicrobium"]
-    ca_vals = [ca[g]["spearman_rho"] for g in ca_order]
+    ca_vals = [float(metrics[f"{g.lower()}_rna_wgs_rho"]) for g in ca_order]
     ca_cols = ["#0f766e" if g in ("Fusobacterium", "Alphapapillomavirus") else "#b91c1c" for g in ca_order]
     y2 = np.arange(len(ca_order))[::-1]
     ax2.barh(y2, ca_vals, color=ca_cols, height=0.58)
@@ -112,18 +107,15 @@ def plot_layer2_basal_and_concordance(metrics: dict[str, Any]) -> plt.Figure:
 
 
 def table_tss_and_concordance(metrics: dict[str, Any]) -> pd.DataFrame:
-    hm = metrics["hnsc_microbiome_audit"]
-    ca = hm["cross_assay_concordance"]
-    tss = hm["tss_batch_variance_rna"]
     ca_order = ["Fusobacterium", "Alphapapillomavirus", "Microvirga", "Mannheimia", "Lactobacillus", "Wolbachia", "Prosthecomicrobium"]
     return pd.DataFrame(
         [
             {
                 "Genus": g,
                 "Role": "Positive Control" if g in ("Fusobacterium", "Alphapapillomavirus") else "Highlighted",
-                "RNA vs WGS ρ": ca[g]["spearman_rho"],
-                "RNA TSS R²": tss[g]["r2"],
-                "RNA TSS p": f"{tss[g]['p_value']:.2e}",
+                "RNA vs WGS ρ": metrics[f"{g.lower()}_rna_wgs_rho"],
+                "RNA TSS R²": metrics[f"{g.lower()}_tss_r2"],
+                "RNA TSS p": f"{metrics[f'{g.lower()}_tss_p']:.2e}",
             }
             for g in ca_order
         ]

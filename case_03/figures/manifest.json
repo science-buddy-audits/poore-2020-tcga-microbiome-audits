@@ -5,7 +5,10 @@
     "title": "Figure 1 \u00b7 Plain-English Summary: RNA-Seq Microbe\u2013Immune Links Vanish in DNA",
     "caption": "Across 138 lung tumors sequenced by both RNA and DNA, the study's flagship Lachnoclostridium\u2013M1 macrophage link (+0.307 in RNA) drops to +0.001 in paired DNA from the exact same tumors.",
     "func": "plot_layer1_plain_english",
-    "table_func": ""
+    "table_func": "",
+    "sha256": "79c9029b322153989c17bb9e9d4560e3434d905370094b891fd14362d6519bae",
+    "width": 2434,
+    "height": 994
   },
   {
     "layer": 2,
@@ -13,7 +16,10 @@
     "title": "Figure 2 \u00b7 Decontamination Attrition & Paired RNA-vs-WGS Correlation Check",
     "caption": "All 9/9 headline genera are removed under Poore's Most-Stringent filter (only 4/9 survive All-Putative), and paired RNA-Seq microbe\u2013immune correlations fail to replicate in WGS DNA.",
     "func": "plot_layer2_tiers_and_paired_wgs",
-    "table_func": ""
+    "table_func": "",
+    "sha256": "88a4be2ee8e52d6c19b379864b355346ea45910ded653be281c722fd86423e57",
+    "width": 2854,
+    "height": 1204
   },
   {
     "layer": 3,
@@ -21,6 +27,9 @@
     "title": "Figure 3 \u00b7 Hospital-Driven Beta Diversity & In-Sample vs. OOF Cox Survival",
     "caption": "Bray-Curtis beta diversity is driven by Tissue Source Site (R\u00b2=0.126, p=0.002) rather than OS (R\u00b2=0.0025, p=0.258); host immune-gene Cox drops from C=0.785 in-sample to 0.658 under 5-fold OOF CV.",
     "func": "plot_layer3_permanova_and_cox",
-    "table_func": "table_summary"
+    "table_func": "table_summary",
+    "sha256": "186244153cad889852fd868f753e5c5d0b2b46453b328181602ff6a5182cca6a",
+    "width": 2794,
+    "height": 1084
   }
 ]

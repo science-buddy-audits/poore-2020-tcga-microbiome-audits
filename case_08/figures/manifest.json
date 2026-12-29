@@ -3,9 +3,12 @@
     "layer": 1,
     "filename": "fig1_layer1_plain_english.png",
     "title": "Figure 1 \u00b7 Plain-English Summary: Compositional Analysis Flips the Microbial Network",
-    "caption": "The paper's claim of predominantly positive microbial co-occurrence (only 6%\u201312% negative links) reverses to 53%\u201363% negative links under compositionally valid CLR analysis, while survival differences are null across all 3 cohorts (p=0.57\u20130.65).",
+    "caption": "Contrary to the paper's claim of 87%\u201388% negative phylum links, uncorrected relative percentages yield only 5.6%\u201312.3% negative links (88%\u201394% positive), whereas compositionally valid CLR shifts networks to 53.2%\u201362.9% negative links and survival splits remain null across all 3 cohorts (p=0.57\u20130.65).",
     "func": "plot_layer1_plain_english",
-    "table_func": ""
+    "table_func": "",
+    "sha256": "4f4e9ed687117681fa45a483fcfac46fd9bb1366b2428835f4818f2ae74d8f0a",
+    "width": 2434,
+    "height": 994
   },
   {
     "layer": 2,
@@ -13,6 +16,9 @@
     "title": "Figure 2 \u00b7 CLR Network Sign Flip & Biomarker Attrition Across Decontamination Tiers",
     "caption": "Left: CLR flips negative edge share from 5.6%\u201312.3% to 53.2%\u201362.9%. Right: Only 1/9 named biomarkers survives Most-Stringent filtering, and PAM-2 survival remains null (p=0.18\u20130.84) at every tier.",
     "func": "plot_layer2_clr_and_biomarkers",
-    "table_func": "table_three_cohorts"
+    "table_func": "table_three_cohorts",
+    "sha256": "2558a3cb96c20ebffbe9133660cc30ca013c4d671e0b1edf5a84edc72f2439ac",
+    "width": 2854,
+    "height": 1174
   }
 ]

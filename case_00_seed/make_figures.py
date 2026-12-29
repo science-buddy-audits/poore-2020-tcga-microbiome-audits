@@ -6,7 +6,7 @@ Produces print-legible (300 DPI) figures tailored to each layer of the 3-layer b
   - Layer 2 (Methodological): Voom-SNM leakage, batch Adjusted R² (with df), and 3-matrix collapse
   - Layer 3 (Technical): per-center WGS LOCO breakdown and paired HNSC positive controls
 
-Reads ./audit_metrics.json (no raw data required) and writes PNGs + figures/manifest.json.
+Reads flat ./audit_metrics.json (no raw data required) and writes PNGs + figures/manifest.json.
 """
 from __future__ import annotations
 
@@ -47,24 +47,22 @@ def _apply_style() -> None:
 def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 1 (Plain-English): Apples-to-apples Voom-SNM skill above random chance."""
     _apply_style()
-    leak = metrics["voom_snm_leakage"]
-    ap = metrics["transfer_tests"]["kraken_voom_snm_all_putative"]
-
     fig, ax = plt.subplots(figsize=(8.0, 3.4), constrained_layout=True)
-    in_dist = ap["wgs_loco"]["wgs_in_dist_groupcase_cv"]
-    loco = ap["wgs_loco"]["wgs_loco_pooled"]
-    spec_t = ap["cross_assay"]["rna_to_wgs_same_specimen"]
-    spikes = leak["spike_ins_only_all_samples_groupcase_cv"]
-    floor = leak["within_unc_library_size_only_groupcase_cv"]
 
     labels = [
-        f"Same-Hospital Test (Voom All-Putative)\nN={in_dist['n_samples']:,}, {in_dist['n_classes']} cancers",
-        f"3 Fake Control Columns Alone (Voom)\nN={spikes['n_samples']:,}, {spikes['n_classes']} cancers — should fail",
-        f"New-Hospital Test (Voom All-Putative)\nN={loco['n_eval']:,}, {loco['n_classes_eval']} cancers",
-        f"Same-Tissue RNA → DNA (Voom All-Putative)\nN={spec_t['n_test_wgs']:,}, {spec_t['n_classes_test']} cancers",
-        f"Total Read-Count Only (Baseline Floor)\nN={floor['n_samples']:,}, {floor['n_classes']} cancers (UNC)",
+        f"Same-Hospital Test (Voom All-Putative)\nN={metrics['kraken_allput_wgs_indist_n']:,}, {metrics['kraken_allput_wgs_indist_classes']} cancers",
+        f"3 Fake Control Columns Alone (Voom)\nN={metrics['leak_spikes_all_n']:,}, {metrics['leak_spikes_all_classes']} cancers — should fail",
+        f"New-Hospital Test (Voom All-Putative)\nN={metrics['kraken_allput_wgs_loco_n']:,}, {metrics['kraken_allput_wgs_loco_classes']} cancers",
+        f"Same-Tissue RNA → DNA (Voom All-Putative)\nN={metrics['kraken_allput_r2w_specimen_n']:,}, {metrics['kraken_allput_r2w_specimen_classes']} cancers",
+        f"Total Read-Count Only (Baseline Floor)\nN={metrics['leak_libsize_unc_n']:,}, {metrics['leak_libsize_unc_classes']} cancers (UNC)",
     ]
-    vals = [in_dist["mcc"], spikes["mcc"], loco["mcc"], spec_t["mcc"], floor["mcc"]]
+    vals = [
+        metrics["kraken_allput_wgs_indist_mcc"],
+        metrics["leak_spikes_all_mcc"],
+        metrics["kraken_allput_wgs_loco_mcc"],
+        metrics["kraken_allput_r2w_specimen_mcc"],
+        metrics["leak_libsize_unc_mcc"],
+    ]
     cols = ["#64748b", "#d97706", "#b91c1c", "#991b1b", "#0f766e"]
     y = np.arange(len(labels))[::-1]
     ax.barh(y, vals, color=cols, height=0.58)
@@ -80,9 +78,6 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
 def plot_layer2_leakage_and_batch(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 2 (Methodological): Supervised Voom-SNM leakage & batch Adjusted R²."""
     _apply_style()
-    leak = metrics["voom_snm_leakage"]
-    bv = metrics["batch_variance"]
-
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.8), constrained_layout=True)
 
     labels_a = [
@@ -93,11 +88,11 @@ def plot_layer2_leakage_and_batch(metrics: dict[str, Any]) -> plt.Figure:
         "Total Read-Count\nBaseline (UNC)",
     ]
     vals_a = [
-        leak["shogun_voom_all_1594_exact_raw_zeros_only"]["mcc"],
-        leak["shogun_raw_all_1594_binary_presence"]["mcc"],
-        leak["kraken_voom_full_exact_raw_zeros_only"]["mcc"],
-        leak["spike_ins_only_within_unc_groupcase_cv"]["mcc"],
-        leak["within_unc_library_size_only_groupcase_cv"]["mcc"],
+        metrics["leak_shogun_zeros_mcc"],
+        metrics["leak_shogun_binary_mcc"],
+        metrics["leak_kraken_zeros_mcc"],
+        metrics["leak_spikes_unc_mcc"],
+        metrics["leak_libsize_unc_mcc"],
     ]
     y_a = np.arange(len(labels_a))[::-1]
     ax1.barh(y_a, vals_a, color=["#b91c1c", "#64748b", "#dc2626", "#d97706", "#0f766e"], height=0.56)
@@ -111,8 +106,8 @@ def plot_layer2_leakage_and_batch(metrics: dict[str, Any]) -> plt.Figure:
 
     x = np.arange(2)
     w = 0.34
-    batch_r2 = [bv["wgs_median_adj_r2_center"], bv["all_samples_median_adj_r2_batch_combo"]]
-    cancer_r2 = [bv["wgs_median_adj_r2_cancer"], bv["all_samples_median_adj_r2_cancer"]]
+    batch_r2 = [metrics["wgs_median_adj_r2_center"], metrics["all_samples_median_adj_r2_batch_combo"]]
+    cancer_r2 = [metrics["wgs_median_adj_r2_cancer"], metrics["all_samples_median_adj_r2_cancer"]]
     b1 = ax2.bar(x - w / 2, batch_r2, width=w, color="#b91c1c", label="Batch / Center (Adj. R²)")
     b2 = ax2.bar(x + w / 2, cancer_r2, width=w, color="#0f766e", label="Cancer Type (Adj. R²)")
     for rect in b1:
@@ -124,8 +119,8 @@ def plot_layer2_leakage_and_batch(metrics: dict[str, Any]) -> plt.Figure:
     ax2.set_xticks(x)
     ax2.set_xticklabels(
         [
-            f"WGS (N={bv['wgs_only_n_samples']:,})\n{bv['wgs_n_centers']} Centers vs. {bv['wgs_n_cancers']} Cancers",
-            f"All (N=17,625)\n{bv['all_samples_n_batch_combos']} Batches vs. {bv['all_samples_n_cancers']} Cancers",
+            f"WGS (N={metrics['wgs_only_n_samples']:,})\n{metrics['wgs_n_centers']} Centers vs. {metrics['wgs_n_cancers']} Cancers",
+            f"All (N=17,625)\n{metrics['all_samples_n_batch_combos']} Batches vs. {metrics['all_samples_n_cancers']} Cancers",
         ],
         fontsize=8.4,
     )
@@ -139,25 +134,24 @@ def plot_layer2_leakage_and_batch(metrics: dict[str, Any]) -> plt.Figure:
 def plot_layer2_transfer_collapse(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 2 (Methodological): Cross-center (WGS LOCO) & cross-assay collapse."""
     _apply_style()
-    tt = metrics["transfer_tests"]
     matrices = [
         ("Kraken-Raw", "kraken_raw", "#475569"),
-        ("Kraken-Voom All-Putative", "kraken_voom_snm_all_putative", "#d97706"),
-        ("SHOGUN-Voom Quantile", "shogun_voom_snm_quantile", "#b91c1c"),
+        ("Kraken-Voom All-Putative", "kraken_allput", "#d97706"),
+        ("SHOGUN-Voom Quantile", "shogun_voom", "#b91c1c"),
     ]
     regimes = [
-        ("WGS In-Dist\n(3-Fold CV)", lambda m: m["wgs_loco"]["wgs_in_dist_groupcase_cv"]["mcc"]),
-        ("WGS LOCO\n(New Center)", lambda m: m["wgs_loco"]["wgs_loco_pooled"]["mcc"]),
-        ("Same-Patient\nRNA → WGS", lambda m: m["cross_assay"]["rna_to_wgs_same_patient"]["mcc"]),
-        ("Same-Specimen\nRNA → WGS", lambda m: m["cross_assay"]["rna_to_wgs_same_specimen"]["mcc"]),
-        ("Disjoint\nWGS → RNA", lambda m: m["cross_assay"]["wgs_to_rna_disjoint_patient"]["mcc"]),
+        ("WGS In-Dist\n(3-Fold CV)", "wgs_indist_mcc"),
+        ("WGS LOCO\n(New Center)", "wgs_loco_mcc"),
+        ("Same-Patient\nRNA → WGS", "r2w_patient_mcc"),
+        ("Same-Specimen\nRNA → WGS", "r2w_specimen_mcc"),
+        ("Disjoint\nWGS → RNA", "w2r_disjoint_mcc"),
     ]
 
     fig, ax = plt.subplots(figsize=(8.4, 3.4), constrained_layout=True)
     x = np.arange(len(regimes))
     w = 0.26
-    for idx, (lbl, key, col) in enumerate(matrices):
-        vals = [fn(tt[key]) for _, fn in regimes]
+    for idx, (lbl, prefix, col) in enumerate(matrices):
+        vals = [metrics[f"{prefix}_{suffix}"] for _, suffix in regimes]
         bars = ax.bar(x + (idx - 1) * w, vals, width=w, color=col, label=lbl)
         for rect, v in zip(bars, vals):
             y_txt = (v + 0.018) if v >= 0 else (v - 0.048)
@@ -174,29 +168,24 @@ def plot_layer2_transfer_collapse(metrics: dict[str, Any]) -> plt.Figure:
 def plot_layer3_technical_diagnostics(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 3 (Technical): Per-center WGS LOCO breakdown & paired HNSC positive controls."""
     _apply_style()
-    by_ctr = metrics["transfer_tests"]["kraken_voom_snm_all_putative"]["wgs_loco"]["wgs_loco_by_center"]
-    ph = metrics["paired_hnsc_concordance"]
-    pc = ph["positive_controls"]
-
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.8), constrained_layout=True)
 
-    short_names = {
-        "Harvard Medical School": "Harvard (n=2,027)",
-        "Broad Institute of MIT and Harvard": "Broad (n=759)",
-        "Washington University School of Medicine": "WashU (n=458)",
-        "MD Anderson - Institute for Applied Cancer Science": "MD Anderson IACS\n(n=425)",
-        "Baylor College of Medicine": "Baylor (n=389)",
-        "MD Anderson - RPPA Core Facility (Proteomics)": "MD Anderson RPPA\n(n=11, 5 cancers*)",
-    }
-    ordered_ctrs = sorted(by_ctr.keys(), key=lambda c: by_ctr[c]["n_eval"], reverse=True)
-    y_c = np.arange(len(ordered_ctrs))[::-1]
-    c_vals = [by_ctr[c]["mcc"] for c in ordered_ctrs]
-    c_cols = ["#94a3b8" if by_ctr[c]["n_eval"] < 50 else "#dc2626" for c in ordered_ctrs]
+    centers = [
+        ("harvard", "Harvard (n=2,027)"),
+        ("broad", "Broad (n=759)"),
+        ("washu", "WashU (n=458)"),
+        ("mda_iacs", "MD Anderson IACS\n(n=425)"),
+        ("baylor", "Baylor (n=389)"),
+        ("mda_rppa", "MD Anderson RPPA\n(n=11, 5 cancers*)"),
+    ]
+    y_c = np.arange(len(centers))[::-1]
+    c_vals = [metrics[f"kraken_allput_loco_{slug}_mcc"] for slug, _ in centers]
+    c_cols = ["#94a3b8" if metrics[f"kraken_allput_loco_{slug}_n"] < 50 else "#dc2626" for slug, _ in centers]
     ax1.barh(y_c, c_vals, color=c_cols, height=0.58)
     for y, v in zip(y_c, c_vals):
         ax1.text(v + 0.015, y, f"{v:.3f}", va="center", fontsize=8.5, fontweight="bold")
     ax1.set_yticks(y_c)
-    ax1.set_yticklabels([short_names.get(c, c) for c in ordered_ctrs], fontsize=8.2)
+    ax1.set_yticklabels([lbl for _, lbl in centers], fontsize=8.2)
     ax1.set_xlim(0, 0.66)
     ax1.set_xlabel("Held-Out Center MCC (All-Putative)")
     ax1.set_title("A. Per-Center WGS LOCO", fontweight="bold", pad=8)
@@ -208,10 +197,10 @@ def plot_layer3_technical_diagnostics(metrics: dict[str, Any]) -> plt.Figure:
         "1,351 Non-Zero Raw Genera\n(55 all-zero excluded)",
     ]
     vals_p = [
-        pc["Fusobacterium"]["raw_logcpm_rho"],
-        pc["Alphapapillomavirus"]["raw_logcpm_rho"],
-        ph["voom_allput_median_rho"],
-        ph["raw_logcpm_median_rho"],
+        metrics["hnsc_fuso_raw_rho"],
+        metrics["hnsc_hpv_raw_rho"],
+        metrics["hnsc_voom_allput_median_rho"],
+        metrics["hnsc_raw_median_rho"],
     ]
     y_p = np.arange(len(labels_p))[::-1]
     ax2.barh(y_p, vals_p, color=["#0f766e", "#0d9488", "#d97706", "#b91c1c"], height=0.55)
@@ -220,24 +209,31 @@ def plot_layer3_technical_diagnostics(metrics: dict[str, Any]) -> plt.Figure:
     ax2.set_yticks(y_p)
     ax2.set_yticklabels(labels_p, fontsize=8.2)
     ax2.set_xlim(0, 1.08)
-    ax2.set_xlabel(f"Paired RNA vs. WGS ρ (HNSC, n={ph['n_paired_primary_tumors']})")
+    ax2.set_xlabel(f"Paired RNA vs. WGS ρ (HNSC, n={metrics['hnsc_n_paired_tumors']})")
     ax2.set_title("B. Pathogens vs. Pan-Cancer Median", fontweight="bold", pad=8)
     return fig
 
 
 def table_decontamination_tiers(metrics: dict[str, Any]) -> pd.DataFrame:
-    inv = metrics["inventory"]
+    tier_specs = [
+        ("Kraken-Raw", "kraken_raw"),
+        ("Voom-SNM-Full", "voom_snm_full"),
+        ("Likely-Contaminants-Removed", "likely_removed"),
+        ("All-Putative-Contaminants-Removed", "all_putative_removed"),
+        ("Plate-Center-Filtering", "plate_center_filtering"),
+        ("Most-Stringent-Filtering", "most_stringent_filtering"),
+    ]
     return pd.DataFrame(
         [
             {
-                "Decontamination Tier": tier_name,
-                "Features": td["n_features"],
-                "% of Raw": td["pct_of_raw"],
-                "Synthetic Spike-Ins Kept": td["n_synthetic_spike_ins"],
-                "Retains HPV": "YES" if td["retains_Alphapapillomavirus"] else "DROPPED",
-                "Retains Fusobacterium": "YES" if td["retains_Fusobacterium"] else "DROPPED",
+                "Decontamination Tier": label,
+                "Features": metrics[f"tier_{slug}_n_features"],
+                "% of Raw": metrics[f"tier_{slug}_pct_of_raw"],
+                "Synthetic Spike-Ins Kept": metrics[f"tier_{slug}_n_spike_ins"],
+                "Retains HPV": "YES" if metrics[f"tier_{slug}_retains_hpv"] else "DROPPED",
+                "Retains Fusobacterium": "YES" if metrics[f"tier_{slug}_retains_fuso"] else "DROPPED",
             }
-            for tier_name, td in inv["decontamination_tiers"].items()
+            for label, slug in tier_specs
         ]
     )
 

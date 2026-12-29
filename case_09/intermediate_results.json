@@ -1,0 +1,119 @@
+{
+  "schema_version": "public_intermediates_v1",
+  "case_id": "case_09",
+  "regeneration_command": "uv run --frozen python case_09/reproduce_audit.py",
+  "redistribution_policy": "aggregate_only_no_patient_level_records",
+  "cohort_accounting": {
+    "hnsc_primary_rnaseq": {
+      "eligible_n": 519,
+      "evaluated_n": 519,
+      "events": 314,
+      "non_events": 205,
+      "note": "Primary TCGA-HNSC RNA-Seq samples (314 Oral, 205 Non-oral)."
+    },
+    "hnsc_primary_wgs": {
+      "eligible_n": 172,
+      "evaluated_n": 172,
+      "events": 115,
+      "non_events": 57,
+      "note": "Primary TCGA-HNSC WGS samples (115 Oral, 57 Non-oral; 157 unique patients + 15 duplicate aliquots; 157/157 overlap RNA-Seq)."
+    },
+    "hnsc_wgs_unique_patients": {
+      "eligible_n": 157,
+      "evaluated_n": 157,
+      "events": 157,
+      "non_events": 0,
+      "note": "Unique TCGA-HNSC WGS patients; 157/157 (100%) are also present in the RNA-Seq cohort."
+    },
+    "hnsc_host_pathway_oral": {
+      "eligible_n": 314,
+      "evaluated_n": 314,
+      "note": "Matched oral TCGA-HNSC RNA-Seq tumors evaluated against 12 Table 3 oral-positive host genes."
+    },
+    "hnsc_host_pathway_non_oral": {
+      "eligible_n": 205,
+      "evaluated_n": 205,
+      "note": "Matched non-oral TCGA-HNSC RNA-Seq tumors evaluated against 56 positive and 97 negative Table 3 host genes."
+    }
+  },
+  "model_settings_and_seeds": {
+    "alpha": 0.05,
+    "estimator": "Patient-clustered OLS (CLR, log1p-TSS, Voom-SNM) adjusted for log1p(HPV), sequencing center, and TSS; partial Spearman with BH-FDR",
+    "notes": "Deterministic analytical models with mergesort tie-breaking; WGS deduplication keeps first aliquot per case_uuid (N=157)."
+  },
+  "sensitivity_checks": [
+    {
+      "check_id": "S1_NONORAL_POS_HOST_PATHWAY_ADJ",
+      "label": "Non-oral positive host genes (56): Raw vs CLR+HPV+Center+TSS adjusted",
+      "assumption_changed": "Replace unadjusted raw-count Spearman with CLR partial Spearman adjusting for HPV, total bacterial reads, and TSS",
+      "baseline_value": 0.982143,
+      "perturbed_value": 0.053571,
+      "delta": -0.928572,
+      "baseline_metric_key": "non_oral_pos_56_raw_fdr_frac",
+      "perturbed_metric_key": "non_oral_pos_56_clr_adj_fdr_frac",
+      "p_value": null,
+      "n_evaluated": 205,
+      "direction_preserved": false,
+      "note": "FDR-significant gene fraction collapses from 55/56 (98.2%) raw to 3/56 (5.4%) after adjustment."
+    },
+    {
+      "check_id": "S2_NONORAL_NEG_HOST_PATHWAY_ADJ",
+      "label": "Non-oral negative host genes (97): Raw vs CLR+HPV+Center+TSS adjusted",
+      "assumption_changed": "Replace unadjusted raw-count Spearman with CLR partial Spearman adjusting for HPV, total bacterial reads, and TSS",
+      "baseline_value": 0.979381,
+      "perturbed_value": 0.030928,
+      "delta": -0.948453,
+      "baseline_metric_key": "non_oral_neg_97_raw_fdr_frac",
+      "perturbed_metric_key": "non_oral_neg_97_clr_adj_fdr_frac",
+      "p_value": null,
+      "n_evaluated": 205,
+      "direction_preserved": false,
+      "note": "FDR-significant gene fraction collapses from 95/97 (97.9%) raw to 3/97 (3.1%) after adjustment."
+    },
+    {
+      "check_id": "S3_ORAL_POS_HOST_PATHWAY_ADJ",
+      "label": "Oral positive host genes (12): Raw vs CLR+HPV+Center+TSS adjusted",
+      "assumption_changed": "Replace unadjusted raw-count Spearman with CLR partial Spearman adjusting for HPV, total bacterial reads, and TSS",
+      "baseline_value": 1.0,
+      "perturbed_value": 1.0,
+      "delta": 0.0,
+      "baseline_metric_key": "oral_pos_12_raw_fdr_frac",
+      "perturbed_metric_key": "oral_pos_12_clr_adj_fdr_frac",
+      "p_value": null,
+      "n_evaluated": 314,
+      "direction_preserved": true,
+      "note": "All 12/12 (100%) oral-positive host genes survive full CLR+HPV+Center+TSS adjustment."
+    },
+    {
+      "check_id": "S4_WGS_PSEUDOALTEROMONAS_CLR_VS_TSS",
+      "label": "WGS Pseudoalteromonas oral vs non-oral beta: CLR+HCT vs log1p(TSS)+HCT",
+      "assumption_changed": "Replace CLR (subject to compositional closure from oral anaerobe shift) with log1p(TSS) relative abundance",
+      "baseline_value": -0.107352,
+      "perturbed_value": 0.017257,
+      "delta": 0.124609,
+      "baseline_metric_key": "wgs_pseudoalteromonas_clr_hct_beta",
+      "perturbed_metric_key": "wgs_pseudoalteromonas_log1p_tss_hct_beta",
+      "p_value": 0.837952,
+      "p_value_metric_key": "wgs_pseudoalteromonas_log1p_tss_hct_p",
+      "n_evaluated": 172,
+      "direction_preserved": false,
+      "note": "Sign flips from -0.1074 (CLR) to +0.0173 (log1p-TSS, p=0.838), confirming compositional closure."
+    },
+    {
+      "check_id": "S5_WGS_FUSOBACTERIUM_DEDUP",
+      "label": "WGS Fusobacterium CLR+HCT beta: Full N=172 (clustered) vs deduplicated N=157",
+      "assumption_changed": "Drop 15 duplicate WGS aliquots so each patient contributes exactly 1 sample",
+      "baseline_value": 1.831272,
+      "perturbed_value": 1.576968,
+      "delta": -0.254304,
+      "baseline_metric_key": "wgs_fusobacterium_clr_hct_beta",
+      "perturbed_metric_key": "wgs_fusobacterium_dedup_n157_clr_hct_beta",
+      "p_value": 0.00858304,
+      "p_value_metric_key": "wgs_fusobacterium_dedup_n157_clr_hct_p",
+      "n_evaluated": 157,
+      "direction_preserved": true,
+      "note": "Oral Fusobacterium enrichment remains strongly positive and significant after deduplication (p=0.00858)."
+    }
+  ],
+  "paired_trials": {}
+}

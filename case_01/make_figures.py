@@ -38,11 +38,6 @@ def _apply_style() -> None:
 def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 1 (Plain-English): SHOGUN & Kraken headline claims vs. leak-free real-world tests."""
     _apply_style()
-    sh = metrics["shogun_voom_exact_mrmr_groupcase_cv"]
-    sh_t = metrics["shogun_voom_exact_mrmr_transfer"]
-    zl = metrics["shogun_voom_raw_zeros_only_leakage"]
-    unc = metrics["within_unc_groupcase_libsize_baseline"]
-
     fig, ax = plt.subplots(figsize=(8.0, 3.3), constrained_layout=True)
     labels = [
         "Published #1 Model (SHOGUN kNN)\nTable 2 claim (pre-CV SMOTE)",
@@ -53,12 +48,12 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
         "Total Read-Count Only (UNC)\nBaseline floor (N=10,835)",
     ]
     vals = [
-        sh["paper_knn_top277_mcc"],
-        sh["knn_mcc"],
-        zl["voom_at_raw_zeros_rf_mcc"],
-        sh_t["wgs_only_loco_rf_mcc"],
-        sh_t["rna_to_wgs_rf_mcc"],
-        unc["rf_mcc"],
+        metrics["paper_shogun_knn_top277_mcc"],
+        metrics["shogun_voom_knn_mcc"],
+        metrics["shogun_voom_raw_zeros_rf_mcc"],
+        metrics["shogun_voom_wgs_loco_rf_mcc"],
+        metrics["shogun_voom_r2w_rf_mcc"],
+        metrics["unc_libsize_rf_mcc"],
     ]
     cols = ["#64748b", "#d97706", "#b91c1c", "#991b1b", "#7f1d1d", "#0f766e"]
     y = np.arange(len(labels))[::-1]
@@ -75,16 +70,21 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
 def plot_layer2_smote_and_zero_leakage(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 2 (Methodological): Table 2 SMOTE inflation & SHOGUN raw-zero leakage."""
     _apply_style()
-    kr = metrics["kraken_raw_exact_mrmr_groupcase_cv"]
-    sh = metrics["shogun_voom_exact_mrmr_groupcase_cv"]
-    zl = metrics["shogun_voom_raw_zeros_only_leakage"]
-    unc = metrics["within_unc_groupcase_libsize_baseline"]
-
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.8), constrained_layout=True)
 
     models = ["Kraken\nRF (582)", "Kraken\nkNN (682)", "SHOGUN\nRF (146)", "SHOGUN\nkNN (277)"]
-    paper_vals = [kr["paper_rf_top582_mcc"], kr["paper_knn_top682_mcc"], sh["paper_rf_top146_mcc"], sh["paper_knn_top277_mcc"]]
-    audit_vals = [kr["rf_mcc"], kr["knn_mcc"], sh["rf_mcc"], sh["knn_mcc"]]
+    paper_vals = [
+        metrics["paper_kraken_rf_top582_mcc"],
+        metrics["paper_kraken_knn_top682_mcc"],
+        metrics["paper_shogun_rf_top146_mcc"],
+        metrics["paper_shogun_knn_top277_mcc"],
+    ]
+    audit_vals = [
+        metrics["kraken_raw_rf_mcc"],
+        metrics["kraken_raw_knn_mcc"],
+        metrics["shogun_voom_rf_mcc"],
+        metrics["shogun_voom_knn_mcc"],
+    ]
     x = np.arange(len(models))
     w = 0.36
     b1 = ax1.bar(x - w / 2, paper_vals, width=w, color="#94a3b8", label="Paper Table 2 (SMOTE)")
@@ -101,11 +101,15 @@ def plot_layer2_smote_and_zero_leakage(metrics: dict[str, Any]) -> plt.Figure:
     ax1.legend(frameon=False, loc="upper right", fontsize=8.0)
 
     labels_b = [
-        f"SHOGUN-Voom\nRaw Zeros ({zl['raw_zero_fraction']*100:.1f}%)",
+        f"SHOGUN-Voom\nRaw Zeros ({metrics['shogun_raw_zero_fraction']*100:.1f}%)",
         "SHOGUN-Raw\nBinary Presence",
         "Within-UNC\nRead-Count Floor",
     ]
-    vals_b = [zl["voom_at_raw_zeros_rf_mcc"], zl["raw_binary_presence_rf_mcc"], unc["rf_mcc"]]
+    vals_b = [
+        metrics["shogun_voom_raw_zeros_rf_mcc"],
+        metrics["shogun_raw_binary_presence_rf_mcc"],
+        metrics["unc_libsize_rf_mcc"],
+    ]
     y_b = np.arange(len(labels_b))[::-1]
     ax2.barh(y_b, vals_b, color=["#b91c1c", "#64748b", "#0f766e"], height=0.52)
     for y, v in zip(y_b, vals_b):
@@ -121,18 +125,38 @@ def plot_layer2_smote_and_zero_leakage(metrics: dict[str, Any]) -> plt.Figure:
 def plot_layer3_transfer_collapse(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 3 (Technical): Exact Table S1/S2 cross-center & cross-assay transfer collapse."""
     _apply_style()
-    kr = metrics["kraken_raw_exact_mrmr_groupcase_cv"]
-    sh = metrics["shogun_voom_exact_mrmr_groupcase_cv"]
-    sr_cv = metrics["shogun_raw_sensitivity_groupcase_cv"]
-    kr_t = metrics["kraken_raw_exact_mrmr_transfer"]
-    sh_t = metrics["shogun_voom_exact_mrmr_transfer"]
-    sr_t = metrics["shogun_raw_sensitivity_transfer"]
-
     regimes = ["In-Dist\nGroupCase CV", "WGS-Only LOCO\n(New Center)", "Same-Patient\nRNA → WGS", "Disjoint\nWGS → RNA"]
     series = [
-        ("Kraken-Raw (Table S1)", [kr["rf_mcc"], kr_t["wgs_only_loco_rf_mcc"], kr_t["rna_to_wgs_rf_mcc"], kr_t["disjoint_wgs_to_rna_rf_mcc"]], "#475569"),
-        ("SHOGUN-Voom (Table S2)", [sh["rf_mcc"], sh_t["wgs_only_loco_rf_mcc"], sh_t["rna_to_wgs_rf_mcc"], sh_t["disjoint_wgs_to_rna_rf_mcc"]], "#b91c1c"),
-        ("SHOGUN-Raw (Sensitivity)", [sr_cv["rf_mcc"], sr_t["wgs_only_loco_rf_mcc"], sr_t["rna_to_wgs_rf_mcc"], sr_t["disjoint_wgs_to_rna_rf_mcc"]], "#d97706"),
+        (
+            "Kraken-Raw (Table S1)",
+            [
+                metrics["kraken_raw_rf_mcc"],
+                metrics["kraken_raw_wgs_loco_rf_mcc"],
+                metrics["kraken_raw_r2w_rf_mcc"],
+                metrics["kraken_raw_w2r_rf_mcc"],
+            ],
+            "#475569",
+        ),
+        (
+            "SHOGUN-Voom (Table S2)",
+            [
+                metrics["shogun_voom_rf_mcc"],
+                metrics["shogun_voom_wgs_loco_rf_mcc"],
+                metrics["shogun_voom_r2w_rf_mcc"],
+                metrics["shogun_voom_w2r_rf_mcc"],
+            ],
+            "#b91c1c",
+        ),
+        (
+            "SHOGUN-Raw (Sensitivity)",
+            [
+                metrics["shogun_raw_rf_mcc"],
+                metrics["shogun_raw_wgs_loco_rf_mcc"],
+                metrics["shogun_raw_r2w_rf_mcc"],
+                metrics["shogun_raw_w2r_rf_mcc"],
+            ],
+            "#d97706",
+        ),
     ]
     fig, ax = plt.subplots(figsize=(8.2, 3.4), constrained_layout=True)
     x = np.arange(len(regimes))

@@ -1,0 +1,131 @@
+{
+  "schema_version": "public_intermediates_v1",
+  "case_id": "case_00",
+  "regeneration_command": "uv run --frozen python case_00_seed/reproduce_audit.py",
+  "redistribution_policy": "aggregate_only_no_patient_level_records",
+  "cohort_accounting": {
+    "kraken_full_cohort": {
+      "eligible_n": 17625,
+      "evaluated_n": 17625,
+      "note": "Full Poore et al. (2020) TCGA Kraken cohort (17,625 samples, 10,183 unique patients, 32 cancer types; multiclass endpoint)."
+    },
+    "shogun_full_cohort": {
+      "eligible_n": 13517,
+      "evaluated_n": 13517,
+      "note": "Full Poore et al. (2020) TCGA SHOGUN cohort (13,517 samples, 1,594 features, 32 cancer types; 97.33% exact raw zeros)."
+    },
+    "kraken_wgs_cohort": {
+      "eligible_n": 4649,
+      "evaluated_n": 4649,
+      "note": "TCGA Kraken WGS subset across 6 submitting centers and 24 cancer types (18 with >=2 centers)."
+    },
+    "kraken_wgs_loco_multicenter": {
+      "eligible_n": 4649,
+      "evaluated_n": 4069,
+      "note": "Patient-disjoint WGS Leave-One-Center-Out evaluation restricted to 18 multi-center cancer types (580 single-center WGS samples excluded)."
+    },
+    "kraken_same_specimen_r2w": {
+      "eligible_n": 4649,
+      "evaluated_n": 2382,
+      "note": "WGS test samples sharing an exact TCGA sample_uuid with the RNA-Seq training set (2,143 shared specimens across 24 cancer types)."
+    },
+    "hnsc_paired_tumors": {
+      "eligible_n": 157,
+      "evaluated_n": 157,
+      "note": "TCGA-HNSC Primary Tumor patients with paired RNA-Seq and WGS Kraken profiles (1,406 shared All-Putative genera; 1,351 non-zero finite in raw log-CPM)."
+    }
+  },
+  "model_settings_and_seeds": {
+    "seed": 42,
+    "n_splits": 3,
+    "estimator": "RandomForestClassifier (n_estimators=100, random_state=42) with 3-fold GroupKFold on case_uuid; vectorized one-way ANOVA R^2; Spearman rank correlation",
+    "notes": "Zero-cell leakage tests compute training-fold Voom column medians strictly inside each CV fold to prevent imputation leakage."
+  },
+  "sensitivity_checks": [
+    {
+      "check_id": "S1_SHOGUN_RAW_ZEROS_VS_BINARY",
+      "label": "SHOGUN-Voom exact raw-zero cells vs. raw binary presence/absence",
+      "assumption_changed": "Mask all non-zero raw counts with training-fold Voom column medians, retaining only Voom values at 97.33% exact raw-zero cells",
+      "baseline_value": 0.5533,
+      "perturbed_value": 0.7637,
+      "delta": 0.2104,
+      "baseline_metric_key": "leak_shogun_binary_mcc",
+      "perturbed_metric_key": "leak_shogun_zeros_mcc",
+      "p_value": null,
+      "n_evaluated": 13517,
+      "direction_preserved": true,
+      "note": "Supervised Voom-SNM values at exact raw-zero cells outperform true binary microbial presence by +0.2104 MCC."
+    },
+    {
+      "check_id": "S2_KRAKEN_RAW_ZEROS_VS_BINARY",
+      "label": "Kraken-Voom-Full exact raw-zero cells vs. raw binary presence/absence",
+      "assumption_changed": "Mask all non-zero Kraken raw counts with training-fold Voom column medians across 1,795 shared features (55.68% raw zeros)",
+      "baseline_value": 0.4449,
+      "perturbed_value": 0.5478,
+      "delta": 0.1029,
+      "baseline_metric_key": "leak_kraken_binary_mcc",
+      "perturbed_metric_key": "leak_kraken_zeros_mcc",
+      "p_value": null,
+      "n_evaluated": 17625,
+      "direction_preserved": true,
+      "note": "Exact raw-zero Voom values in Kraken-Voom-Full also beat raw binary presence by +0.1029 MCC."
+    },
+    {
+      "check_id": "S3_SPIKE_INS_WITHIN_UNC_VS_LIBSIZE",
+      "label": "Within-UNC 3 synthetic spike-ins vs. total read-count baseline",
+      "assumption_changed": "Restrict to single sequencing center (UNC, N=10,835, 28 cancers) and compare 3 Voom-normalized synthetic spike-ins against raw library size alone",
+      "baseline_value": 0.0109,
+      "perturbed_value": 0.4684,
+      "delta": 0.4575,
+      "baseline_metric_key": "leak_libsize_unc_mcc",
+      "perturbed_metric_key": "leak_spikes_unc_mcc",
+      "p_value": null,
+      "n_evaluated": 10835,
+      "direction_preserved": true,
+      "note": "Even inside a single center, 3 synthetic spike-ins achieve MCC 0.4684 vs. 0.0109 for total read count."
+    },
+    {
+      "check_id": "S4_WGS_LOCO_VS_INDIST_ALLPUT",
+      "label": "Kraken All-Putative WGS: In-distribution GroupCase CV vs. patient-disjoint WGS LOCO",
+      "assumption_changed": "Hold out entire WGS sequencing centers and exclude held-out patients from training",
+      "baseline_value": 0.6721,
+      "perturbed_value": 0.0231,
+      "delta": -0.649,
+      "baseline_metric_key": "kraken_allput_wgs_indist_mcc",
+      "perturbed_metric_key": "kraken_allput_wgs_loco_mcc",
+      "p_value": null,
+      "n_evaluated": 4069,
+      "direction_preserved": false,
+      "note": "Cross-center transfer collapses from MCC 0.6721 to 0.0231 (Kraken-Raw: 0.6886 -> 0.0077; SHOGUN-Voom: 0.7642 -> 0.0922)."
+    },
+    {
+      "check_id": "S5_SAME_SPECIMEN_R2W_VS_INDIST_ALLPUT",
+      "label": "Kraken All-Putative: In-distribution WGS CV vs. same-specimen RNA->WGS",
+      "assumption_changed": "Train on RNA-Seq and test on WGS from the exact same physical tissue specimen (sample_uuid)",
+      "baseline_value": 0.6721,
+      "perturbed_value": 0.0224,
+      "delta": -0.6497,
+      "baseline_metric_key": "kraken_allput_wgs_indist_mcc",
+      "perturbed_metric_key": "kraken_allput_r2w_specimen_mcc",
+      "p_value": null,
+      "n_evaluated": 2382,
+      "direction_preserved": false,
+      "note": "Same-specimen RNA->WGS transfer collapses to MCC 0.0224 (Kraken-Raw: -0.0115; SHOGUN-Voom: 0.0760)."
+    },
+    {
+      "check_id": "S6_HNSC_GENOMEWIDE_VS_FUSOBACTERIUM",
+      "label": "TCGA-HNSC paired RNA-WGS concordance: Fusobacterium positive control vs. genome-wide median",
+      "assumption_changed": "Compare raw log-CPM paired RNA-WGS Spearman rho across all 1,351 non-zero genera against validated pathogen Fusobacterium",
+      "baseline_value": 0.8107,
+      "perturbed_value": 0.0033,
+      "delta": -0.8074,
+      "baseline_metric_key": "hnsc_fuso_raw_rho",
+      "perturbed_metric_key": "hnsc_raw_median_rho",
+      "p_value": null,
+      "n_evaluated": 157,
+      "direction_preserved": false,
+      "note": "Real pathogens replicate cleanly (Fusobacterium rho=0.8107, HPV rho=0.5059) while the pan-cancer median is 0.0033."
+    }
+  ],
+  "paired_trials": {}
+}

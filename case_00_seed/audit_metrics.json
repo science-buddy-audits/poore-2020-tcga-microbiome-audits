@@ -1,414 +1,182 @@
 {
-  "seed_paper": {
-    "title": "Microbiome analyses of blood and tissues suggest cancer diagnostic approach",
-    "authors": "Poore et al.",
-    "journal": "Nature",
-    "pub_year": 2020,
-    "pub_date": "2020-03-11",
-    "doi": "10.1038/s41586-020-2095-1",
-    "pmcid": "PMC7500457",
-    "pmid": "32214244",
-    "retracted": true,
-    "retraction_date": "2024-06-26",
-    "retraction_doi": "10.1038/s41586-024-07656-x"
-  },
-  "inventory": {
-    "kraken_n_samples": 17625,
-    "kraken_n_features_raw": 1993,
-    "kraken_n_cancer_types": 32,
-    "kraken_n_unique_patients": 10183,
-    "kraken_pct_multi_sample_patients": 37.87,
-    "kraken_n_rna_seq": 12976,
-    "kraken_n_wgs": 4649,
-    "kraken_n_centers": 8,
-    "rna_cancer_types_with_ge2_centers": 0,
-    "rna_cancer_types_total": 32,
-    "wgs_cancer_types_with_ge2_centers": 18,
-    "wgs_cancer_types_total": 24,
-    "kraken_raw_exact_zero_pct": 60.0,
-    "shogun_n_samples": 13517,
-    "shogun_n_features": 1594,
-    "shogun_n_cancer_types": 32,
-    "shogun_raw_exact_zero_pct": 97.33,
-    "decontamination_tiers": {
-      "Kraken-Raw": {
-        "n_features": 1993,
-        "pct_of_raw": 100.0,
-        "n_synthetic_spike_ins": 0,
-        "retains_Alphapapillomavirus": true,
-        "retains_Fusobacterium": true
-      },
-      "Voom-SNM-Full": {
-        "n_features": 1795,
-        "pct_of_raw": 90.07,
-        "n_synthetic_spike_ins": 0,
-        "retains_Alphapapillomavirus": true,
-        "retains_Fusobacterium": true
-      },
-      "Likely-Contaminants-Removed": {
-        "n_features": 1558,
-        "pct_of_raw": 78.17,
-        "n_synthetic_spike_ins": 5,
-        "retains_Alphapapillomavirus": true,
-        "retains_Fusobacterium": true
-      },
-      "All-Putative-Contaminants-Removed": {
-        "n_features": 1411,
-        "pct_of_raw": 70.8,
-        "n_synthetic_spike_ins": 5,
-        "retains_Alphapapillomavirus": true,
-        "retains_Fusobacterium": false
-      },
-      "Plate-Center-Filtering": {
-        "n_features": 1287,
-        "pct_of_raw": 64.58,
-        "n_synthetic_spike_ins": 3,
-        "retains_Alphapapillomavirus": true,
-        "retains_Fusobacterium": true
-      },
-      "Most-Stringent-Filtering": {
-        "n_features": 176,
-        "pct_of_raw": 8.83,
-        "n_synthetic_spike_ins": 3,
-        "retains_Alphapapillomavirus": false,
-        "retains_Fusobacterium": false
-      }
-    }
-  },
-  "voom_snm_leakage": {
-    "spike_ins_only_all_samples_groupcase_cv": {
-      "n_samples": 17625,
-      "n_classes": 32,
-      "accuracy": 0.5744,
-      "mcc": 0.5526
-    },
-    "spike_ins_only_within_unc_groupcase_cv": {
-      "n_samples": 10835,
-      "n_classes": 28,
-      "accuracy": 0.501,
-      "mcc": 0.4684
-    },
-    "within_unc_library_size_only_groupcase_cv": {
-      "n_samples": 10835,
-      "n_classes": 28,
-      "accuracy": 0.0689,
-      "mcc": 0.0109
-    },
-    "shogun_voom_all_1594_exact_raw_zeros_only": {
-      "n_samples": 13517,
-      "n_classes": 32,
-      "accuracy": 0.777,
-      "mcc": 0.7637,
-      "exact_zero_cell_pct": 97.33
-    },
-    "shogun_raw_all_1594_binary_presence": {
-      "n_samples": 13517,
-      "n_classes": 32,
-      "accuracy": 0.5794,
-      "mcc": 0.5533
-    },
-    "kraken_voom_full_exact_raw_zeros_only": {
-      "n_samples": 17625,
-      "n_classes": 32,
-      "accuracy": 0.5704,
-      "mcc": 0.5478,
-      "n_shared_features": 1795,
-      "exact_zero_cell_pct": 55.68
-    },
-    "kraken_raw_full_binary_presence": {
-      "n_samples": 17625,
-      "n_classes": 32,
-      "accuracy": 0.4733,
-      "mcc": 0.4449
-    }
-  },
-  "batch_variance": {
-    "wgs_only_n_samples": 4649,
-    "wgs_only_n_active_genera": 1958,
-    "wgs_n_centers": 6,
-    "wgs_n_cancers": 24,
-    "wgs_median_r2_center": 0.2799,
-    "wgs_median_adj_r2_center": 0.2792,
-    "wgs_median_r2_cancer": 0.1632,
-    "wgs_median_adj_r2_cancer": 0.159,
-    "wgs_pct_genera_center_gt_cancer": 78.8,
-    "all_samples_n_batch_combos": 18,
-    "all_samples_n_cancers": 32,
-    "all_samples_median_r2_batch_combo": 0.3518,
-    "all_samples_median_adj_r2_batch_combo": 0.3512,
-    "all_samples_median_r2_cancer": 0.1024,
-    "all_samples_median_adj_r2_cancer": 0.1008,
-    "all_samples_pct_genera_batch_gt_cancer": 92.17
-  },
-  "transfer_tests": {
-    "kraken_raw": {
-      "wgs_loco": {
-        "wgs_in_dist_groupcase_cv": {
-          "n_samples": 4649,
-          "n_classes": 24,
-          "accuracy": 0.7045,
-          "mcc": 0.6886
-        },
-        "wgs_loco_pooled": {
-          "n_eval": 4069,
-          "n_classes_eval": 18,
-          "accuracy": 0.0681,
-          "mcc": 0.0077
-        },
-        "wgs_loco_by_center": {
-          "Baylor College of Medicine": {
-            "n_eval": 389,
-            "n_classes_eval": 6,
-            "accuracy": 0.0308,
-            "mcc": -0.0025
-          },
-          "Broad Institute of MIT and Harvard": {
-            "n_eval": 759,
-            "n_classes_eval": 11,
-            "accuracy": 0.0303,
-            "mcc": 0.0169
-          },
-          "Harvard Medical School": {
-            "n_eval": 2027,
-            "n_classes_eval": 13,
-            "accuracy": 0.0957,
-            "mcc": 0.0712
-          },
-          "MD Anderson - Institute for Applied Cancer Science": {
-            "n_eval": 425,
-            "n_classes_eval": 7,
-            "accuracy": 0.0612,
-            "mcc": 0.0521
-          },
-          "MD Anderson - RPPA Core Facility (Proteomics)": {
-            "n_eval": 11,
-            "n_classes_eval": 5,
-            "accuracy": 0.9091,
-            "mcc": 0.8915
-          },
-          "Washington University School of Medicine": {
-            "n_eval": 458,
-            "n_classes_eval": 6,
-            "accuracy": 0.0262,
-            "mcc": -0.0004
-          }
-        }
-      },
-      "cross_assay": {
-        "shared_patients": 1979,
-        "shared_specimens": 2143,
-        "rna_to_wgs_same_patient": {
-          "n_train_rna": 12976,
-          "n_test_wgs": 4473,
-          "n_classes_test": 24,
-          "accuracy": 0.044,
-          "mcc": -0.0094
-        },
-        "rna_to_wgs_same_specimen": {
-          "n_train_rna": 12976,
-          "n_test_wgs": 2382,
-          "n_classes_test": 24,
-          "accuracy": 0.0428,
-          "mcc": -0.0115
-        },
-        "wgs_to_rna_disjoint_patient": {
-          "n_train_wgs": 4649,
-          "n_test_rna": 9256,
-          "n_classes_test": 24,
-          "accuracy": 0.053,
-          "mcc": 0.0039
-        }
-      }
-    },
-    "kraken_voom_snm_all_putative": {
-      "wgs_loco": {
-        "wgs_in_dist_groupcase_cv": {
-          "n_samples": 4649,
-          "n_classes": 24,
-          "accuracy": 0.6896,
-          "mcc": 0.6721
-        },
-        "wgs_loco_pooled": {
-          "n_eval": 4069,
-          "n_classes_eval": 18,
-          "accuracy": 0.0782,
-          "mcc": 0.0231
-        },
-        "wgs_loco_by_center": {
-          "Baylor College of Medicine": {
-            "n_eval": 389,
-            "n_classes_eval": 6,
-            "accuracy": 0.1131,
-            "mcc": 0.0939
-          },
-          "Broad Institute of MIT and Harvard": {
-            "n_eval": 759,
-            "n_classes_eval": 11,
-            "accuracy": 0.0646,
-            "mcc": 0.0442
-          },
-          "Harvard Medical School": {
-            "n_eval": 2027,
-            "n_classes_eval": 13,
-            "accuracy": 0.0735,
-            "mcc": 0.0559
-          },
-          "MD Anderson - Institute for Applied Cancer Science": {
-            "n_eval": 425,
-            "n_classes_eval": 7,
-            "accuracy": 0.1106,
-            "mcc": 0.1187
-          },
-          "MD Anderson - RPPA Core Facility (Proteomics)": {
-            "n_eval": 11,
-            "n_classes_eval": 5,
-            "accuracy": 0.5455,
-            "mcc": 0.4954
-          },
-          "Washington University School of Medicine": {
-            "n_eval": 458,
-            "n_classes_eval": 6,
-            "accuracy": 0.0502,
-            "mcc": 0.0413
-          }
-        }
-      },
-      "cross_assay": {
-        "shared_patients": 1979,
-        "shared_specimens": 2143,
-        "rna_to_wgs_same_patient": {
-          "n_train_rna": 12976,
-          "n_test_wgs": 4473,
-          "n_classes_test": 24,
-          "accuracy": 0.0619,
-          "mcc": 0.0178
-        },
-        "rna_to_wgs_same_specimen": {
-          "n_train_rna": 12976,
-          "n_test_wgs": 2382,
-          "n_classes_test": 24,
-          "accuracy": 0.0672,
-          "mcc": 0.0224
-        },
-        "wgs_to_rna_disjoint_patient": {
-          "n_train_wgs": 4649,
-          "n_test_rna": 9256,
-          "n_classes_test": 24,
-          "accuracy": 0.058,
-          "mcc": 0.0139
-        }
-      }
-    },
-    "shogun_voom_snm_quantile": {
-      "wgs_loco": {
-        "wgs_in_dist_groupcase_cv": {
-          "n_samples": 3434,
-          "n_classes": 24,
-          "accuracy": 0.7784,
-          "mcc": 0.7642
-        },
-        "wgs_loco_pooled": {
-          "n_eval": 3078,
-          "n_classes_eval": 18,
-          "accuracy": 0.1417,
-          "mcc": 0.0922
-        },
-        "wgs_loco_by_center": {
-          "Baylor College of Medicine": {
-            "n_eval": 282,
-            "n_classes_eval": 6,
-            "accuracy": 0.0,
-            "mcc": 0.0
-          },
-          "Broad Institute of MIT and Harvard": {
-            "n_eval": 619,
-            "n_classes_eval": 11,
-            "accuracy": 0.2084,
-            "mcc": 0.1308
-          },
-          "Harvard Medical School": {
-            "n_eval": 1457,
-            "n_classes_eval": 13,
-            "accuracy": 0.1222,
-            "mcc": 0.1103
-          },
-          "MD Anderson - Institute for Applied Cancer Science": {
-            "n_eval": 353,
-            "n_classes_eval": 7,
-            "accuracy": 0.204,
-            "mcc": 0.058
-          },
-          "MD Anderson - RPPA Core Facility (Proteomics)": {
-            "n_eval": 8,
-            "n_classes_eval": 4,
-            "accuracy": 0.5,
-            "mcc": 0.4372
-          },
-          "Washington University School of Medicine": {
-            "n_eval": 359,
-            "n_classes_eval": 6,
-            "accuracy": 0.1476,
-            "mcc": 0.1595
-          }
-        }
-      },
-      "cross_assay": {
-        "shared_patients": 1381,
-        "shared_specimens": 1413,
-        "rna_to_wgs_same_patient": {
-          "n_train_rna": 10083,
-          "n_test_wgs": 2976,
-          "n_classes_test": 24,
-          "accuracy": 0.0931,
-          "mcc": 0.0784
-        },
-        "rna_to_wgs_same_specimen": {
-          "n_train_rna": 10083,
-          "n_test_wgs": 1575,
-          "n_classes_test": 24,
-          "accuracy": 0.0895,
-          "mcc": 0.076
-        },
-        "wgs_to_rna_disjoint_patient": {
-          "n_train_wgs": 3434,
-          "n_test_rna": 7301,
-          "n_classes_test": 24,
-          "accuracy": 0.1037,
-          "mcc": 0.0236
-        }
-      }
-    }
-  },
-  "paired_hnsc_concordance": {
-    "n_paired_primary_tumors": 157,
-    "n_shared_all_putative_genera": 1406,
-    "raw_logcpm_n_finite": 1351,
-    "raw_logcpm_median_rho": 0.0033,
-    "raw_logcpm_pct_rho_gt_0_2": 5.03,
-    "voom_allput_n_finite": 1406,
-    "voom_allput_median_rho": 0.1141,
-    "voom_allput_pct_rho_gt_0_2": 19.06,
-    "positive_controls": {
-      "Alphapapillomavirus": {
-        "column": "k__Viruses.f__Papillomaviridae.g__Alphapapillomavirus",
-        "raw_logcpm_rho": 0.5059,
-        "raw_logcpm_p": 1.399e-11,
-        "retained_in_all_putative": true,
-        "retained_in_most_stringent": false,
-        "voom_full_rho": 0.5232,
-        "voom_full_p": 2.075e-12,
-        "voom_allput_rho": 0.5263,
-        "voom_allput_p": 1.446e-12
-      },
-      "Fusobacterium": {
-        "column": "k__Bacteria.p__Fusobacteria.c__Fusobacteriia.o__Fusobacteriales.f__Fusobacteriaceae.g__Fusobacterium",
-        "raw_logcpm_rho": 0.8107,
-        "raw_logcpm_p": 7.195e-38,
-        "retained_in_all_putative": false,
-        "retained_in_most_stringent": false,
-        "voom_full_rho": 0.8462,
-        "voom_full_p": 3.25e-44
-      }
-    }
-  }
+  "all_samples_median_adj_r2_batch_combo": 0.3512,
+  "all_samples_median_adj_r2_cancer": 0.1008,
+  "all_samples_median_r2_batch_combo": 0.3518,
+  "all_samples_median_r2_cancer": 0.1024,
+  "all_samples_n_batch_combos": 18,
+  "all_samples_n_cancers": 32,
+  "all_samples_pct_genera_batch_gt_cancer": 92.17,
+  "hnsc_fuso_raw_p": 7.195e-38,
+  "hnsc_fuso_raw_rho": 0.8107,
+  "hnsc_fuso_voom_full_p": 3.25e-44,
+  "hnsc_fuso_voom_full_rho": 0.8462,
+  "hnsc_hpv_raw_p": 1.399e-11,
+  "hnsc_hpv_raw_rho": 0.5059,
+  "hnsc_hpv_voom_allput_p": 1.446e-12,
+  "hnsc_hpv_voom_allput_rho": 0.5263,
+  "hnsc_hpv_voom_full_p": 2.075e-12,
+  "hnsc_hpv_voom_full_rho": 0.5232,
+  "hnsc_n_paired_tumors": 157,
+  "hnsc_n_shared_allput_genera": 1406,
+  "hnsc_raw_median_rho": 0.0033,
+  "hnsc_raw_n_finite": 1351,
+  "hnsc_raw_pct_rho_gt_0_2": 5.03,
+  "hnsc_voom_allput_median_rho": 0.1141,
+  "hnsc_voom_allput_n_finite": 1406,
+  "hnsc_voom_allput_pct_rho_gt_0_2": 19.06,
+  "kraken_allput_loco_baylor_mcc": 0.0939,
+  "kraken_allput_loco_baylor_n": 389,
+  "kraken_allput_loco_broad_mcc": 0.0442,
+  "kraken_allput_loco_broad_n": 759,
+  "kraken_allput_loco_harvard_mcc": 0.0559,
+  "kraken_allput_loco_harvard_n": 2027,
+  "kraken_allput_loco_mda_iacs_mcc": 0.1187,
+  "kraken_allput_loco_mda_iacs_n": 425,
+  "kraken_allput_loco_mda_rppa_mcc": 0.4954,
+  "kraken_allput_loco_mda_rppa_n": 11,
+  "kraken_allput_loco_washu_mcc": 0.0413,
+  "kraken_allput_loco_washu_n": 458,
+  "kraken_allput_r2w_patient_acc": 0.0619,
+  "kraken_allput_r2w_patient_mcc": 0.0178,
+  "kraken_allput_r2w_patient_n": 4473,
+  "kraken_allput_r2w_specimen_acc": 0.0672,
+  "kraken_allput_r2w_specimen_classes": 24,
+  "kraken_allput_r2w_specimen_mcc": 0.0224,
+  "kraken_allput_r2w_specimen_n": 2382,
+  "kraken_allput_shared_patients": 1979,
+  "kraken_allput_shared_specimens": 2143,
+  "kraken_allput_w2r_disjoint_acc": 0.058,
+  "kraken_allput_w2r_disjoint_mcc": 0.0139,
+  "kraken_allput_w2r_disjoint_n": 9256,
+  "kraken_allput_wgs_indist_acc": 0.6896,
+  "kraken_allput_wgs_indist_classes": 24,
+  "kraken_allput_wgs_indist_mcc": 0.6721,
+  "kraken_allput_wgs_indist_n": 4649,
+  "kraken_allput_wgs_loco_acc": 0.0782,
+  "kraken_allput_wgs_loco_classes": 18,
+  "kraken_allput_wgs_loco_mcc": 0.0231,
+  "kraken_allput_wgs_loco_n": 4069,
+  "kraken_n_cancer_types": 32,
+  "kraken_n_centers": 8,
+  "kraken_n_features_raw": 1993,
+  "kraken_n_rna_seq": 12976,
+  "kraken_n_samples": 17625,
+  "kraken_n_unique_patients": 10183,
+  "kraken_n_wgs": 4649,
+  "kraken_pct_multi_sample_patients": 37.87,
+  "kraken_raw_exact_zero_pct": 60.0,
+  "kraken_raw_r2w_patient_acc": 0.044,
+  "kraken_raw_r2w_patient_mcc": -0.0094,
+  "kraken_raw_r2w_patient_n": 4473,
+  "kraken_raw_r2w_specimen_acc": 0.0428,
+  "kraken_raw_r2w_specimen_classes": 24,
+  "kraken_raw_r2w_specimen_mcc": -0.0115,
+  "kraken_raw_r2w_specimen_n": 2382,
+  "kraken_raw_shared_patients": 1979,
+  "kraken_raw_shared_specimens": 2143,
+  "kraken_raw_w2r_disjoint_acc": 0.053,
+  "kraken_raw_w2r_disjoint_mcc": 0.0039,
+  "kraken_raw_w2r_disjoint_n": 9256,
+  "kraken_raw_wgs_indist_acc": 0.7045,
+  "kraken_raw_wgs_indist_classes": 24,
+  "kraken_raw_wgs_indist_mcc": 0.6886,
+  "kraken_raw_wgs_indist_n": 4649,
+  "kraken_raw_wgs_loco_acc": 0.0681,
+  "kraken_raw_wgs_loco_classes": 18,
+  "kraken_raw_wgs_loco_mcc": 0.0077,
+  "kraken_raw_wgs_loco_n": 4069,
+  "leak_kraken_binary_acc": 0.4733,
+  "leak_kraken_binary_mcc": 0.4449,
+  "leak_kraken_zeros_acc": 0.5704,
+  "leak_kraken_zeros_classes": 32,
+  "leak_kraken_zeros_mcc": 0.5478,
+  "leak_kraken_zeros_n": 17625,
+  "leak_kraken_zeros_n_shared": 1795,
+  "leak_kraken_zeros_pct": 55.68,
+  "leak_libsize_unc_acc": 0.0689,
+  "leak_libsize_unc_classes": 28,
+  "leak_libsize_unc_mcc": 0.0109,
+  "leak_libsize_unc_n": 10835,
+  "leak_shogun_binary_acc": 0.5794,
+  "leak_shogun_binary_mcc": 0.5533,
+  "leak_shogun_zeros_acc": 0.777,
+  "leak_shogun_zeros_classes": 32,
+  "leak_shogun_zeros_mcc": 0.7637,
+  "leak_shogun_zeros_n": 13517,
+  "leak_shogun_zeros_pct": 97.33,
+  "leak_spikes_all_acc": 0.5744,
+  "leak_spikes_all_classes": 32,
+  "leak_spikes_all_mcc": 0.5526,
+  "leak_spikes_all_n": 17625,
+  "leak_spikes_unc_acc": 0.501,
+  "leak_spikes_unc_classes": 28,
+  "leak_spikes_unc_mcc": 0.4684,
+  "leak_spikes_unc_n": 10835,
+  "rna_cancer_types_total": 32,
+  "rna_cancer_types_with_ge2_centers": 0,
+  "shogun_n_cancer_types": 32,
+  "shogun_n_features": 1594,
+  "shogun_n_samples": 13517,
+  "shogun_raw_exact_zero_pct": 97.33,
+  "shogun_voom_r2w_patient_acc": 0.0931,
+  "shogun_voom_r2w_patient_mcc": 0.0784,
+  "shogun_voom_r2w_patient_n": 2976,
+  "shogun_voom_r2w_specimen_acc": 0.0895,
+  "shogun_voom_r2w_specimen_classes": 24,
+  "shogun_voom_r2w_specimen_mcc": 0.076,
+  "shogun_voom_r2w_specimen_n": 1575,
+  "shogun_voom_shared_patients": 1381,
+  "shogun_voom_shared_specimens": 1413,
+  "shogun_voom_w2r_disjoint_acc": 0.1037,
+  "shogun_voom_w2r_disjoint_mcc": 0.0236,
+  "shogun_voom_w2r_disjoint_n": 7301,
+  "shogun_voom_wgs_indist_acc": 0.7784,
+  "shogun_voom_wgs_indist_classes": 24,
+  "shogun_voom_wgs_indist_mcc": 0.7642,
+  "shogun_voom_wgs_indist_n": 3434,
+  "shogun_voom_wgs_loco_acc": 0.1417,
+  "shogun_voom_wgs_loco_classes": 18,
+  "shogun_voom_wgs_loco_mcc": 0.0922,
+  "shogun_voom_wgs_loco_n": 3078,
+  "tier_all_putative_removed_n_features": 1411,
+  "tier_all_putative_removed_n_spike_ins": 5,
+  "tier_all_putative_removed_pct_of_raw": 70.8,
+  "tier_all_putative_removed_retains_fuso": false,
+  "tier_all_putative_removed_retains_hpv": true,
+  "tier_kraken_raw_n_features": 1993,
+  "tier_kraken_raw_n_spike_ins": 0,
+  "tier_kraken_raw_pct_of_raw": 100.0,
+  "tier_kraken_raw_retains_fuso": true,
+  "tier_kraken_raw_retains_hpv": true,
+  "tier_likely_removed_n_features": 1558,
+  "tier_likely_removed_n_spike_ins": 5,
+  "tier_likely_removed_pct_of_raw": 78.17,
+  "tier_likely_removed_retains_fuso": true,
+  "tier_likely_removed_retains_hpv": true,
+  "tier_most_stringent_filtering_n_features": 176,
+  "tier_most_stringent_filtering_n_spike_ins": 3,
+  "tier_most_stringent_filtering_pct_of_raw": 8.83,
+  "tier_most_stringent_filtering_retains_fuso": false,
+  "tier_most_stringent_filtering_retains_hpv": false,
+  "tier_plate_center_filtering_n_features": 1287,
+  "tier_plate_center_filtering_n_spike_ins": 3,
+  "tier_plate_center_filtering_pct_of_raw": 64.58,
+  "tier_plate_center_filtering_retains_fuso": true,
+  "tier_plate_center_filtering_retains_hpv": true,
+  "tier_voom_snm_full_n_features": 1795,
+  "tier_voom_snm_full_n_spike_ins": 0,
+  "tier_voom_snm_full_pct_of_raw": 90.07,
+  "tier_voom_snm_full_retains_fuso": true,
+  "tier_voom_snm_full_retains_hpv": true,
+  "wgs_cancer_types_total": 24,
+  "wgs_cancer_types_with_ge2_centers": 18,
+  "wgs_median_adj_r2_cancer": 0.159,
+  "wgs_median_adj_r2_center": 0.2792,
+  "wgs_median_r2_cancer": 0.1632,
+  "wgs_median_r2_center": 0.2799,
+  "wgs_n_cancers": 24,
+  "wgs_n_centers": 6,
+  "wgs_only_n_active_genera": 1958,
+  "wgs_only_n_samples": 4649,
+  "wgs_pct_genera_center_gt_cancer": 78.8
 }

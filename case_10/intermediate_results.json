@@ -1,0 +1,112 @@
+{
+  "schema_version": "public_intermediates_v1",
+  "case_id": "case_10",
+  "regeneration_command": "uv run --frozen python case_10/reproduce_audit.py",
+  "redistribution_policy": "aggregate_only_no_patient_level_records",
+  "cohort_accounting": {
+    "es_discovery": {
+      "eligible_n": 107,
+      "evaluated_n": 107,
+      "events": 57,
+      "non_events": 50,
+      "note": "Spanish (ES) discovery cohort: 57 PDAC cases, 50 matched controls across 2 hospitals (Center 2 and Center 8)."
+    },
+    "es_non_jaundiced": {
+      "eligible_n": 73,
+      "evaluated_n": 73,
+      "events": 25,
+      "non_events": 48,
+      "note": "Non-jaundiced ES subset (jaundice_imp == 0): 25 PDAC, 48 controls; early-stage T1-T2 non-jaundiced has 7 PDAC vs 48 controls."
+    },
+    "es_ca19_complete_cases": {
+      "eligible_n": 107,
+      "evaluated_n": 77,
+      "events": 44,
+      "non_events": 33,
+      "note": "ES complete cases with recorded CA19-9 (44 PDAC, 33 controls)."
+    },
+    "de_validation": {
+      "eligible_n": 76,
+      "evaluated_n": 76,
+      "events": 44,
+      "non_events": 32,
+      "note": "German (DE) external validation cohort: 44 PDAC, 32 controls; CA19-9 missing in 75.0% of controls vs 2.3% of PDAC."
+    },
+    "external_25_study_controls": {
+      "eligible_n": 3703,
+      "evaluated_n": 3703,
+      "events": 0,
+      "non_events": 3703,
+      "note": "25 external metagenomic studies (3,703 healthy controls; 382 T2D patients evaluated separately)."
+    }
+  },
+  "model_settings_and_seeds": {
+    "seed": 42,
+    "n_splits": 10,
+    "cv_folds": 10,
+    "alpha": 0.05,
+    "estimator": "Saved S4 SIAMCAT @pred_matrix ensembles + strict 10x10 RepeatedStratifiedKFold L1/L2 LogisticRegression + DeLong AUROC test",
+    "notes": "Strict in-fold prevalence filter (max > 0.001) and log10(x + 1e-5) row centering; random_state=42."
+  },
+  "sensitivity_checks": [
+    {
+      "check_id": "S1_M1_NON_JAUNDICED_DROP",
+      "label": "Saved SIAMCAT Model-1 AUROC: Full ES (N=107) vs Non-jaundiced subset (N=73)",
+      "assumption_changed": "Exclude jaundiced subjects to remove obstructive-jaundice confounding",
+      "baseline_value": 0.83614,
+      "perturbed_value": 0.710833,
+      "delta": -0.125307,
+      "baseline_metric_key": "siamcat_es_m1_auc",
+      "perturbed_metric_key": "siamcat_m1_non_jaundiced_auc",
+      "p_value": null,
+      "p_value_metric_key": null,
+      "n_evaluated": 73,
+      "direction_preserved": true,
+      "note": "Model-1 AUROC drops by -0.1253 (0.8361 -> 0.7108) without jaundiced patients (auxiliary within-PDAC jaundice shift MW p=7.51e-6)."
+    },
+    {
+      "check_id": "S2_M2_EARLY_NON_JAUNDICED_DROP",
+      "label": "Saved SIAMCAT Model-2 AUROC: Full ES (N=107) vs Early T1-T2 non-jaundiced (N=55)",
+      "assumption_changed": "Restrict to early-stage (T1-T2) non-jaundiced PDAC (n=7) vs non-jaundiced controls (n=48)",
+      "baseline_value": 0.710526,
+      "perturbed_value": 0.446429,
+      "delta": -0.264097,
+      "baseline_metric_key": "siamcat_es_m2_auc",
+      "perturbed_metric_key": "siamcat_m2_early_non_jaundiced_auc",
+      "p_value": null,
+      "n_evaluated": 55,
+      "direction_preserved": false,
+      "note": "Model-2 drops below chance (0.4464) in early-stage non-jaundiced PDAC (7 cases vs 48 controls)."
+    },
+    {
+      "check_id": "S3_CA19_BINARY_VS_CONTINUOUS_M1",
+      "label": "Model-1 + CA19-9 AUROC: Continuous log1p(CA19-9) alone vs +Saved SIAMCAT M1 (N=77)",
+      "assumption_changed": "Compare against continuous log1p(CA19-9) rather than dichotomized CA19-9 > 37 U/mL",
+      "baseline_value": 0.908058,
+      "perturbed_value": 0.9573,
+      "delta": 0.049242,
+      "baseline_metric_key": "continuous_log1p_ca19_alone_auc",
+      "perturbed_metric_key": "siamcat_continuous_ca19_plus_m1_auc",
+      "p_value": 0.170183,
+      "p_value_metric_key": "siamcat_continuous_ca19_plus_m1_delong_p",
+      "n_evaluated": 77,
+      "direction_preserved": true,
+      "note": "Gain over continuous log1p(CA19-9) (0.9081 -> 0.9573) is non-significant (DeLong p=0.1702)."
+    },
+    {
+      "check_id": "S4_M1_LOHO_CENTER8",
+      "label": "Model-1 LASSO AUROC: 10x10 nested CV vs Leave-One-Hospital-Out on Center 8 (N=64)",
+      "assumption_changed": "Train exclusively on Center 2 (N=43) and evaluate on held-out Center 8 (N=64)",
+      "baseline_value": 0.82,
+      "perturbed_value": 0.611111,
+      "delta": -0.208889,
+      "baseline_metric_key": "es_m1_strict_10x10_c01_auc",
+      "perturbed_metric_key": "loho_center_8_lasso_auc",
+      "p_value": null,
+      "n_evaluated": 64,
+      "direction_preserved": true,
+      "note": "LASSO cross-hospital transfer drops to 0.6111 on Center 8 (Ridge stabilizes at 0.7698)."
+    }
+  ],
+  "paired_trials": {}
+}

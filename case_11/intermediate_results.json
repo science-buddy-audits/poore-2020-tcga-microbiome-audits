@@ -1,0 +1,109 @@
+{
+  "schema_version": "public_intermediates_v1",
+  "case_id": "case_11",
+  "regeneration_command": "uv run --frozen python case_11/reproduce_audit.py",
+  "redistribution_policy": "aggregate_only_no_patient_level_records",
+  "cohort_accounting": {
+    "hainan_test_group": {
+      "eligible_n": 162,
+      "evaluated_n": 162,
+      "events": 100,
+      "non_events": 62,
+      "note": "Hainan discovery cohort (N=162: 64 Ph1 mild GD I, 36 Ph2 severe GD II, 62 Health; Results prose swaps 36 and 64)."
+    },
+    "hainan_severe_gd_vs_health": {
+      "eligible_n": 98,
+      "evaluated_n": 98,
+      "events": 36,
+      "non_events": 62,
+      "note": "Severe GD (GR, n=36) vs Healthy controls (CO, n=62) in Hainan cohort (N=98)."
+    },
+    "saved_rdata_single_modality": {
+      "eligible_n": 162,
+      "evaluated_n": 140,
+      "note": "Authors' saved single-modality .RData models evaluate N=140 (5-fold CV) vs N=162 (2-fold CV) for combined."
+    },
+    "cross_disease_meta_hainan_co_vs_ext_hb": {
+      "eligible_n": 92,
+      "evaluated_n": 92,
+      "events": 62,
+      "non_events": 30,
+      "note": "Negative control: Hainan healthy controls (CO, n=62) vs external healthy controls (HB, n=30) in Disease_meta_analysis.xlsx."
+    },
+    "cross_disease_meta_gd_vs_pd": {
+      "eligible_n": 99,
+      "evaluated_n": 99,
+      "events": 36,
+      "non_events": 63,
+      "note": "Cross-cohort 5-MAG GD (36 severe GR only) vs external Parkinson's disease (PD, n=63)."
+    }
+  },
+  "model_settings_and_seeds": {
+    "seed": 42,
+    "n_permutations": 399,
+    "n_splits": 5,
+    "alpha": 0.05,
+    "estimator": "Saved RData RF rescoring + 5x3 nested RF (200 trees) + 5x5 CV RF/LR + 399-perm PERMANOVA",
+    "notes": "All random seeds fixed at 42; pure-Python rdata parsing of Part_04 .RData objects."
+  },
+  "sensitivity_checks": [
+    {
+      "check_id": "S1_SAVED_COMBINED_VS_MAGS_GR_AUC",
+      "label": "Saved .RData severe GD vs Health AUC: Single-modality MAGs vs 4-modality Combined",
+      "assumption_changed": "Compare authors' saved combined .RData (N=162, 2-fold CV) against single-modality MAGs .RData (N=140, 5-fold CV)",
+      "baseline_value": 0.947385,
+      "perturbed_value": 0.926075,
+      "delta": -0.02131,
+      "baseline_metric_key": "saved_bins_mags_health_vs_gr_auc",
+      "perturbed_metric_key": "saved_combined_health_vs_gr_auc",
+      "p_value": null,
+      "n_evaluated": 98,
+      "direction_preserved": false,
+      "note": "Combined model (0.9261) loses to single-modality MAGs (0.9474), contradicting the claimed +4.65-9.90% gain."
+    },
+    {
+      "check_id": "S2_CROSS_COHORT_GD_VS_PD_NEG_CONTROL",
+      "label": "5-MAG CLR RF AUC: GD vs PD claim vs Healthy Hainan CO vs PD negative control",
+      "assumption_changed": "Replace Graves' disease patients (GR) with Healthy Hainan controls (CO) against external PD",
+      "baseline_value": 0.994817,
+      "perturbed_value": 0.999231,
+      "delta": 0.004414,
+      "baseline_metric_key": "clr_gd_vs_pd_rf_auc",
+      "perturbed_metric_key": "clr_neg_hainan_co_vs_pd_rf_auc",
+      "p_value": null,
+      "n_evaluated": 125,
+      "direction_preserved": false,
+      "note": "Healthy Hainan controls separate PD even better (0.9992) than GD does (0.9948), proving cohort batch confounding."
+    },
+    {
+      "check_id": "S3_CROSS_COHORT_HEALTHY_VS_HEALTHY",
+      "label": "5-MAG CLR RF AUC: Within-Hainan GD vs CO vs Hainan Healthy vs External Healthy (HB)",
+      "assumption_changed": "Compare healthy controls across two different cohorts (CO vs HB) using the 5 GD MAGs",
+      "baseline_value": 0.9275,
+      "perturbed_value": 0.998974,
+      "delta": 0.071474,
+      "baseline_metric_key": "clr_within_hainan_gd_vs_co_rf_auc",
+      "perturbed_metric_key": "clr_neg_hainan_co_vs_ext_hb_rf_auc",
+      "p_value": null,
+      "n_evaluated": 92,
+      "direction_preserved": false,
+      "note": "Healthy vs Healthy separation (0.9990) exceeds within-cohort disease separation (0.9275)."
+    },
+    {
+      "check_id": "S4_PERMANOVA_COVARIATE_ADJUSTMENT",
+      "label": "Aitchison PERMANOVA R2: Unadjusted vs partial adjusted for Age + BMI + Sex",
+      "assumption_changed": "Condition PERMANOVA on Age, BMI, and Sex covariates",
+      "baseline_value": 0.063474,
+      "perturbed_value": 0.062527,
+      "delta": -0.000947,
+      "baseline_metric_key": "aitchison_permanova_r2",
+      "perturbed_metric_key": "aitchison_permanova_adj_r2",
+      "p_value": 0.0025,
+      "p_value_metric_key": "aitchison_permanova_adj_p",
+      "n_evaluated": 162,
+      "direction_preserved": true,
+      "note": "Within-cohort community shift survives covariate adjustment (R2=0.0625, p=0.0025)."
+    }
+  ],
+  "paired_trials": {}
+}

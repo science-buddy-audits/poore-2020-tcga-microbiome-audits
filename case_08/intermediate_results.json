@@ -1,0 +1,122 @@
+{
+  "schema_version": "public_intermediates_v1",
+  "case_id": "case_08",
+  "regeneration_command": "uv run --frozen python case_08/reproduce_audit.py",
+  "redistribution_policy": "aggregate_only_no_patient_level_records",
+  "cohort_accounting": {
+    "crc_rnaseq_unique": {
+      "eligible_n": 600,
+      "evaluated_n": 575,
+      "events": 122,
+      "non_events": 453,
+      "note": "Primary deduplicated TCGA-COAD/READ RNA-Seq primary tumor cohort with OS.time > 0 (N=575, 122 deaths; N=561 complete clinical covariates)."
+    },
+    "crc_all_pt_wgs_pref": {
+      "eligible_n": 600,
+      "evaluated_n": 577,
+      "events": 123,
+      "non_events": 454,
+      "note": "All-primary-tumor deduplicated CRC cohort preferring WGS over RNA-Seq (N=577, 123 deaths; N=563 complete clinical covariates)."
+    },
+    "crc_filename_only": {
+      "eligible_n": 289,
+      "evaluated_n": 267,
+      "events": 53,
+      "non_events": 214,
+      "note": "Exact filename-barcoded CRC primary tumor cohort with OS.time > 0 (N=267, 53 deaths)."
+    },
+    "crc_all_pt_undedup": {
+      "eligible_n": 1050,
+      "evaluated_n": 1050,
+      "note": "All un-deduplicated TCGA-COAD/READ primary tumor aliquots with OS.time > 0 (N=1,050) used for assay-strategy batch check."
+    },
+    "table_s1_reported_cohort": {
+      "eligible_n": 533,
+      "evaluated_n": 533,
+      "note": "Paper Table S1 reported CRC cohort (N=533; 5 cluster sizes: 240, 71, 96, 86, 40) simulated across 50,000 correlated null replicates."
+    }
+  },
+  "model_settings_and_seeds": {
+    "seed": 2024,
+    "n_permutations": 300,
+    "n_trials": 50000,
+    "alpha": 0.05,
+    "estimator": "Exact PAM k=2 & k=5 on 4 dominant phyla, Log-rank & CoxPHFitter (penalizer 0.0->0.1), 50k correlated Gaussian null (seed=2024), 300-perm 15-merge snooping test (seed=7), CLR/raw Pearson & Spearman networks",
+    "notes": "All three survival cohorts enforce OS.time > 0 uniformly with deterministic strategy/platform/numeric-ID tie-breakers."
+  },
+  "sensitivity_checks": [
+    {
+      "check_id": "S1_TABLE_S1_8MERGES_VS_15MERGES",
+      "label": "Table S1 correlated null P(min p <= 0.0067): 8 reported merges vs all 15 bipartitions",
+      "assumption_changed": "Account for all 15 possible 5->2 cluster bipartitions instead of only the 8 listed in Table S1",
+      "baseline_value": 0.0368,
+      "perturbed_value": 0.06052,
+      "delta": 0.02372,
+      "baseline_metric_key": "table_s1_p_min_le_00067_given_8_merges",
+      "perturbed_metric_key": "table_s1_p_min_le_00067_given_15_merges",
+      "p_value": null,
+      "n_evaluated": 533,
+      "direction_preserved": false,
+      "note": "Across 50,000 correlated null replicates at N=533, searching all 15 merges yields P=0.060520 (Bonferroni 0.100500), exceeding 0.05."
+    },
+    {
+      "check_id": "S2_PAM2_RNA575_UNADJ_VS_FULL_ADJ",
+      "label": "RNA-Seq (N=575) PAM k=2 OS Cox HR: Unadjusted vs full clinical+batch adjusted",
+      "assumption_changed": "Adjust PAM k=2 Cox model for age, stage, READ vs COAD, sex, and sequencing platform",
+      "baseline_value": 1.104257,
+      "perturbed_value": 0.984752,
+      "delta": -0.119505,
+      "baseline_metric_key": "rna575_pam2_unadj_hr",
+      "perturbed_metric_key": "rna575_pam2_full_adj_hr",
+      "p_value": 0.949899,
+      "p_value_metric_key": "rna575_pam2_full_adj_p",
+      "n_evaluated": 561,
+      "direction_preserved": false,
+      "note": "Unsupervised PAM k=2 is completely null unadjusted (p=0.653645) and after full adjustment (HR=0.984752, p=0.949899)."
+    },
+    {
+      "check_id": "S3_PAM2_RNA575_VS_ALL577",
+      "label": "PAM k=2 log-rank p: RNA-Seq deduplicated (N=575) vs All-PT WGS-preferred (N=577)",
+      "assumption_changed": "Include WGS primary tumors (preferring WGS on duplicate patients) instead of restricting to RNA-Seq",
+      "baseline_value": 0.653645,
+      "perturbed_value": 0.641932,
+      "delta": -0.011713,
+      "baseline_metric_key": "rna575_pam2_logrank_p",
+      "perturbed_metric_key": "all577_pam2_logrank_p",
+      "p_value": null,
+      "n_evaluated": 577,
+      "direction_preserved": true,
+      "note": "PAM k=2 survival remains completely null across RNA-Seq (p=0.6536), All-PT (p=0.6419), and Filename-Only (p=0.5725)."
+    },
+    {
+      "check_id": "S4_NETWORK_RAW_VS_CLR_SIGN_FLIP",
+      "label": "33-bacterial-phyla co-occurrence negative edge share (N=575): Raw relative Pearson vs CLR Pearson",
+      "assumption_changed": "Apply centered log-ratio (CLR) compositional transform instead of uncorrected relative abundances",
+      "baseline_value": 0.05625,
+      "perturbed_value": 0.616766,
+      "delta": 0.560516,
+      "baseline_metric_key": "net_pooled_bact33_raw_pearson_neg_prop",
+      "perturbed_metric_key": "net_pooled_bact33_clr_pearson_neg_prop",
+      "p_value": null,
+      "n_evaluated": 575,
+      "direction_preserved": false,
+      "note": "Raw relative abundances yield 5.63% negative edges (94.37% positive); CLR flips this to 61.68% negative edges."
+    },
+    {
+      "check_id": "S5_VOOM_FULL_VS_MOST_STRINGENT",
+      "label": "Named biomarker retention (of 9) across Poore decontamination: Voom-Full vs Most-Stringent",
+      "assumption_changed": "Apply Poore Most-Stringent decontamination filter instead of Voom-Full",
+      "baseline_value": 9.0,
+      "perturbed_value": 1.0,
+      "delta": -8.0,
+      "baseline_metric_key": "voom_full_named_biomarker_genera_retained_of_9",
+      "perturbed_metric_key": "voom_most_stringent_named_biomarker_genera_retained_of_9",
+      "p_value": null,
+      "p_value_metric_key": null,
+      "n_evaluated": 575,
+      "direction_preserved": false,
+      "note": "Only 1/9 named genera survives Most-Stringent filtering, and PAM k=2 OS remains null across all 5 Voom tiers (p=0.176-0.843)."
+    }
+  ],
+  "paired_trials": {}
+}

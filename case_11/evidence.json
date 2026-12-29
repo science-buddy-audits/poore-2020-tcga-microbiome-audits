@@ -1,0 +1,1057 @@
+{
+  "schema_version": "public_evidence_v1",
+  "case_id": "case_11",
+  "study": {
+    "title": "Compositional and Genetic Alterations in Graves\u2019 Disease Gut Microbiome Reveal Specific Diagnostic Biomarkers",
+    "citation": "Zhu et al., The ISME Journal (2021) \u00b7 Unretracted (Non-TCGA Control)",
+    "doi": "10.1038/s41396-021-01016-7",
+    "pmcid": "PMC8528855",
+    "journal": "The ISME Journal",
+    "pub_year": 2021
+  },
+  "verdict": {
+    "final_verdict": "INVALIDATED",
+    "badge_label": "INVALIDATED",
+    "mixed_evidence": true,
+    "combination_rule": "Study-level verdict is INVALIDATED because both headline diagnostic biomarker claims fail directly on the authors' own released GitHub files: (1) their saved combined 4-modality .RData classifier fails to reproduce 98.08% AUC (0.9261) and loses to single-modality MAGs (0.9474) under mismatched N and CV folds (C1: INVALIDATED), and (2) their 5-MAG cross-disease specificity classifier separates Healthy Hainan controls from External Healthy controls at AUC=0.9990 amid an 87,233x cohort scale discrepancy (C2: INVALIDATED). Within-cohort beta-diversity alteration (C3: HOLDS) is real and explicitly retained as counterevidence.",
+    "rationale": "Direct rescoring of the authors' 5 saved Part_04 .RData RF objects shows the combined model (N=162, 2-fold CV) achieves severe GD vs Healthy AUC=0.926075 (claimed 98.08%), 3-class OVR=0.857373 (claimed 88.21%), and accuracy=0.703704 \u2014 worse than single-modality MAGs (N=140, 5-fold CV: H vs GR=0.947385, OVR=0.884779, Acc=0.735714). On the exact Part_04 5-MAG meta-analysis table (N=370), negative-control RF models separate Hainan Healthy controls from External Healthy controls at AUC=0.998974 and Hainan Healthy from Parkinson's at 0.999231 (exceeding GD vs PD 0.994817) amid an 87,232.62x raw cohort scale gap. Meanwhile, within-Hainan Aitchison PERMANOVA reproduces (R2=6.35%, adj. 6.25%, p=0.0025) and SNP_profile.xlsx has 73.39% exact zeros."
+  },
+  "inputs": [
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_01/Adonis_heatmap.pdf",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "8f30ae31bd6b429ee6339ccdeedb1727cf936d03bae78bca0e39de30294e1401",
+      "size_bytes": 6214,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_01/Adonis_test.xlsx",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "c8989993ead28e1c169a2f5a6594a1d775b499c6c2d07c852f3b17ba37aa5d59",
+      "size_bytes": 32945,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_01/Clinical_index.pzfx",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "d14479dc6b6c8155e71c1cc04790527fdfe3d473b4833e608627baf46e68daad",
+      "size_bytes": 88914,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_01/FIG1_HEATMAP.r",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "81d4140087ff57f05af04484cced019a56a62af2527d7d6a20504339b92de4dc",
+      "size_bytes": 895,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_01/Grave_patients_Infro.xlsx",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "a00c0a532a7983e00e9dc816c5337cc332e272e3375fd3ae886f405847a8021f",
+      "size_bytes": 59089,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_01/legend",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "ce6ac5a31d01ff5163a009bf7f8bad114af213d7704f2e1e73e95fecc17bbe4c",
+      "size_bytes": 98,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_01/mantel_all.xlsx",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "41817170626bdb8cc0ea055287064b627173503b87cf25aa44acc79c1af1fabc",
+      "size_bytes": 2593480,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_01/mental_heatmap.pdf",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "c4dbcdb0d2fea0a1fbf9489ead5351f57673b6be1aff3173d9b7c313abee1778",
+      "size_bytes": 4839,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/Aitchison_distance.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "99c99701180c481a0bfdd816b766b4a99da16460440f20094b83a51ea1ff30c2",
+      "size_bytes": 443354,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/FUN_AIT_pcoa.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "3cbb0af69ee807f6d8dddf2e4b41a69af65ddd04d70432d8fbe8efdeb5efc640",
+      "size_bytes": 415182,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/FUN_CLR.dist.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "8e3aa559d1d88cf0c1acb6aad2c0577baf824f2a4ae58bce70db728f394a6f01",
+      "size_bytes": 390212,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/FUN_bray.dist.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "f7276e1c9c51f9192bb716afa43a8598ccef0e28306a49cad78a2bcd273412eb",
+      "size_bytes": 440714,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/FUN_clr.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "e1a8dc1b0ce923f8e5d31f55a87861f0901871209dc152ecb1b3ebc64cfdb904",
+      "size_bytes": 2999952,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/FUN_pcoa.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "a2f209d0755627727021f0a0e7406e1c811326e973a1d324365613977422dc1c",
+      "size_bytes": 234428,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/GENE_DATA.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "597963016070be29fbfae6bdcc6273cbccf7cbd55df9482fa2952c5d94f837aa",
+      "size_bytes": 346781,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/Grave_DIFF_HEATMAP.r",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "a11a59678bcd7e960c2eb6c2938f42487a35c1c5b512f8b616b46bd8e9a70577",
+      "size_bytes": 588,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/LAST_input_bins.tre.treefile",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "a93865a94436f052b7e19db1051aa66d32326172685e1a6d71ed617491c0fa44",
+      "size_bytes": 9200,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/MAG_DATA.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "c3ab2df7352bd52d9a16876066cec28a4ed0b828ce4cbab32ea9388d84e364a2",
+      "size_bytes": 11263,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/PATHWAY.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "281f326efcc7b30893020fcc0409ad81cdd2039cf431ee4fecebefa58f44926a",
+      "size_bytes": 2578,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/PC.R",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "a2470ef67492b778d7dde8b9837fa7857e3acc93f62dce65a122eb0f70642295",
+      "size_bytes": 1168,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/TAX_AIT_pcoa.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "e69b46bcac48076519f57d1d27485ed8913b2d050e0c126ed011c10e32f3cfed",
+      "size_bytes": 474071,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/alpha_diversity.r",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "556dc784963590b82af9cb699976efa4a860213abf0396a94b09d87cdf5e57f8",
+      "size_bytes": 467,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/colgroup.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "70ae2ab4f92b75230a71ff98b18598a3dc40599eb4365a882cd7a0217f4a33f7",
+      "size_bytes": 2318,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/group.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "f7cd340ac29424f3ad699490b1e412fd4c1889113191194a3126e934c41242b9",
+      "size_bytes": 1381,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/legend",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "e2b95feca15eba58e77526e2f04a7b1846b3ee30e77c2bd8e4dfc490953330ca",
+      "size_bytes": 82,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/mag_clr.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "fa59dd8d29c693d9e6c2b312953b67d5143467cfc5f72b68f177a4b7058c2a1e",
+      "size_bytes": 51264,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/mag_heatmap.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "fd86c7d1a60e0b422ca17afde45fb97fa6922b5bb8d35ae93d211bedbf622259",
+      "size_bytes": 35461,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/network.cys",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "fb376748478ba93b26fb2830f1ba0bc075044436211e8f7e71fb88d86ed1559c",
+      "size_bytes": 737985,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/phylum_table.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "fee269a8d319c0e308c5b0ba5c7c0244be0503c9639e3ec53546a4a542f48076",
+      "size_bytes": 135586,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/plsda_sample.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "a98bac98e10943418e6eca37af4441776e42d3d54d7c3784858b0a18d828462b",
+      "size_bytes": 6795,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/shannon.csv",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "20c9afceb11464644b900d698623437a39ab3bcae22189c9690e3a99bc9968df",
+      "size_bytes": 3716,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/simpon.csv",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "c996ada565e94a720969da6188f0c44b7cacc8ccef33ff55b55e311fe9ab8c47",
+      "size_bytes": 3866,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/tax_bc_pcoa.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "d6fc724ca4c5e9dd90f757fd45eae50402c8811e7e08d170af28cb301fabd019",
+      "size_bytes": 261949,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/tax_bray.dist.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "8d0922bd20860a992f69fb3b4c2c6cbbbb2a7fd13d77334ad1e58220febd6119",
+      "size_bytes": 469446,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_02/tax_clr_ab.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "bb8de7f673c02fb641e4d21478d62d7dbcced322561d1616deac52d61e83927f",
+      "size_bytes": 5278336,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/ARROW_FIGURE_DATA.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "c7ed76ba0d4feea205d7de68d861f648080f7da66492d9beedf087df193a2f66",
+      "size_bytes": 4054,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/BV.pdf",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "d17951d89a3950d0205a3f617c0b59c04fb66ccb5aee7f8302291e61ea47a59c",
+      "size_bytes": 108462,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/BV_genome.features",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "38d12ccac0c09a9321cc4cbc4007438ed3ad9744330408166ad33d138d0690c6",
+      "size_bytes": 344952,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/Bacteroides_vulgatus.circlize.pdf",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "c96c1b04908ad7f9ad296fb8087b9642b3bd85f8586b9d7ecdf39de2a7e7c5bc",
+      "size_bytes": 5575623,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/ER.pdf",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "099fb3337da0aa6d4c47ba979004dcbdac8996988191766a1183c1935dd29986",
+      "size_bytes": 106065,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/EV.pdf",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "c111ba7b580792aefb52cfa4eb8a4dabd80795e2855450abba51e62c58a561a3",
+      "size_bytes": 6979417,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/FP.pdf",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "e8d0a1349eb305dd9743d5f9c80ba9fb29b4b27618717a35830a59e57b95b5f3",
+      "size_bytes": 105176,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/Faecalibacterium_prausnitzii.circlize.pdf",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "617bc4d58981db7211c303b2a0a6208ff5dded1f56bdd247aca4d916a1926a31",
+      "size_bytes": 2144103,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/SNP_FRE.pdf",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "5d4730bcab04cefe78e975c3ab6d47410e5c2d6d23d272b05080b3836f659d97",
+      "size_bytes": 2549374,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/SNP_NUM.pzfx",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "c82d34f93a40f64b5d1e0563406db722df4a0d00434dd5018c0d8d1c7b1f5d67",
+      "size_bytes": 633133,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/SNP_NUMBER.pdf",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "b66780ae920567862f4d7cfed2bfd2b9ef6f0f922e640973a4606b0d0083b75f",
+      "size_bytes": 251723,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/SNP_profile.xlsx",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "9a3882f808d2bfed7e025d62ed1dd4f34cee89f848750a7c662444d761f8876b",
+      "size_bytes": 8618661,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/bv.depth_base.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "298adb3191b9082412384e94ac619649e906d8cf3d2822da34f12ce97b2ca968",
+      "size_bytes": 146792,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/bv.fasta",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "4b0a3f2bd5b50bb022313fb9e4bae1b5cb2ba9befad63dd37e54096a8765f144",
+      "size_bytes": 5249351,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/er.depth_base.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "90d92e8d9f9420edd7e8b068ed1b3263b93284ec8889a9463596a22589fad16d",
+      "size_bytes": 92769,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/er.fasta",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "7f7a71ad78f015acbfb04b315c31b51dcad0fcb2d1bd547c53000b8a2da99451",
+      "size_bytes": 3400802,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/er_genome.features",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "f9e98308ee3332ed72a81456b775aa7de484ede773f3d84ce78003b9eb897dfa",
+      "size_bytes": 248598,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/fp.depth_base.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "a1d8a8c8aa0dac475740310a814e020e18e726b474f7c7bdb8995b9902d508e9",
+      "size_bytes": 88471,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/fp.fasta",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "3304f16652568c3faffb9f9a7f83fb7a2a31d15366f064d505c9d4477c4f5d08",
+      "size_bytes": 3183556,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/fp_genome.features",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "0fe42e0dafb5e67ff3382e80ebc87798f633190bd49a195d14b50a6076d4ac1d",
+      "size_bytes": 228486,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_03/legend",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "adcfe07b4ba4a43d4e978f017b2aaebb5bdd63f520adf27fab785b0288c0976e",
+      "size_bytes": 57,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_04/All_all_rf_clf_res.2foldcv.RData",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "1b477028ad39a42a7af960de46431510f6265119f741447cd89ddc768e5b7d9a",
+      "size_bytes": 2291048,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_04/Disease_meta_analysis.xlsx",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "188709a86825a051596ffe9f9289e7df2c15d86fbdd87d127ee5cedfb583e1ad",
+      "size_bytes": 488633,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_04/Disease_source.txt",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "d2ed44f44107f322c46f11e1c75a7a82dd87e79e62778ea7369021b49e6dcaf3",
+      "size_bytes": 429,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_04/bins_rf_clf_res.RData",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "0f23bc6ba16914143e98cf6c2e7c68e067ee79cfe3a7d022f588ce26d66c9f04",
+      "size_bytes": 6806062,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_04/genes_rf_clf_res.RData",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "9b17879800aa9872935f9d9c63101e517eb97eea53837bf68c8c2793b5e99b72",
+      "size_bytes": 8187548,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_04/legend",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "b56f745acc5cf55acfc6213e47801b63acd9426d7e1b704c44faaffe3a7c92db",
+      "size_bytes": 117,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_04/snp_rf_clf_res.RData",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "720f675f5394e017edb867ba6e73483b09a476b13d7078a3de8e6c22bb996b50",
+      "size_bytes": 6426999,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Part_04/species_rf_clf_res.RData",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "f3d21c0b62fdbfcae6544f8dd0c708bce588c1b9677ae9f749c71fa47c087dc8",
+      "size_bytes": 7581593,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/README.md",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "39c808f5d2f84cfc14a70d961c1b1438ad46bd8f74c449d1c952a741f42328a9",
+      "size_bytes": 149,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    },
+    {
+      "relative_path": "Graves_Disease_Microbiome/Study protocol.docx",
+      "source_url": "https://github.com/zhjch321123/Graves_Disease_Microbiome.git",
+      "fetch_mode": "git",
+      "sha256": "2afc931083b0f47a3a4b4970ae0dc6e9a2a2e88271d468e0f8aef4700f1302f5",
+      "size_bytes": 205034,
+      "git_commit": "ae97272d0f4028cfc2cfea6fd6dacbb1bbb8f367",
+      "release": "GitHub Graves_Disease_Microbiome (HEAD)"
+    }
+  ],
+  "unavailable_inputs_and_manual_review": [
+    {
+      "item": "Per-site SNP read-depth coverage matrices and harmonized raw FASTQ re-quantification across external disease cohorts",
+      "status": "not_published_by_authors",
+      "impact_on_audit": "Exact zeros in SNP_profile.xlsx (73.39%) cannot be separated into true reference alleles vs missing coverage; cross-cohort 5-MAG batch separation is directly demonstrated on the released matrices.",
+      "manual_review_or_reopening_path": "Re-quantify all 6 meta-analysis cohorts from raw metagenomic FASTQ reads with a uniform pipeline and evaluate cross-study specificity with matched healthy controls."
+    }
+  ],
+  "numerical_tolerances": {
+    "locked_env_abs_tol": 1e-06,
+    "cross_platform_abs_tol": 0.0005,
+    "brief_display_rounding_tol": 0.001,
+    "notes": "Exact saved .RData rescoring, seeded PERMANOVA (seed=42, 399 perms), and seeded RepeatedStratifiedKFold RF/LR (random_state=42) match within 1e-6 on locked Python 3.11."
+  },
+  "headline_claims": [
+    {
+      "claim_id": "C1_SAVED_COMBINED_MULTIMODAL_RF",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "Directly rescoring the authors' saved combined 4-modality .RData RF model (N=162, 2-fold CV) yields severe GD vs Healthy AUC 0.9261 (claimed 98.08%) and loses to single-modality MAGs (N=140, 5-fold CV, AUC 0.9474).",
+      "paper_claim": "A combined 4-modality Random Forest classifier (species, MAGs, genes, SNPs) distinguishes severe GD from healthy controls at AUC=98.08% (3-class AUC=88.21%) and outperforms every single modality by 4.65-9.90%.",
+      "paper_or_code_location": "Results / Fig. 4a-c and Graves_Disease_Microbiome/Part_04/All_all_rf_clf_res.2foldcv.RData",
+      "input_version": {
+        "source_label": "Zhu et al. (2021) zhjch321123/Graves_Disease_Microbiome GitHub repository",
+        "version_or_commit": "GitHub Graves_Disease_Microbiome (HEAD)",
+        "manifest_paths": [
+          "Graves_Disease_Microbiome/Part_04/All_all_rf_clf_res.2foldcv.RData",
+          "Graves_Disease_Microbiome/Part_04/bins_rf_clf_res.RData",
+          "Graves_Disease_Microbiome/Part_04/species_rf_clf_res.RData",
+          "Graves_Disease_Microbiome/Part_04/genes_rf_clf_res.RData",
+          "Graves_Disease_Microbiome/Part_04/snp_rf_clf_res.RData"
+        ],
+        "file_checksums": {
+          "Graves_Disease_Microbiome/Part_04/All_all_rf_clf_res.2foldcv.RData": "1b477028ad39a42a7af960de46431510f6265119f741447cd89ddc768e5b7d9a",
+          "Graves_Disease_Microbiome/Part_04/bins_rf_clf_res.RData": "0f23bc6ba16914143e98cf6c2e7c68e067ee79cfe3a7d022f588ce26d66c9f04",
+          "Graves_Disease_Microbiome/Part_04/species_rf_clf_res.RData": "f3d21c0b62fdbfcae6544f8dd0c708bce588c1b9677ae9f749c71fa47c087dc8",
+          "Graves_Disease_Microbiome/Part_04/genes_rf_clf_res.RData": "9b17879800aa9872935f9d9c63101e517eb97eea53837bf68c8c2793b5e99b72",
+          "Graves_Disease_Microbiome/Part_04/snp_rf_clf_res.RData": "720f675f5394e017edb867ba6e73483b09a476b13d7078a3de8e6c22bb996b50"
+        }
+      },
+      "analysis_type": "saved_prediction_rescoring",
+      "execution_mode": "saved_prediction_rescoring",
+      "analysis_function": "audit_saved_rdata_models",
+      "metric": {
+        "name": "auroc",
+        "metric_key": "saved_combined_health_vs_gr_auc",
+        "value": 0.926075,
+        "direction": "higher_is_better",
+        "unit_or_scale": "ROC AUROC [0, 1] (Health vs severe GD GR)",
+        "paper_reported_value": 0.9808,
+        "direction_check": {
+          "operator": "<",
+          "comparator_metric_key": "saved_bins_mags_health_vs_gr_auc",
+          "rationale": "Saved combined 4-modality model (0.9261) underperforms single-modality MAGs (0.9474) and misses the published 0.9808 headline."
+        }
+      },
+      "denominator": {
+        "cohort": "Severe GD (GR, n=36) vs Healthy controls (n=62) in saved combined .RData (N=98; full 3-class N=162)",
+        "cohort_accounting_key": "hainan_severe_gd_vs_health",
+        "eligible_n": 98,
+        "evaluated_n": 98,
+        "events": 36,
+        "exclusions_or_missing": "Saved combined .RData uses N=162 (2-fold CV) whereas all 4 single-modality .RData models use N=140 (5-fold CV)."
+      },
+      "uncertainty": {
+        "estimand": "Severe GD vs Healthy ROC AUROC from the authors' saved combined .RData RF probabilities",
+        "estimate_type": "exact_saved_rdata_rescoring",
+        "interval_type": "exact_point_estimate",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": null,
+        "p_test": "Exact rescoring of saved .RData probability matrices; no stochastic resampling.",
+        "paired_split_summary": "Combined (N=162, 2-fold): H vs GR=0.9261, OVR=0.8574, Acc=0.7037; MAGs (N=140, 5-fold): H vs GR=0.9474, OVR=0.8848, Acc=0.7357.",
+        "notes": "All four single-modality models (MAGs, species, genes, SNPs) were saved on N=140 with 5-fold CV, contradicting direct comparison with the N=162 2-fold combined object."
+      },
+      "limitations": "Audit evaluates the exact saved .RData model files published in Part_04 of the authors' GitHub repository.",
+      "verdict": "INVALIDATED",
+      "verdict_rationale": "The authors' own saved combined .RData classifier fails to reproduce 98.08% AUC (0.9261), uses mismatched N (162 vs 140) and CV folds (2 vs 5), and loses to single-modality MAGs on every metric (0.9261 vs 0.9474).",
+      "brief_anchors": [
+        "0.9261",
+        "0.9474",
+        "0.8574",
+        "0.8848"
+      ]
+    },
+    {
+      "claim_id": "C2_CROSS_DISEASE_5MAG_BATCH_ARTIFACT",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "On the authors' exact 5-MAG meta-analysis matrix, a negative-control classifier separates Hainan Healthy controls from External Healthy controls at AUC 0.9990 (and Healthy vs PD at 0.9992, beating GD vs PD 0.9948) amid an 87,233x cohort scale gap.",
+      "paper_claim": "Five GD-enriched MAG biomarkers achieve high cross-disease diagnostic specificity (GD vs Parkinson's disease AUC=97.31%).",
+      "paper_or_code_location": "Results / Fig. 4d and Graves_Disease_Microbiome/Part_04/Disease_meta_analysis.xlsx",
+      "input_version": {
+        "source_label": "Zhu et al. (2021) zhjch321123/Graves_Disease_Microbiome GitHub repository",
+        "version_or_commit": "GitHub Graves_Disease_Microbiome (HEAD)",
+        "manifest_paths": [
+          "Graves_Disease_Microbiome/Part_04/Disease_meta_analysis.xlsx"
+        ],
+        "file_checksums": {
+          "Graves_Disease_Microbiome/Part_04/Disease_meta_analysis.xlsx": "188709a86825a051596ffe9f9289e7df2c15d86fbdd87d127ee5cedfb583e1ad"
+        }
+      },
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_cross_disease_5mag_batch",
+      "metric": {
+        "name": "auroc",
+        "metric_key": "clr_neg_hainan_co_vs_ext_hb_rf_auc",
+        "value": 0.998974,
+        "direction": "higher_is_better",
+        "unit_or_scale": "5x5 CV RF ROC AUROC [0, 1] (Hainan Healthy CO vs External Healthy HB)",
+        "paper_reported_value": null,
+        "direction_check": {
+          "operator": ">=",
+          "threshold": 0.95,
+          "rationale": "Near-perfect Healthy vs Healthy separation (0.9990) proves cohort batch confounding."
+        }
+      },
+      "denominator": {
+        "cohort": "Hainan Healthy controls (CO, n=62) vs External Healthy controls (HB, n=30) in Disease_meta_analysis.xlsx (N=92)",
+        "cohort_accounting_key": "cross_disease_meta_hainan_co_vs_ext_hb",
+        "eligible_n": 92,
+        "evaluated_n": 92,
+        "events": 62,
+        "exclusions_or_missing": "Evaluates the exact 5 GD MAGs (BIN0001, BIN0002, BIN0019, BIN0049, BIN0065) from the AUC and MAG sheets."
+      },
+      "uncertainty": {
+        "estimand": "5x5 CV RF AUROC separating Hainan Healthy controls from External Healthy controls on the 5 GD MAGs",
+        "estimate_type": "repeated_cv_negative_control_auroc",
+        "interval_type": "mean_5x5_cv_point_estimate",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": null,
+        "p_test": "Deterministic 5x5 RepeatedStratifiedKFold (random_state=42) in both CLR and raw abundance spaces.",
+        "paired_split_summary": "CLR RF: Hainan CO vs Ext HB=0.9990 (LR=0.9968), Hainan CO vs PD=0.9992 (LR=0.9856), GD vs PD=0.9948; Raw RF: CO vs HB=0.9943, CO vs PD=0.9899.",
+        "notes": "Max-to-min cohort mean raw 19-MAG sum ratio across N=370 meta-analysis samples is 87,232.62x; GD subset contains only 36 severe GR samples (0 mild GS)."
+      },
+      "limitations": "None; negative-control test runs directly on the authors' exact released meta-analysis tables.",
+      "verdict": "INVALIDATED",
+      "verdict_rationale": "The exact 5-MAG classifier separates Hainan Healthy controls from External Healthy controls at AUC=0.9990 (and Healthy vs PD at 0.9992) amid an 87,233x raw cohort scale gap, proving pure cohort batch separation.",
+      "brief_anchors": [
+        "0.9990",
+        "0.9992",
+        "0.9948",
+        "87,233"
+      ]
+    },
+    {
+      "claim_id": "C3_WITHIN_COHORT_BETA_DIVERSITY",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "Within-cohort gut beta-diversity shift reproduces cleanly: Aitchison PERMANOVA R2 = 6.35% (0.063474, p = 0.0025), surviving Age+BMI+Sex adjustment (R2 = 6.25%, p = 0.0025).",
+      "paper_claim": "Gut microbial beta-diversity (Aitchison distance PERMANOVA) differs significantly across healthy, mild GD, and severe GD subjects (R2=6.08%, p<0.001).",
+      "paper_or_code_location": "Results / Fig. 2a and Graves_Disease_Microbiome/Part_02/Aitchison_distance.txt",
+      "input_version": {
+        "source_label": "Zhu et al. (2021) zhjch321123/Graves_Disease_Microbiome GitHub repository",
+        "version_or_commit": "GitHub Graves_Disease_Microbiome (HEAD)",
+        "manifest_paths": [
+          "Graves_Disease_Microbiome/Part_01/Grave_patients_Infro.xlsx",
+          "Graves_Disease_Microbiome/Part_02/Aitchison_distance.txt",
+          "Graves_Disease_Microbiome/Part_02/tax_bray.dist.txt"
+        ],
+        "file_checksums": {
+          "Graves_Disease_Microbiome/Part_01/Grave_patients_Infro.xlsx": "a00c0a532a7983e00e9dc816c5337cc332e272e3375fd3ae886f405847a8021f",
+          "Graves_Disease_Microbiome/Part_02/Aitchison_distance.txt": "99c99701180c481a0bfdd816b766b4a99da16460440f20094b83a51ea1ff30c2",
+          "Graves_Disease_Microbiome/Part_02/tax_bray.dist.txt": "8d0922bd20860a992f69fb3b4c2c6cbbbb2a7fd13d77334ad1e58220febd6119"
+        }
+      },
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_cohort_and_diversity",
+      "metric": {
+        "name": "permanova_r2",
+        "metric_key": "aitchison_permanova_r2",
+        "value": 0.063474,
+        "direction": "higher_is_better",
+        "unit_or_scale": "PERMANOVA R2 [0, 1] on Aitchison distance matrix",
+        "paper_reported_value": 0.0608,
+        "direction_check": {
+          "operator": ">=",
+          "threshold": 0.05,
+          "rationale": "Replicates community-level gut microbiome shift (6.35% vs published 6.08%)."
+        }
+      },
+      "denominator": {
+        "cohort": "Hainan discovery cohort (N=162: 62 Health, 64 Ph1 mild GD, 36 Ph2 severe GD)",
+        "cohort_accounting_key": "hainan_test_group",
+        "eligible_n": 162,
+        "evaluated_n": 162,
+        "events": 100,
+        "exclusions_or_missing": "All 162 TEST_GROUP samples matched to Aitchison_distance.txt."
+      },
+      "uncertainty": {
+        "estimand": "Marginal Aitchison PERMANOVA R2 across Health, Ph1 mild GD, and Ph2 severe GD (N=162)",
+        "estimate_type": "permutation_permanova",
+        "interval_type": "permutation_p_value",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": 0.0025,
+        "p_value_metric_key": "aitchison_permanova_p",
+        "p_test": "399-permutation PERMANOVA p-value (min achievable 1/400 = 0.0025; partial Age+BMI+Sex adjusted R2=0.062527, p=0.0025).",
+        "paired_split_summary": "Bray-Curtis PERMANOVA R2=0.092851 (p=0.0025); within-Hainan 5x3 nested CV GR vs CO AUC=0.9496 (species top-32) / 0.9493 (MAGs top-32).",
+        "notes": "Confirms that the within-Hainan gut microbiome shift in severe GD is genuine, isolating the invalidation to the diagnostic and cross-disease specificity claims."
+      },
+      "limitations": "Within-Hainan discrimination lacks batch-free external validation.",
+      "verdict": "HOLDS",
+      "verdict_rationale": "Community-level gut alteration in severe GD reproduces cleanly (R2=6.35%, p=0.0025) and survives Age, BMI, and Sex adjustment (R2=6.25%, p=0.0025).",
+      "brief_anchors": [
+        "6.35%",
+        "6.25%",
+        "0.0025",
+        "0.9496"
+      ]
+    },
+    {
+      "claim_id": "C4_SNP_ZERO_INFLATION_AND_COHORT_SWAP",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "The 15,275-site x 162-sample SNP profile matrix contains 73.39% exact zeros (0.733927), conflating taxon abundance dropout with allele-frequency shifts, while TEST_GROUP has Ph1=64 mild GD and Ph2=36 severe GD.",
+      "paper_claim": "Microbial SNP allele frequencies shift monotonically across healthy, mild GD I (36), and severe GD II (64) patients.",
+      "paper_or_code_location": "Results / Fig. 3 and Graves_Disease_Microbiome/Part_03/SNP_profile.xlsx",
+      "input_version": {
+        "source_label": "Zhu et al. (2021) zhjch321123/Graves_Disease_Microbiome GitHub repository",
+        "version_or_commit": "GitHub Graves_Disease_Microbiome (HEAD)",
+        "manifest_paths": [
+          "Graves_Disease_Microbiome/Part_01/Grave_patients_Infro.xlsx",
+          "Graves_Disease_Microbiome/Part_03/SNP_profile.xlsx"
+        ],
+        "file_checksums": {
+          "Graves_Disease_Microbiome/Part_01/Grave_patients_Infro.xlsx": "a00c0a532a7983e00e9dc816c5337cc332e272e3375fd3ae886f405847a8021f",
+          "Graves_Disease_Microbiome/Part_03/SNP_profile.xlsx": "9a3882f808d2bfed7e025d62ed1dd4f34cee89f848750a7c662444d761f8876b"
+        }
+      },
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_snp_zero_inflation",
+      "metric": {
+        "name": "snp_exact_zero_fraction",
+        "metric_key": "snp_exact_zero_fraction",
+        "value": 0.733927,
+        "direction": "count_or_proportion",
+        "unit_or_scale": "Fraction [0, 1] of exact zero entries in SNP_profile.xlsx",
+        "paper_reported_value": null,
+        "direction_check": {
+          "operator": ">=",
+          "threshold": 0.5,
+          "rationale": "73.39% of SNP matrix entries are exact zeros, confounding allele-frequency tests with abundance dropout."
+        }
+      },
+      "denominator": {
+        "cohort": "Hainan discovery cohort matched to SNP_profile.xlsx (15,275 sites x 162 samples)",
+        "cohort_accounting_key": "hainan_test_group",
+        "eligible_n": 162,
+        "evaluated_n": 162,
+        "events": 100,
+        "exclusions_or_missing": "All 162 samples and 15,275 SNP rows audited directly."
+      },
+      "uncertainty": {
+        "estimand": "Exact fraction of zero entries across the 15,275 x 162 SNP matrix",
+        "estimate_type": "exact_matrix_zero_fraction",
+        "interval_type": "exact_census",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": null,
+        "p_test": "Exact census of zero entries across 2,474,550 matrix cells; 3,267 sites pass BH-FDR < 0.05 monotonic Mann-Whitney tests on zero-filled rows.",
+        "paired_split_summary": "TEST_GROUP metadata counts: Ph1 (mild GD I)=64, Ph2 (severe GD II)=36, Health=62 (swapped in Results prose).",
+        "notes": "Zero-inflation prevents distinguishing true evolutionary SNP shifts from missing coverage caused by species depletion."
+      },
+      "limitations": "Without per-site read-depth matrices, exact zeros cannot be separated into true reference alleles vs missing coverage from taxon abundance dropout.",
+      "verdict": "FRAGILE",
+      "verdict_rationale": "73.4% exact zeros conflate bacterial abundance dropout with evolutionary allele-frequency shifts, and Results prose swaps mild (64) and severe (36) group sizes.",
+      "brief_anchors": [
+        "73.39%",
+        "15,275",
+        "Ph1=64",
+        "Ph2=36"
+      ]
+    }
+  ],
+  "challenges_and_negative_controls": [
+    {
+      "challenge_id": "CH1_HEALTHY_VS_PD_NEGATIVE_CONTROL",
+      "title": "Negative Control: Hainan Healthy Controls vs External Parkinson's Disease on 5 GD MAGs (N=125)",
+      "kind": "negative_control",
+      "selection_rationale": "Replaces Graves' disease patients with Healthy Hainan controls in the authors' exact 5-MAG cross-disease classifier against external PD.",
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_cross_disease_5mag_batch",
+      "metric_key": "clr_neg_hainan_co_vs_pd_rf_auc",
+      "observed_value": 0.999231,
+      "expected_benchmark": "AUROC near 0.50 if the 5 MAGs were specific to Graves' disease rather than Hainan study batch",
+      "supports_authors": false,
+      "material_effect_on_interpretation": "Healthy Hainan controls separate PD at AUC=0.9992 (even higher than GD vs PD 0.9948), decisively invalidating the cross-disease specificity claim.",
+      "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_11'); import reproduce_audit as ra; print(ra.audit_cross_disease_5mag_batch()['clr_neg_hainan_co_vs_pd_rf_auc'])\""
+    },
+    {
+      "challenge_id": "CH2_RAW_COHORT_SCALE_DISCREPANCY",
+      "title": "Cross-Cohort Raw 19-MAG Abundance Scale Ratio Across 370 Meta-Analysis Samples",
+      "kind": "provenance_check",
+      "selection_rationale": "Measures the max-to-min ratio of mean per-sample raw MAG sums across the cohorts pooled in Disease_meta_analysis.xlsx.",
+      "analysis_type": "published_summary_recalculation",
+      "execution_mode": "published_summary_recalculation",
+      "analysis_function": "audit_cross_disease_5mag_batch",
+      "metric_key": "raw_mag_cohort_scale_ratio_max_to_min",
+      "observed_value": 87232.62,
+      "expected_benchmark": "Scale ratio near 1.0x for uniformly normalized metagenomic profiles",
+      "supports_authors": false,
+      "material_effect_on_interpretation": "An 87,233x cohort scale discrepancy explains why classifiers separate studies at AUC ~0.999 regardless of disease status.",
+      "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_11'); import reproduce_audit as ra; print(ra.audit_cross_disease_5mag_batch()['raw_mag_cohort_scale_ratio_max_to_min'])\""
+    },
+    {
+      "challenge_id": "CH3_SAVED_RDATA_MISMATCHED_CV",
+      "title": "Saved .RData Combined vs Single-Modality MAGs Rescoring Audit (Part_04)",
+      "kind": "provenance_check",
+      "selection_rationale": "Checks whether the authors' published combined .RData object reproduces the claimed 98.08% AUC and beats single-modality MAGs.",
+      "analysis_type": "saved_prediction_rescoring",
+      "execution_mode": "saved_prediction_rescoring",
+      "analysis_function": "audit_saved_rdata_models",
+      "metric_key": "saved_bins_mags_health_vs_gr_auc",
+      "observed_value": 0.947385,
+      "expected_benchmark": "Combined model > single-modality MAGs by +4.65-9.90% on identical N and CV folds",
+      "supports_authors": false,
+      "material_effect_on_interpretation": "Single-modality MAGs (0.9474, N=140, 5-fold) beat the saved combined model (0.9261, N=162, 2-fold), directly contradicting the multi-modal improvement claim.",
+      "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_11'); import reproduce_audit as ra; print(ra.audit_saved_rdata_models()['saved_bins_mags_health_vs_gr_auc'])\""
+    }
+  ],
+  "counterevidence_retained": [
+    {
+      "counterevidence_id": "CE1_WITHIN_HAINAN_NESTED_CV",
+      "summary": "Leak-free 5x3 nested CV within the Hainan cohort (severe GD GR vs Healthy CO, N=98) achieves strong discrimination: species CLR Top-32 AUC=0.9496 and MAGs CLR Top-32 AUC=0.9493.",
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_within_hainan_nested_cv",
+      "metric_key": "nested_species_top32_infold_auc",
+      "observed_value": 0.949645,
+      "how_it_supports_authors_or_temp_criticism": "Confirms that severe Graves' disease exhibits a strong within-cohort gut microbiome shift, bounding the invalidation strictly to the multi-modal and cross-disease diagnostic claims."
+    },
+    {
+      "counterevidence_id": "CE2_PARTIAL_PERMANOVA_ADJUSTED",
+      "summary": "Partial Aitchison PERMANOVA adjusting for Age, BMI, and Sex retains R2=0.062527 (p=0.0025, N=162), confirming genuine community-level alteration independent of demographics.",
+      "analysis_type": "alternative_specification",
+      "execution_mode": "alternative_specification",
+      "analysis_function": "audit_cohort_and_diversity",
+      "metric_key": "aitchison_permanova_adj_r2",
+      "observed_value": 0.062527,
+      "how_it_supports_authors_or_temp_criticism": "Preserves the core ecological finding of gut dysbiosis in severe Graves' disease."
+    }
+  ],
+  "allowed_metric_keys": [
+    "age_kw_p",
+    "aitchison_permanova_adj_p",
+    "aitchison_permanova_adj_r2",
+    "aitchison_permanova_p",
+    "aitchison_permanova_r2",
+    "bmi_kw_p",
+    "bray_curtis_permanova_p",
+    "bray_curtis_permanova_r2",
+    "clr_gd_vs_pd_lr_auc",
+    "clr_gd_vs_pd_n",
+    "clr_gd_vs_pd_rf_auc",
+    "clr_neg_hainan_co_vs_ext_hb_lr_auc",
+    "clr_neg_hainan_co_vs_ext_hb_n",
+    "clr_neg_hainan_co_vs_ext_hb_rf_auc",
+    "clr_neg_hainan_co_vs_pd_lr_auc",
+    "clr_neg_hainan_co_vs_pd_n",
+    "clr_neg_hainan_co_vs_pd_rf_auc",
+    "clr_within_hainan_gd_vs_co_lr_auc",
+    "clr_within_hainan_gd_vs_co_n",
+    "clr_within_hainan_gd_vs_co_rf_auc",
+    "meta_gd_gr_count",
+    "meta_n_samples",
+    "n_health",
+    "n_ph1_mild_gd",
+    "n_ph2_severe_gd",
+    "n_total",
+    "nested_mags_full_auc",
+    "nested_mags_n",
+    "nested_mags_top32_infold_auc",
+    "nested_species_full_auc",
+    "nested_species_n",
+    "nested_species_top32_infold_auc",
+    "raw_gd_vs_pd_lr_auc",
+    "raw_gd_vs_pd_n",
+    "raw_gd_vs_pd_rf_auc",
+    "raw_mag_cohort_scale_ratio_max_to_min",
+    "raw_neg_hainan_co_vs_ext_hb_lr_auc",
+    "raw_neg_hainan_co_vs_ext_hb_n",
+    "raw_neg_hainan_co_vs_ext_hb_rf_auc",
+    "raw_neg_hainan_co_vs_pd_lr_auc",
+    "raw_neg_hainan_co_vs_pd_n",
+    "raw_neg_hainan_co_vs_pd_rf_auc",
+    "raw_within_hainan_gd_vs_co_lr_auc",
+    "raw_within_hainan_gd_vs_co_n",
+    "raw_within_hainan_gd_vs_co_rf_auc",
+    "saved_bins_mags_accuracy",
+    "saved_bins_mags_cv_folds",
+    "saved_bins_mags_health_vs_gr_auc",
+    "saved_bins_mags_health_vs_gs_auc",
+    "saved_bins_mags_n",
+    "saved_bins_mags_n_features",
+    "saved_bins_mags_n_health_vs_gr",
+    "saved_bins_mags_ovr_3class_auc",
+    "saved_combined_accuracy",
+    "saved_combined_cv_folds",
+    "saved_combined_health_vs_gr_auc",
+    "saved_combined_health_vs_gs_auc",
+    "saved_combined_n",
+    "saved_combined_n_features",
+    "saved_combined_n_health_vs_gr",
+    "saved_combined_ovr_3class_auc",
+    "saved_genes_accuracy",
+    "saved_genes_cv_folds",
+    "saved_genes_health_vs_gr_auc",
+    "saved_genes_health_vs_gs_auc",
+    "saved_genes_n",
+    "saved_genes_n_features",
+    "saved_genes_n_health_vs_gr",
+    "saved_genes_ovr_3class_auc",
+    "saved_snps_accuracy",
+    "saved_snps_cv_folds",
+    "saved_snps_health_vs_gr_auc",
+    "saved_snps_health_vs_gs_auc",
+    "saved_snps_n",
+    "saved_snps_n_features",
+    "saved_snps_n_health_vs_gr",
+    "saved_snps_ovr_3class_auc",
+    "saved_species_accuracy",
+    "saved_species_cv_folds",
+    "saved_species_health_vs_gr_auc",
+    "saved_species_health_vs_gs_auc",
+    "saved_species_n",
+    "saved_species_n_features",
+    "saved_species_n_health_vs_gr",
+    "saved_species_ovr_3class_auc",
+    "sex_chi2_p",
+    "shannon_co_vs_gr_mw_p",
+    "shannon_gs_vs_gr_mw_p",
+    "snp_exact_zero_fraction",
+    "snp_fdr_monotonic_sites",
+    "snp_n_samples",
+    "snp_n_sites"
+  ]
+}

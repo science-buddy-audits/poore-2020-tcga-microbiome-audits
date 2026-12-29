@@ -1,0 +1,101 @@
+{
+  "schema_version": "public_intermediates_v1",
+  "case_id": "case_02",
+  "regeneration_command": "uv run --frozen python case_02/reproduce_audit.py",
+  "redistribution_policy": "aggregate_only_no_patient_level_records",
+  "cohort_accounting": {
+    "tcga_stad_rnaseq": {
+      "eligible_n": 448,
+      "evaluated_n": 448,
+      "events": 411,
+      "non_events": 37,
+      "note": "Deduplicated Poore TCGA-STAD RNA-Seq cohort (411 Primary Tumor, 37 Solid Tissue Normal across 6 TSS sites; 1,524 bacterial genera)."
+    },
+    "tcga_stad_paired_pt_nt": {
+      "eligible_n": 68,
+      "evaluated_n": 68,
+      "events": 34,
+      "non_events": 34,
+      "note": "34 matched within-patient Primary Tumor and Solid Tissue Normal sample pairs (68 samples total)."
+    },
+    "tcga_stad_pt_tss_ge5": {
+      "eligible_n": 411,
+      "evaluated_n": 392,
+      "note": "Primary Tumor samples from Tissue Source Sites with >=5 tumors (N=392 of 411) used for Xena OS and Stage IV chi-squared tests."
+    },
+    "github_blank_blocklist": {
+      "eligible_n": 70,
+      "evaluated_n": 70,
+      "events": 9,
+      "non_events": 61,
+      "note": "70 contaminant genera in decontaminant-stad-01.R blank_list_true (9 with trailing-'e' typos bypassing exact-match removal)."
+    }
+  },
+  "model_settings_and_seeds": {
+    "seed": 42,
+    "n_splits": 5,
+    "n_permutations": 10,
+    "estimator": "RandomForestClassifier (n_estimators=200 for CV, 100 for noise sim, random_state=42), LogisticRegression (C=0.1, StandardScaler), one-way ANOVA R^2, chi-squared contingency, Mann-Whitney U, Wilcoxon signed-rank",
+    "notes": "Static line-level inspection verifies MicrobiomeXsdu/TCGA_STAD scripts; empirical stress tests run on deduplicated Poore TCGA-STAD RNA-Seq genus matrix."
+  },
+  "sensitivity_checks": [
+    {
+      "check_id": "S1_DIAG_TSS_GROUPKFOLD_VS_STRATIFIED",
+      "label": "TCGA-STAD diagnostic RF AUC: Stratified 5-fold CV vs. TSS-grouped 5-fold CV",
+      "assumption_changed": "Hold out entire Tissue Source Sites (hospitals) across folds instead of allowing hospital overlap",
+      "baseline_value": 0.802,
+      "perturbed_value": 0.625,
+      "delta": -0.177,
+      "baseline_metric_key": "auc_stratified5f_rf",
+      "perturbed_metric_key": "auc_tss_groupkfold_rf",
+      "p_value": null,
+      "n_evaluated": 448,
+      "direction_preserved": false,
+      "note": "Holding out hospital sites drops diagnostic RF AUC by -0.177 (0.802 -> 0.625)."
+    },
+    {
+      "check_id": "S2_NOISE_SIM_PRESPLIT_LEAKAGE",
+      "label": "Pure-noise 10-permutation simulation: Clean in-fold top-16 RF vs. pre-split top-16 RF",
+      "assumption_changed": "Select top-16 features by two-sample t-test on the full dataset before 5-fold CV on permuted labels",
+      "baseline_value": 0.504,
+      "perturbed_value": 0.608,
+      "delta": 0.104,
+      "baseline_metric_key": "noise_sim_clean_auc",
+      "perturbed_metric_key": "noise_sim_presplit_leaked_auc",
+      "p_value": null,
+      "n_evaluated": 448,
+      "direction_preserved": true,
+      "note": "Pre-split feature selection alone inflates pure-noise AUC from 0.504 to 0.608 (+0.104), before any SNM leakage."
+    },
+    {
+      "check_id": "S3_TSS_VS_PTNT_ADJ_R2",
+      "label": "TCGA-STAD mean df-adjusted R^2: Tumor vs. Normal vs. Tissue Source Site",
+      "assumption_changed": "Compare mean df-adjusted variance explained across 1,524 bacterial genera by hospital site vs. tumor/normal status",
+      "baseline_value": 0.0053,
+      "perturbed_value": 0.129,
+      "delta": 0.1237,
+      "baseline_metric_key": "ptnt_mean_adj_r2",
+      "perturbed_metric_key": "tss_mean_adj_r2",
+      "p_value": null,
+      "n_evaluated": 448,
+      "direction_preserved": true,
+      "note": "Hospital-site mean df-adjusted R^2 (0.1290) is 24.2x larger than tumor-vs-normal R^2 (0.0053)."
+    },
+    {
+      "check_id": "S4_OBSERVED_RICHNESS_UNPAIRED_VS_PAIRED",
+      "label": "Observed bacterial richness p-value: Unpaired (N=448) vs. within-patient paired (N=34 pairs)",
+      "assumption_changed": "Restrict alpha-diversity comparison to 34 matched tumor-normal pairs from the same patients",
+      "baseline_value": 0.0055,
+      "perturbed_value": 0.8652,
+      "delta": 0.8597,
+      "baseline_metric_key": "unpaired_obs_p",
+      "perturbed_metric_key": "paired_obs_p",
+      "p_value": 0.8652,
+      "p_value_metric_key": "paired_obs_p",
+      "n_evaluated": 68,
+      "direction_preserved": false,
+      "note": "Unpaired observed richness difference (p=0.0055, higher in PT) disappears in matched within-patient pairs (p=0.8652)."
+    }
+  ],
+  "paired_trials": {}
+}

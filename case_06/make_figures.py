@@ -15,6 +15,23 @@ CASE_DIR = Path(__file__).resolve().parent
 METRICS_PATH = CASE_DIR / "audit_metrics.json"
 FIGURES_DIR = CASE_DIR / "figures"
 
+RAW_ZERO_LABELS: list[tuple[str, str]] = [
+    ("raw_zero_frac_andromedalikevirus", "Andromedalikevirus"),
+    ("raw_zero_frac_kozakia", "Kozakia"),
+    ("raw_zero_frac_anaerobacillus", "Anaerobacillus"),
+    ("raw_zero_frac_parascardovia", "Parascardovia"),
+    ("raw_zero_frac_demequina", "Demequina"),
+    ("raw_zero_frac_ewingella", "Ewingella"),
+    ("raw_zero_frac_hirschia", "Hirschia"),
+    ("raw_zero_frac_candidatus_babela", "Candidatus_Babela"),
+    ("raw_zero_frac_desulfuromonas", "Desulfuromonas"),
+    ("raw_zero_frac_agreia", "Agreia"),
+    ("raw_zero_frac_methanotorris", "Methanotorris"),
+    ("raw_zero_frac_blastococcus", "Blastococcus"),
+    ("raw_zero_frac_anaeromusa", "Anaeromusa"),
+    ("raw_zero_frac_natronococcus", "Natronococcus"),
+]
+
 
 def _apply_style() -> None:
     plt.rcParams.update(
@@ -38,10 +55,6 @@ def _apply_style() -> None:
 def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 1 (Plain-English): Random noise beats MAPS; leak-free CV falls below coin flip."""
     _apply_style()
-    ins = metrics["insample_reproduction"]
-    perm = metrics["null_permutation_100"]
-    cv = metrics["nested_cv_5x5_patient_grouped"]
-
     fig, ax = plt.subplots(figsize=(8.0, 3.2), constrained_layout=True)
     labels = [
         "100x Shuffled Random Outcomes\nSame screening pipeline (p = 0.604)",
@@ -50,10 +63,10 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
         "Leak-Free Cross-Validation\nRidge top-50 (held-out patients)",
     ]
     vals = [
-        perm["median_c_index"],
-        ins["c_index"],
-        cv["author_pipeline_leak_free"]["c_mean"],
-        cv["ridge_top50_leak_free"]["c_mean"],
+        metrics["null_perm_median_c_index"],
+        metrics["insample_c_index"],
+        metrics["cv_author_c_mean"],
+        metrics["cv_ridge_top50_c_mean"],
     ]
     y = np.arange(len(labels))[::-1]
     ax.barh(y, vals, color=["#d97706", "#64748b", "#b91c1c", "#991b1b"], height=0.56)
@@ -73,10 +86,6 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
 def plot_layer2_noise_vs_nested_cv(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 2 (Methodological): Full C-index & 1y/3y/5y time-dependent AUC audit."""
     _apply_style()
-    ins = metrics["insample_reproduction"]
-    perm = metrics["null_permutation_100"]
-    cv = metrics["nested_cv_5x5_patient_grouped"]
-
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.8), constrained_layout=True)
 
     labels_a = [
@@ -88,12 +97,12 @@ def plot_layer2_noise_vs_nested_cv(metrics: dict[str, Any]) -> plt.Figure:
         "Leak-Free CV\n(Ridge Top-50)",
     ]
     vals_a = [
-        perm["median_c_index"],
-        ins["c_index"],
-        cv["leaked_fixed14_cv"]["c_mean"],
-        cv["author_pipeline_leak_free"]["c_mean"],
-        cv["exact_p05_leak_free"]["c_mean"],
-        cv["ridge_top50_leak_free"]["c_mean"],
+        metrics["null_perm_median_c_index"],
+        metrics["insample_c_index"],
+        metrics["cv_leaked_fixed14_c_mean"],
+        metrics["cv_author_c_mean"],
+        metrics["cv_exact_p05_c_mean"],
+        metrics["cv_ridge_top50_c_mean"],
     ]
     y_a = np.arange(len(labels_a))[::-1]
     ax1.barh(y_a, vals_a, color=["#d97706", "#64748b", "#94a3b8", "#b91c1c", "#dc2626", "#991b1b"], height=0.58)
@@ -109,9 +118,9 @@ def plot_layer2_noise_vs_nested_cv(metrics: dict[str, Any]) -> plt.Figure:
     horizons = ["1-Year", "3-Year", "5-Year"]
     x = np.arange(3)
     w = 0.26
-    s1 = [perm["median_auc_1y"], perm["median_auc_3y"], perm["median_auc_5y"]]
-    s2 = [ins["auc_1y"], ins["auc_3y"], ins["auc_5y"]]
-    s3 = [cv["author_pipeline_leak_free"]["auc1"], cv["author_pipeline_leak_free"]["auc3"], cv["author_pipeline_leak_free"]["auc5"]]
+    s1 = [metrics["null_perm_median_auc_1y"], metrics["null_perm_median_auc_3y"], metrics["null_perm_median_auc_5y"]]
+    s2 = [metrics["insample_auc_1y"], metrics["insample_auc_3y"], metrics["insample_auc_5y"]]
+    s3 = [metrics["cv_author_auc_1y"], metrics["cv_author_auc_3y"], metrics["cv_author_auc_5y"]]
     for idx, (vals, col, lbl) in enumerate([(s1, "#d97706", "Pure Noise Median"), (s2, "#64748b", "In-Sample MAPS"), (s3, "#b91c1c", "Leak-Free Nested CV")]):
         bars = ax2.bar(x + (idx - 1) * w, vals, width=w, color=col, label=lbl)
         for r, v in zip(bars, vals):
@@ -132,8 +141,11 @@ def plot_layer2_noise_vs_nested_cv(metrics: dict[str, Any]) -> plt.Figure:
 def plot_layer3_raw_sparsity(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 3 (Technical): Raw-read exact-zero sparsity across all 14 MAPS blood genera."""
     _apply_style()
-    sp = metrics["raw_sparsity_and_decontamination"]
-    ordered = sorted(sp["raw_zero_fractions"].items(), key=lambda kv: kv[1], reverse=True)
+    ordered = sorted(
+        [(lbl, metrics[k]) for k, lbl in RAW_ZERO_LABELS],
+        key=lambda kv: kv[1],
+        reverse=True,
+    )
     fig, ax = plt.subplots(figsize=(8.2, 4.0), constrained_layout=True)
     y = np.arange(len(ordered))[::-1]
     vals = [v * 100 for _, v in ordered]
@@ -146,7 +158,7 @@ def plot_layer3_raw_sparsity(metrics: dict[str, Any]) -> plt.Figure:
             bbox=dict(facecolor="white", edgecolor="none", pad=1.2),
         )
     ax.set_yticks(y)
-    ax.set_yticklabels([k.replace("g__", "") for k, _ in ordered], fontsize=8.4)
+    ax.set_yticklabels([lbl for lbl, _ in ordered], fontsize=8.4)
     ax.set_xlim(0, 108)
     ax.set_xlabel("% Exact Zero Reads in Raw Kraken Counts (Red = ≥50% Zero; Plate-Center: 5/14, Most-Stringent: 1/14)")
     return fig

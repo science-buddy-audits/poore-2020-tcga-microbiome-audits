@@ -6,9 +6,9 @@
 - **Published:** Frontiers in Microbiology (2023)
 - **DOI:** [10.3389/fmicb.2023.1100873](https://doi.org/10.3389/fmicb.2023.1100873)
 - **Full Text:** [PMC10072283](https://pmc.ncbi.nlm.nih.gov/articles/PMC10072283/)
-- **Audit Date:** 2026-12-27
+- **Audit Date:** 2026-12-29
 - **PDF Brief:** [case_08_audit_brief.pdf](./case_08_audit_brief.pdf)
-- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
+- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`evidence.json`](./evidence.json) · [`intermediate_results.json`](./intermediate_results.json) · [`claims_metadata.json`](./claims_metadata.json) · [`make_figures.py`](./make_figures.py) · [`analysis.ipynb`](./analysis.ipynb) · [`explore.ipynb`](./explore.ipynb)
 
 ## Quickstart
 
@@ -51,7 +51,7 @@ Four converging lines of evidence invalidate the paper's prognostic and ecologic
 
 ![Figure 1 · Plain-English Summary: Compositional Analysis Flips the Microbial Network](./figures/fig1_layer1_plain_english.png)
 
-*The paper's claim of predominantly positive microbial co-occurrence (only 6%–12% negative links) reverses to 53%–63% negative links under compositionally valid CLR analysis, while survival differences are null across all 3 cohorts (p=0.57–0.65).*
+*Contrary to the paper's claim of 87%–88% negative phylum links, uncorrected relative percentages yield only 5.6%–12.3% negative links (88%–94% positive), whereas compositionally valid CLR shifts networks to 53.2%–62.9% negative links and survival splits remain null across all 3 cohorts (p=0.57–0.65).*
 
 > [!WARNING]
 > **Why the Verdict Is 'Invalidated'**

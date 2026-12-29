@@ -16,6 +16,23 @@ CASE_DIR = Path(__file__).resolve().parent
 METRICS_PATH = CASE_DIR / "audit_metrics.json"
 FIGURES_DIR = CASE_DIR / "figures"
 
+TIER_SPECS: list[tuple[str, str]] = [
+    ("Raw", "raw"),
+    ("Voom-SNM-Full", "voom_full"),
+    ("Likely\nContam. Rem.", "likely"),
+    ("All-Putative\nContam. Rem.", "all_putative"),
+    ("Plate-Center\nFiltering", "plate_center"),
+    ("Most-Stringent\nFiltering", "most_stringent"),
+]
+
+PAIR_SPECS: list[tuple[str, str, str]] = [
+    ("Lachnoclostridium", "M1", "lachnoclostridium_m1"),
+    ("Acinetobacter", "M1", "acinetobacter_m1"),
+    ("Paenibacillus", "M1", "paenibacillus_m1"),
+    ("Aeromonas", "Tregs", "aeromonas_tregs"),
+    ("Vibrio", "Tregs", "vibrio_tregs"),
+]
+
 
 def _apply_style() -> None:
     plt.rcParams.update(
@@ -39,12 +56,12 @@ def _apply_style() -> None:
 def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 1 (Plain-English): Flagship RNA-Seq microbe-immune links vanish in paired DNA."""
     _apply_style()
-    pairs = metrics["real_cibersort_network"]["named_pairs"][:3]
+    pairs = PAIR_SPECS[:3]
     fig, ax = plt.subplots(figsize=(8.0, 3.2), constrained_layout=True)
 
-    labels = [f"{p['genus']}\nvs. M1 Macrophages" for p in pairs]
-    rna_r = [p["paired_rna_rho"] for p in pairs]
-    wgs_r = [p["paired_wgs_rho"] for p in pairs]
+    labels = [f"{g}\nvs. M1 Macrophages" for g, _, _ in pairs]
+    rna_r = [float(metrics[f"{pfx}_paired_rna_rho"]) for _, _, pfx in pairs]
+    wgs_r = [float(metrics[f"{pfx}_paired_wgs_rho"]) for _, _, pfx in pairs]
     y = np.arange(len(labels))[::-1]
     h = 0.34
     ax.barh(y + h / 2, rna_r, height=h, color="#0f766e", label="RNA Sequencing (same 138 tumors)")
@@ -64,12 +81,10 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
 def plot_layer2_tiers_and_paired_wgs(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 2 (Methodological): Decontamination attrition & all 5 paired RNA-vs-WGS links."""
     _apply_style()
-    tiers = metrics["decontamination_tiers"]
-    pairs = metrics["real_cibersort_network"]["named_pairs"]
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.9), constrained_layout=True)
 
-    t_labels = [t["tier"].replace("-Contaminants-Removed", "\nContam. Rem.").replace("-Filtering", "\nFiltering") for t in tiers]
-    t_vals = [t["headline_retained_count"] for t in tiers]
+    t_labels = [lbl for lbl, _ in TIER_SPECS]
+    t_vals = [int(metrics[f"tier_{slug}_headline_retained"]) for _, slug in TIER_SPECS]
     t_cols = ["#64748b" if v >= 8 else ("#d97706" if v > 0 else "#b91c1c") for v in t_vals]
     y_t = np.arange(len(t_labels))[::-1]
     ax1.barh(y_t, t_vals, color=t_cols, height=0.58)
@@ -81,9 +96,9 @@ def plot_layer2_tiers_and_paired_wgs(metrics: dict[str, Any]) -> plt.Figure:
     ax1.set_xlabel("Headline Genera Retained (of 9)")
     ax1.set_title("A. Decontamination Attrition", fontweight="bold", pad=8)
 
-    p_labels = [f"{p['genus']}\n× {p['immune_cell'].replace('Macrophages.M1', 'M1').replace('T.cells.regulatory..Tregs.', 'Tregs')}" for p in pairs]
-    rna_r = [p["paired_rna_rho"] for p in pairs]
-    wgs_r = [p["paired_wgs_rho"] for p in pairs]
+    p_labels = [f"{g}\n× {ic}" for g, ic, _ in PAIR_SPECS]
+    rna_r = [float(metrics[f"{pfx}_paired_rna_rho"]) for _, _, pfx in PAIR_SPECS]
+    wgs_r = [float(metrics[f"{pfx}_paired_wgs_rho"]) for _, _, pfx in PAIR_SPECS]
     y_p = np.arange(len(p_labels))[::-1]
     h = 0.34
     ax2.barh(y_p + h / 2, rna_r, height=h, color="#0f766e", label="RNA-Seq (n=138)")
@@ -104,20 +119,24 @@ def plot_layer2_tiers_and_paired_wgs(metrics: dict[str, Any]) -> plt.Figure:
 def plot_layer3_permanova_and_cox(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 3 (Technical): Bray-Curtis PERMANOVA & In-Sample vs. OOF Cox C-Index."""
     _apply_style()
-    perm = metrics["bray_curtis_permanova_n491"]
-    cox = metrics["real_tcga_luad_cox_survival"]
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.2, 3.5), constrained_layout=True)
 
-    ax1.bar(["Tissue Source Site\n(p = 0.002)", "Overall Survival\n(p = 0.258)"], [perm["tss_r2"], perm["os_r2"]], color=["#b91c1c", "#64748b"], width=0.45)
-    for idx, v in enumerate([perm["tss_r2"], perm["os_r2"]]):
+    tss_r2 = float(metrics["permanova_tss_r2"])
+    os_r2 = float(metrics["permanova_os_r2"])
+    tss_p = float(metrics["permanova_tss_p"])
+    os_p = float(metrics["permanova_os_p"])
+    ax1.bar([f"Tissue Source Site\n(p = {tss_p:.3f})", f"Overall Survival\n(p = {os_p:.3f})"], [tss_r2, os_r2], color=["#b91c1c", "#64748b"], width=0.45)
+    for idx, v in enumerate([tss_r2, os_r2]):
         ax1.text(idx, v + 0.004, f"R² = {v:.4f}", ha="center", va="bottom", fontweight="bold", fontsize=8.8)
     ax1.set_ylim(0, 0.16)
     ax1.set_ylabel("Bray-Curtis PERMANOVA R² (n=491)")
     ax1.set_title("A. Beta Diversity: Batch vs. OS", fontweight="bold", pad=8)
 
-    ax2.bar(["In-Sample Cox\n(Optimistic)", "5-Fold OOF CV\n(Leak-Free)"], [cox["in_sample_c_index"], cox["oof_5fold_cv_c_index"]], color=["#94a3b8", "#0f766e"], width=0.45)
+    ci_in = float(metrics["in_sample_c_index"])
+    ci_oof = float(metrics["oof_5fold_cv_c_index"])
+    ax2.bar(["In-Sample Cox\n(Optimistic)", "5-Fold OOF CV\n(Leak-Free)"], [ci_in, ci_oof], color=["#94a3b8", "#0f766e"], width=0.45)
     ax2.axhline(0.5, color="#475569", linestyle=":", linewidth=1.0)
-    for idx, v in enumerate([cox["in_sample_c_index"], cox["oof_5fold_cv_c_index"]]):
+    for idx, v in enumerate([ci_in, ci_oof]):
         ax2.text(idx, v + 0.018, f"C = {v:.3f}", ha="center", va="bottom", fontweight="bold", fontsize=8.8)
     ax2.set_ylim(0, 0.94)
     ax2.set_ylabel("Concordance Index (C-index)")
@@ -126,14 +145,11 @@ def plot_layer3_permanova_and_cox(metrics: dict[str, Any]) -> plt.Figure:
 
 
 def table_summary(metrics: dict[str, Any]) -> pd.DataFrame:
-    net = metrics["real_cibersort_network"]
-    cox = metrics["real_tcga_luad_cox_survival"]
-    sh = metrics["risk_group_shannon_diversity"]
     return pd.DataFrame(
         [
-            {"Metric": "CIBERSORT Edges (FDR < 0.05) Raw vs Partial (TSS+Reads)", "Value": f"{net['raw_fdr_lt_005_edges']} -> {net['partial_tss_reads_fdr_lt_005_edges']}"},
-            {"Metric": "Risk-Group Shannon Diversity MWU p-value", "Value": f"{sh['mwu_p']:.4f} (High {sh['high_risk_median_shannon']:.3f} vs Low {sh['low_risk_median_shannon']:.3f})"},
-            {"Metric": "OOF 5-Fold Cox Log-Rank p-value", "Value": f"{cox['oof_5fold_cv_logrank_p']:.2e} (vs in-sample {cox['in_sample_logrank_p']:.2e})"},
+            {"Metric": "CIBERSORT Edges (FDR < 0.05) Raw vs Partial (TSS+Reads)", "Value": f"{metrics['raw_fdr_lt_005_edges']} -> {metrics['partial_tss_reads_fdr_lt_005_edges']}"},
+            {"Metric": "Risk-Group Shannon Diversity MWU p-value", "Value": f"{metrics['shannon_mwu_p']:.4f} (High {metrics['high_risk_median_shannon']:.3f} vs Low {metrics['low_risk_median_shannon']:.3f})"},
+            {"Metric": "OOF 5-Fold Cox Log-Rank p-value", "Value": f"{metrics['oof_5fold_cv_logrank_p']:.2e} (vs in-sample {metrics['in_sample_logrank_p']:.2e})"},
         ]
     )
 

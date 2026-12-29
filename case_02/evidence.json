@@ -1,0 +1,680 @@
+{
+  "schema_version": "public_evidence_v1",
+  "case_id": "case_02",
+  "study": {
+    "title": "Bidirectional Mediation Effects between Intratumoral Microbiome and Host DNA Methylation Changes Contribute to Stomach Adenocarcinoma",
+    "citation": "Yue et al., Microbiology Spectrum (2023) \u00b7 Unretracted",
+    "doi": "10.1128/spectrum.00904-23",
+    "pmcid": "PMC10434028",
+    "journal": "Microbiology Spectrum",
+    "pub_year": 2023
+  },
+  "verdict": {
+    "final_verdict": "INVALIDATED",
+    "badge_label": "INVALIDATED",
+    "mixed_evidence": false,
+    "combination_rule": "Study-level verdict is INVALIDATED because all four primary computational claims fail direct verification: the diagnostic pipeline leaks tumor/normal labels into full-dataset SNM and Boruta before hand-picking fold 5 and drops to AUC 0.625 across held-out hospitals (C1: INVALIDATED), the survival methylation-to-microbe mediation script hardcodes columns 1 and 65 inside its loop repeating 1 pair 741 times (C2: INVALIDATED), 9 of 70 contaminant names in the decontamination blocklist carry trailing-'e' typos (C3: INVALIDATED), and hospital-site batch variance exceeds tumor-vs-normal variance by 24.2x while strongly confounding mortality and Stage IV (C4: INVALIDATED).",
+    "rationale": "Line-level inspection of the authors' public MicrobiomeXsdu/TCGA_STAD repository confirms four objective code defects\u2014outcome-supervised SNM normalization (~sample_type and ~os+ostime) with pre-split Boruta and hardcoded fold[[5]] evaluation, hardcoded data_all[,1] and data_all[,65] indices in Loop 1 of 13-micro-methy-rna-mediation-os-m.R, 9 trailing-'e' typos in the 70-genus contaminant blocklist, and SNM-leaked sims=100 metastasis mediation across all 5 Rmd scripts\u2014compounded by 24.2x Tissue Source Site batch dominance (adj. R^2 0.1290 vs. 0.0053) and cross-hospital diagnostic drop (0.802 -> 0.625) on TCGA-STAD."
+  },
+  "inputs": [
+    {
+      "relative_path": "Kraken-TCGA-Raw-Data-17625-Samples.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Raw-Data-17625-Samples.csv",
+      "fetch_mode": "http",
+      "sha256": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
+      "size_bytes": 80494227,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "81d3b93d7640d51032c9a5f1425cb582968c5790ac674938398215b9e03d0c96",
+      "size_bytes": 427269919,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Full-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Full-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "5598335f7bf4e5ac11172a17ae32501eaed53ce2dd3c175d6b04fa9008af4122",
+      "size_bytes": 561347961,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "8c0e3f584cf8600b8fe9a74d83ade6824722c7b0106065b2312905d5941371d1",
+      "size_bytes": 491391104,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "d9c04c616d40244867505abcbe1bb0a1701a4268a1840539b8ca8b61883bbac7",
+      "size_bytes": 52575714,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "16a66b1f3eb6d75b5fdb97576b271fd3deff85c4bb6675704aa2ceea61b4220d",
+      "size_bytes": 391940435,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Metadata-TCGA-Kraken-17625-Samples.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Metadata-TCGA-Kraken-17625-Samples.csv",
+      "fetch_mode": "http",
+      "sha256": "25661502631b475902472c223c52bbd3fbe995210026783a14b4c5b2cb30b701",
+      "size_bytes": 11401610,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "TCGA_STAD/10-model-lasso-cox-micro-os.R",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "dff13bda64c7d6072ca0940faeaa14e5aa9ce6faf23f3a94628bee1ca8ba8ecf",
+      "size_bytes": 18340,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/12-micro-methy-rna-heatmap-os.R",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "3ec74d26ad69ce7dd7c24480b7b6300ca85d7945fe41aac0c8953bb1d4f8d3e1",
+      "size_bytes": 6149,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/13-micro-methy-rna-mediation-os-m.R",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "4d76a398b6318535c31171da582e29e669612c7d0f325d9891283722fba088b8",
+      "size_bytes": 5569,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/champ_mod_script.R",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "1153bcf9788766780d03dc0729ddaab85c084f85824f85c232266d7b2bf68a6b",
+      "size_bytes": 1743,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/decontaminant-stad-01.R",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "a4acdba227e92c21947b2e80fe2c08b66629fe0915ed901a5f153bc8bbb01b8b",
+      "size_bytes": 24841,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/methy-analysis-03.R",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "7051ae95a4ec86065c261b7095863bf48155f3ca971826a5b662eaa3c8f3d1ba",
+      "size_bytes": 14239,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/micro-composition-02.R",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "a1d5c2b0bad6b22aecadd3ee9657f00939092809980a4e20f09c6dbca2dd0cb7",
+      "size_bytes": 27331,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/micro-composition-tumor-normal-02.R",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "c0b258b9c653139088ffe81c0365647d47d9a9df07ca181f97587c36386c0e2e",
+      "size_bytes": 21847,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/micro1_methy1_mediation-logcpm-snm.Rmd",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "875151a38866b13071b0662ce4acaa2b82a47fb085adc3848976c9aad175162d",
+      "size_bytes": 1936,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/micro2_methy1_mediation-logcpm-snm-micr-znf.Rmd",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "df606d88d1cebbc274e8b272466f7333101b95db4604c2939207792b2bd0558a",
+      "size_bytes": 1894,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/micro2_methy2_mediation-logcpm-snm.Rmd",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "50983a061dd45b055814aec1eea82025808ac6bdb7e57c99dd0f9a9754c322a6",
+      "size_bytes": 1894,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/micro3_methy1_mediation-logcpm-snm.Rmd",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "c429fbdc2cf8635a1a6e82c78d2f133585a5c8667d284ee35ec3a02483fdab17",
+      "size_bytes": 1894,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/micro3_methy2_mediation-logcpm-snm.Rmd",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "268b6884e406382d974513ed234b6196baebc6016716cc67fa0f6a066e2def9a",
+      "size_bytes": 1857,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/model-impor-tvsn-07-logcpm-voom.R",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "9770efd4412e77e18569cc6b0cba649498a4c9e55ccd064226cc67637ac208a1",
+      "size_bytes": 16276,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/script1_download_bam_fastq.sh",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "797c9436c196047b8e6c9b3fd2de3ba209750a9ad5c210062b1d986097ea5a1d",
+      "size_bytes": 4948,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/script2_kraken2.sh",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "25f444dff9ab52e7ae7832171dec9c29a4a06592400c9f6ed857dba437485f8f",
+      "size_bytes": 4384,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/script3_match_id.sh",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "c8957c70d55d0447d1c1dec20c13b9ffe9b65fa3e8c4ca8e150741f031c6df25",
+      "size_bytes": 1202,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/script3_write_otu.R",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "4cc757b2f463f5f7726f20949c8150b98f706d2ea6881f4703a411b343e97a7b",
+      "size_bytes": 891,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "TCGA_STAD/script5_fungi_function_analysis.sh",
+      "source_url": "https://github.com/MicrobiomeXsdu/TCGA_STAD.git",
+      "fetch_mode": "git",
+      "sha256": "3374baa12e5c9657769c8e042414953b9cfbdd4c62d1172b0e65b89673d0cc42",
+      "size_bytes": 8341,
+      "git_commit": "b2adaa4aa6d9e5f9f177646801191b3070d37bfe",
+      "release": "GitHub TCGA_STAD (HEAD)"
+    },
+    {
+      "relative_path": "supplements/1_reviewer-comments.pdf.bioc.json",
+      "source_url": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/supplmat.cgi/BioC_json/PMC10434028/list",
+      "fetch_mode": "bioc",
+      "sha256": "44999c25ea121a87c34fd8cb26364fcc694ba300243965617479c430eee64fb0",
+      "size_bytes": 41676,
+      "release": "PMC10434028 NCBI BioC supplementary material"
+    },
+    {
+      "relative_path": "supplements/2_spectrum.00904-23-s0001.docx.bioc.json",
+      "source_url": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/supplmat.cgi/BioC_json/PMC10434028/list",
+      "fetch_mode": "bioc",
+      "sha256": "984817fbb1143113182c3cb801a391a0161557287e237a6ec0dc02f666bcc509",
+      "size_bytes": 2689,
+      "release": "PMC10434028 NCBI BioC supplementary material"
+    },
+    {
+      "relative_path": "supplements/5_spectrum.00904-23-s0004.xlsx.bioc.json",
+      "source_url": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/supplmat.cgi/BioC_json/PMC10434028/list",
+      "fetch_mode": "bioc",
+      "sha256": "3847d0cc7b2cd37dc47e37f73c67a0f368ded02dae421c78443af8a0f845b3c5",
+      "size_bytes": 44721,
+      "release": "PMC10434028 NCBI BioC supplementary material"
+    },
+    {
+      "relative_path": "xena/STAD_HiSeqV2.gz",
+      "source_url": "https://tcga.xenahubs.net/download/TCGA.STAD.sampleMap/HiSeqV2.gz",
+      "fetch_mode": "http",
+      "sha256": "62ed62b7e1c8e51247a863a2bdfd03852619c07e9439ba24a9443ed03bd59914",
+      "size_bytes": 24621812,
+      "release": "TCGA-STAD public release (UCSC Xena / GDC / Thorsson 2018)"
+    },
+    {
+      "relative_path": "xena/STAD_clinicalMatrix.tsv",
+      "source_url": "https://tcga.xenahubs.net/download/TCGA.STAD.sampleMap/STAD_clinicalMatrix",
+      "fetch_mode": "http",
+      "sha256": "f8f3556485450268af685a951eab64f25108d079cf115897c4a98cdbf7b65397",
+      "size_bytes": 525169,
+      "release": "TCGA-STAD public release (UCSC Xena / GDC / Thorsson 2018)"
+    },
+    {
+      "relative_path": "xena/STAD_survival.txt",
+      "source_url": "https://tcga.xenahubs.net/download/survival/STAD_survival.txt",
+      "fetch_mode": "http",
+      "sha256": "6b7ca612fd490757b511149e7e4139fdcc7f9f9fcba0385cd65aa05a6af7f2da",
+      "size_bytes": 26540,
+      "release": "TCGA-STAD public release (UCSC Xena / GDC / Thorsson 2018)"
+    },
+    {
+      "relative_path": "xena/gdc_case_uuid_to_barcode.tsv",
+      "source_url": "https://api.gdc.cancer.gov/cases",
+      "fetch_mode": "gdc_uuid_map",
+      "sha256": "7dd2a6a6235d8d63bdb97abfc1970a1424eaa370f57015cdefd8c1753c78608b",
+      "size_bytes": 152532,
+      "release": "TCGA-STAD public release (UCSC Xena / GDC / Thorsson 2018)"
+    }
+  ],
+  "unavailable_inputs_and_manual_review": [
+    {
+      "item": "Authors' custom species-level Kraken2 TCGA-STAD count table, local .Rdata SNM/mediation intermediates, raw Illumina 450k methylation arrays, and in vitro ZNF215 cell-line assays",
+      "status": "unpublished_author_intermediates",
+      "impact_on_audit": "Code-reproducibility defects are verified directly on the authors' public GitHub R/Rmd scripts, while empirical cohort stress tests use the public Poore et al. (2020) TCGA-STAD genus matrix and UCSC Xena survival data; in vitro ZNF215 experiments are outside computational audit scope.",
+      "manual_review_or_reopening_path": "Release the authors' exact species-level Kraken2 count matrix and corrected, leak-free R scripts to re-evaluate species-level models and mediation."
+    }
+  ],
+  "numerical_tolerances": {
+    "locked_env_abs_tol": 1e-06,
+    "cross_platform_abs_tol": 0.001,
+    "brief_display_rounding_tol": 0.002,
+    "notes": "Static line-level counts are exact integers; seeded Random Forest (random_state=42) and ANOVA/chi-squared statistics match within 1e-6 on locked Python 3.11 and 1e-3 across platforms."
+  },
+  "headline_claims": [
+    {
+      "claim_id": "C1_DIAGNOSTIC_LEAKAGE_AND_TSS_DROP",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "On deduplicated TCGA-STAD RNA-Seq profiles (N=448), leak-free diagnostic Random Forest drops from AUC 0.802 under hospital-overlapping stratified 5-fold CV to 0.625 under Tissue-Source-Site-grouped CV, barely above pure-noise pre-split leakage (0.608), while the authors' script leaks labels via full-dataset snm(~sample_type), global Boruta, and hardcoded fold[[5]].",
+      "paper_claim": "Intratumoral microbiome profiles classify stomach adenocarcinoma (STAD) tumor vs. adjacent normal tissue with diagnostic AUC = 0.931.",
+      "paper_or_code_location": "Results / Diagnostic Boruta-RF model (AUC=0.931) & TCGA_STAD/model-impor-tvsn-07-logcpm-voom.R",
+      "input_version": {
+        "source_label": "Poore et al. (2020) TCGA Kraken & MicrobiomeXsdu/TCGA_STAD",
+        "version_or_commit": "Poore 2020 public release + GitHub TCGA_STAD (HEAD)",
+        "manifest_paths": [
+          "Metadata-TCGA-Kraken-17625-Samples.csv",
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv",
+          "TCGA_STAD/model-impor-tvsn-07-logcpm-voom.R"
+        ],
+        "file_checksums": {
+          "Metadata-TCGA-Kraken-17625-Samples.csv": "25661502631b475902472c223c52bbd3fbe995210026783a14b4c5b2cb30b701",
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
+          "TCGA_STAD/model-impor-tvsn-07-logcpm-voom.R": "9770efd4412e77e18569cc6b0cba649498a4c9e55ccd064226cc67637ac208a1"
+        }
+      },
+      "analysis_type": "alternative_specification",
+      "execution_mode": "alternative_specification",
+      "analysis_function": "audit_tcga_stad_data",
+      "metric": {
+        "name": "auroc",
+        "metric_key": "auc_tss_groupkfold_rf",
+        "value": 0.625,
+        "direction": "higher_is_better",
+        "unit_or_scale": "ROC AUROC [0, 1] under 5-fold Tissue-Source-Site GroupKFold",
+        "paper_reported_value": null,
+        "direction_check": {
+          "operator": "<",
+          "comparator_metric_key": "auc_stratified5f_rf",
+          "rationale": "Cross-hospital TSS-GroupKFold AUC (0.625) drops sharply below hospital-overlapping stratified 5-fold CV (0.802)."
+        }
+      },
+      "denominator": {
+        "cohort": "Deduplicated TCGA-STAD RNA-Seq samples (N=448: 411 Primary Tumor, 37 Solid Tissue Normal across 6 TSS sites)",
+        "cohort_accounting_key": "tcga_stad_rnaseq",
+        "eligible_n": 448,
+        "evaluated_n": 448,
+        "events": 411,
+        "exclusions_or_missing": "Deduplicated to one sample per (case_uuid, sample_type) preferring HiSeq; 37 normal samples span only 6 TSS sites."
+      },
+      "uncertainty": {
+        "estimand": "Out-of-fold ROC AUROC for Tumor vs. Normal classification across held-out Tissue Source Sites",
+        "estimate_type": "group_kfold_cv_auroc",
+        "interval_type": "point_estimate_with_fold_audit",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": null,
+        "p_test": "Deterministic 5-fold GroupKFold (random_state=42); 1 of 5 folds has 0 normal samples (range 0-14 normals per fold).",
+        "paired_split_summary": "Stratified 5-fold RF=0.802 -> TSS-GroupKFold RF=0.625 (-0.177); pure-noise 10-permutation clean RF=0.504 vs. pre-split leaked RF=0.608 (+0.104).",
+        "notes": "Static inspection of model-impor-tvsn-07-logcpm-voom.R independently verifies bio.var=~sample_type_samples (L34), global Boruta (L117), and hardcoded fold[[5]] (L313)."
+      },
+      "limitations": "Empirical classification stress test uses Poore et al. genus-level TCGA-STAD counts rather than the authors' unpublished species-level Kraken2 matrix.",
+      "verdict": "INVALIDATED",
+      "verdict_rationale": "The published diagnostic script leaks outcome labels into full-dataset SNM normalization and Boruta selection before hand-picking fold 5, and leak-free cross-hospital evaluation drops AUC to 0.625.",
+      "brief_anchors": [
+        "0.625",
+        "0.802",
+        "fold[[5]]"
+      ]
+    },
+    {
+      "claim_id": "C2_MEDIATION_LOOP1_HARDCODED_BUG",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "Static line-level inspection of 13-micro-methy-rna-mediation-os-m.R confirms 2 hardcoded column assignments (data_all[,1] at L37 and data_all[,65] at L39) inside Loop 1, repeating one single feature pair 741 times instead of iterating across candidate methylation-microbe pairs.",
+      "paper_claim": "Bidirectional survival mediation identifies K. sedentarius mediating 9 methylation sites and A. oris mediating 4 methylation sites for overall survival.",
+      "paper_or_code_location": "Results / Bidirectional survival mediation & TCGA_STAD/13-micro-methy-rna-mediation-os-m.R (L36-L39)",
+      "input_version": {
+        "source_label": "MicrobiomeXsdu/TCGA_STAD GitHub repository",
+        "version_or_commit": "GitHub TCGA_STAD (HEAD)",
+        "manifest_paths": [
+          "TCGA_STAD/13-micro-methy-rna-mediation-os-m.R"
+        ],
+        "file_checksums": {
+          "TCGA_STAD/13-micro-methy-rna-mediation-os-m.R": "4d76a398b6318535c31171da582e29e669612c7d0f325d9891283722fba088b8"
+        }
+      },
+      "analysis_type": "static_code_inspection",
+      "execution_mode": "manual_source_check",
+      "analysis_function": "inspect_github_scripts",
+      "metric": {
+        "name": "hardcoded_loop_index_found",
+        "metric_key": "code_mediation_loop1_hardcoded_found",
+        "value": true,
+        "direction": "boolean_indicator",
+        "unit_or_scale": "Boolean indicator confirming hardcoded column-index assignments in Loop 1 (2/2 lines)",
+        "paper_reported_value": null
+      },
+      "denominator": {
+        "cohort": "TCGA-STAD RNA-Seq cohort (N=448: 411 PT, 37 NT) and authors' public survival mediation script",
+        "cohort_accounting_key": "tcga_stad_rnaseq",
+        "eligible_n": 448,
+        "evaluated_n": 448,
+        "events": 411,
+        "exclusions_or_missing": "Static verification covers 13-micro-methy-rna-mediation-os-m.R and all 5 metastasis .Rmd mediation scripts."
+      },
+      "uncertainty": {
+        "estimand": "Exact count of hardcoded index assignments in Loop 1 of 13-micro-methy-rna-mediation-os-m.R",
+        "estimate_type": "exact_static_code_check",
+        "interval_type": "deterministic_exact",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": null,
+        "p_test": "Deterministic static line match; no sampling uncertainty.",
+        "paired_split_summary": "Loop 1 hardcodes columns 1 and 65 (repeating 1 pair 741 times); all 5 metastasis .Rmd scripts load full-dataset logcpm-snm.Rdata and run sims=100.",
+        "notes": "Loop 2 (L61-L84) is indexed properly."
+      },
+      "limitations": "Loop 2 (microbe -> methylation -> OS) is indexed dynamically; authors' local .Rdata intermediate files and in vitro ZNF215 cell assays were not re-executed.",
+      "verdict": "INVALIDATED",
+      "verdict_rationale": "The published methylation-to-microbe survival mediation script hardcodes columns 1 and 65 inside its loop, making it mathematically impossible for the released code to produce the reported multi-site mediation results.",
+      "brief_anchors": [
+        "data_all[,1]",
+        "741"
+      ]
+    },
+    {
+      "claim_id": "C3_DECONTAMINATION_TYPO_DEFECTS",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "In decontaminant-stad-01.R, 9 of 70 contaminant genera in blank_list_true carry stray trailing 'e' typos (e.g., g__Delftiae, g__Propionibacteriume), bypassing exact-match decontamination.",
+      "paper_claim": "Salter blank-reagent contaminant list and non-bacterial read filtering remove laboratory contaminants prior to downstream modeling.",
+      "paper_or_code_location": "Methods / Decontamination pipeline & TCGA_STAD/decontaminant-stad-01.R (L275-L344)",
+      "input_version": {
+        "source_label": "MicrobiomeXsdu/TCGA_STAD GitHub repository",
+        "version_or_commit": "GitHub TCGA_STAD (HEAD)",
+        "manifest_paths": [
+          "TCGA_STAD/decontaminant-stad-01.R"
+        ],
+        "file_checksums": {
+          "TCGA_STAD/decontaminant-stad-01.R": "a4acdba227e92c21947b2e80fe2c08b66629fe0915ed901a5f153bc8bbb01b8b"
+        }
+      },
+      "analysis_type": "static_code_inspection",
+      "execution_mode": "manual_source_check",
+      "analysis_function": "inspect_github_scripts",
+      "metric": {
+        "name": "blocklist_typo_found",
+        "metric_key": "code_trailing_e_typos_found",
+        "value": true,
+        "direction": "boolean_indicator",
+        "unit_or_scale": "Boolean indicator confirming misspelled contaminant genera out of 70 in blank_list_true",
+        "paper_reported_value": null
+      },
+      "denominator": {
+        "cohort": "70 blank-reagent contaminant genera listed in decontaminant-stad-01.R blank_list_true",
+        "cohort_accounting_key": "github_blank_blocklist",
+        "eligible_n": 70,
+        "evaluated_n": 70,
+        "events": 9,
+        "exclusions_or_missing": "All 70 entries in blank_list_true inspected deterministically."
+      },
+      "uncertainty": {
+        "estimand": "Count of trailing-'e' misspelled contaminant names in blank_list_true",
+        "estimate_type": "exact_static_code_check",
+        "interval_type": "deterministic_exact",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": null,
+        "p_test": "Deterministic static string verification; no sampling uncertainty.",
+        "paired_split_summary": "9 of 70 contaminant names fail exact %in% matching unless independently flagged by decontam.",
+        "notes": "Separately, the paper claims non-bacterial reads were removed yet reports human adenovirus C (HAdV-C) as a top diagnostic feature."
+      },
+      "limitations": "A misspelled genus in blank_list_true can still be removed if independently flagged by statistical decontam filtering.",
+      "verdict": "INVALIDATED",
+      "verdict_rationale": "Nine of 70 contaminant names in the exact-match blocklist are misspelled with a stray trailing 'e', causing exact-match decontamination to silently miss them.",
+      "brief_anchors": [
+        "9",
+        "70",
+        "g__Delftiae"
+      ]
+    },
+    {
+      "claim_id": "C4_TSS_BATCH_DOMINANCE_OVER_BIOLOGY",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "Across 1,524 TCGA-STAD bacterial genera (N=448), Tissue Source Site explains 24.2x more df-adjusted variance than Tumor vs. Normal (mean adj. R^2 0.1290 vs. 0.0053) and strongly confounds both Xena OS mortality (chi2=39.35, p=4.61e-5) and Stage IV disease (chi2=69.12, p=1.80e-10).",
+      "paper_claim": "Intratumoral microbiome variation and alpha-diversity differences in TCGA-STAD reflect tumor biology and independently predict survival without hospital-site confounding.",
+      "paper_or_code_location": "Results / Tumor-vs-normal diversity, survival LASSO-Cox & TCGA_STAD/10-model-lasso-cox-micro-os.R",
+      "input_version": {
+        "source_label": "Poore et al. (2020) TCGA Kraken & UCSC Xena TCGA-STAD",
+        "version_or_commit": "Poore 2020 + UCSC Xena STAD survival",
+        "manifest_paths": [
+          "Metadata-TCGA-Kraken-17625-Samples.csv",
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv",
+          "xena/STAD_survival.txt",
+          "xena/gdc_case_uuid_to_barcode.tsv"
+        ],
+        "file_checksums": {
+          "Metadata-TCGA-Kraken-17625-Samples.csv": "25661502631b475902472c223c52bbd3fbe995210026783a14b4c5b2cb30b701",
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
+          "xena/STAD_survival.txt": "6b7ca612fd490757b511149e7e4139fdcc7f9f9fcba0385cd65aa05a6af7f2da",
+          "xena/gdc_case_uuid_to_barcode.tsv": "7dd2a6a6235d8d63bdb97abfc1970a1424eaa370f57015cdefd8c1753c78608b"
+        }
+      },
+      "analysis_type": "alternative_specification",
+      "execution_mode": "alternative_specification",
+      "analysis_function": "audit_tcga_stad_data",
+      "metric": {
+        "name": "variance_ratio",
+        "metric_key": "tss_to_ptnt_adj_r2_ratio",
+        "value": 24.2,
+        "direction": "higher_is_better",
+        "unit_or_scale": "Ratio of mean df-adjusted ANOVA R^2 (TSS / Tumor-vs-Normal)",
+        "paper_reported_value": null,
+        "direction_check": {
+          "operator": ">",
+          "threshold": 10.0,
+          "rationale": "Hospital-site batch variance exceeds tumor-vs-normal biological variance by more than an order of magnitude (24.2x)."
+        }
+      },
+      "denominator": {
+        "cohort": "Deduplicated TCGA-STAD RNA-Seq samples (N=448: 411 PT, 37 NT; 1,524 bacterial genera)",
+        "cohort_accounting_key": "tcga_stad_rnaseq",
+        "eligible_n": 448,
+        "evaluated_n": 448,
+        "events": 411,
+        "exclusions_or_missing": "Outcome contingency tests evaluate N=392 Primary Tumors from TSS sites with >=5 samples (N=376 with non-missing stage)."
+      },
+      "uncertainty": {
+        "estimand": "Ratio of mean df-adjusted one-way ANOVA R^2 across 1,524 bacterial genera (TSS vs. Tumor/Normal)",
+        "estimate_type": "one_way_anova_variance_ratio",
+        "interval_type": "descriptive_ratio_with_confounding_tests",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": null,
+        "p_test": "Auxiliary chi-squared contingency tests on N=392 tumors (TSS>=5): TSS vs. Xena OS mortality chi2=39.35 (p=4.612e-5) and TSS vs. Stage IV chi2=69.12 (p=1.798e-10).",
+        "paired_split_summary": "Unadjusted R^2: TSS 0.1699 vs. PT/NT 0.0076; df-adjusted R^2: TSS 0.1290 vs. PT/NT 0.0053 (24.2x).",
+        "notes": "In 10-model-lasso-cox-micro-os.R, survival outcomes (~os+ostime, L210) are also passed directly into full-dataset SNM normalization."
+      },
+      "limitations": "Variance decomposition is computed on Poore et al.'s genus-level TCGA-STAD matrix rather than the authors' species-level Kraken2 table.",
+      "verdict": "INVALIDATED",
+      "verdict_rationale": "Hospital-site batch variance exceeds tumor-vs-normal biological variance by 24.2x and is strongly confounded with both overall survival and Stage IV disease.",
+      "brief_anchors": [
+        "24.2",
+        "0.1290",
+        "0.0053"
+      ]
+    }
+  ],
+  "challenges_and_negative_controls": [
+    {
+      "challenge_id": "CH1_PURE_NOISE_PRESPLIT_LEAKAGE",
+      "title": "Pure-Noise 10-Permutation Pre-Split Feature Selection Leakage Simulation (N=448)",
+      "kind": "negative_control",
+      "selection_rationale": "Quantifies the upward AUC bias induced by selecting top-16 features on the full dataset before 5-fold CV when labels are pure random permutations.",
+      "analysis_type": "simulation",
+      "execution_mode": "simulation",
+      "analysis_function": "audit_tcga_stad_data",
+      "metric_key": "noise_sim_presplit_leaked_auc",
+      "observed_value": 0.608,
+      "expected_benchmark": "AUC near 0.500 (matching clean in-fold CV AUC 0.504) on permuted random labels",
+      "supports_authors": false,
+      "material_effect_on_interpretation": "Pre-split feature selection alone inflates pure-noise AUC from 0.504 to 0.608 (+0.104) before any SNM leakage or fold cherry-picking.",
+      "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_02'); import reproduce_audit as ra; print(ra.audit_tcga_stad_data()['noise_sim_presplit_leaked_auc'])\""
+    },
+    {
+      "challenge_id": "CH2_TSS_MORTALITY_CONFOUNDING",
+      "title": "Tissue Source Site Confounding with UCSC Xena Overall Survival Mortality (N=392)",
+      "kind": "sensitivity_challenge",
+      "selection_rationale": "Tests whether hospital collection site (TSS >= 5) is significantly associated with patient mortality in TCGA-STAD, creating confounding when TSS is omitted from survival models.",
+      "analysis_type": "alternative_specification",
+      "execution_mode": "alternative_specification",
+      "analysis_function": "audit_tcga_stad_data",
+      "metric_key": "tss_dead_chi2",
+      "observed_value": 39.35,
+      "expected_benchmark": "Null chi-squared association (p > 0.05) if mortality is independent of Tissue Source Site",
+      "supports_authors": false,
+      "material_effect_on_interpretation": "Hospital site strongly predicts mortality (chi2=39.35, p=4.612e-5) and Stage IV (chi2=69.12, p=1.798e-10), confounding unadjusted microbiome survival models.",
+      "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_02'); import reproduce_audit as ra; print(ra.audit_tcga_stad_data()['tss_dead_chi2'])\""
+    },
+    {
+      "challenge_id": "CH3_PAIRED_ALPHA_DIVERSITY_NULL",
+      "title": "Within-Patient Matched Pair Observed Richness Alpha-Diversity Check (N=34 Pairs)",
+      "kind": "sensitivity_challenge",
+      "selection_rationale": "Tests whether the unpaired observed-richness difference (p=0.0055) holds when restricting to 34 matched tumor-normal pairs from the same patients.",
+      "analysis_type": "alternative_specification",
+      "execution_mode": "alternative_specification",
+      "analysis_function": "audit_tcga_stad_data",
+      "metric_key": "paired_obs_p",
+      "observed_value": 0.8652,
+      "expected_benchmark": "Significant reduction in tumor alpha diversity (p < 0.05) in matched within-patient pairs",
+      "supports_authors": false,
+      "material_effect_on_interpretation": "Matched-pair Wilcoxon test is completely null for Observed richness (p=0.8652) and Shannon diversity (p=0.1293).",
+      "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_02'); import reproduce_audit as ra; print(ra.audit_tcga_stad_data()['paired_obs_p'])\""
+    }
+  ],
+  "counterevidence_retained": [
+    {
+      "counterevidence_id": "CE1_PAIRED_WITHIN_PATIENT_SIGNAL",
+      "summary": "Leak-free patient-grouped 5-fold L2 logistic regression on 34 matched tumor-normal pairs (68 samples) achieves ROC AUROC = 0.826 on Poore genus-level TCGA-STAD data.",
+      "analysis_type": "alternative_specification",
+      "execution_mode": "alternative_specification",
+      "analysis_function": "audit_tcga_stad_data",
+      "metric_key": "auc_paired_l2_lr",
+      "observed_value": 0.826,
+      "how_it_supports_authors_or_temp_criticism": "Demonstrates that genuine within-patient tumor-vs-normal microbial differences exist in TCGA-STAD even without leakage, while still invalidating the authors' leaked diagnostic, survival, and mediation scripts."
+    }
+  ],
+  "allowed_metric_keys": [
+    "auc_paired_l2_lr",
+    "auc_stratified5f_rf",
+    "auc_tss_groupkfold_rf",
+    "code_blank_list_count",
+    "code_diag_boruta_global_line",
+    "code_diag_fold5_hardcoded_line",
+    "code_diag_snm_bio_var_line",
+    "code_diag_snm_boruta_fold_hits",
+    "code_mediation_loop1_hardcoded_found",
+    "code_mediation_loop1_hardcoded_hits",
+    "code_mediation_loop1_m_line",
+    "code_mediation_loop1_x_line",
+    "code_rmd_all_load_snm_and_sims100",
+    "code_rmd_mediation_files_count",
+    "code_rmd_snm_sims100_count",
+    "code_surv_change_typo_line",
+    "code_surv_seed1046_line",
+    "code_surv_snm_bio_var_line",
+    "code_surv_snm_seed_typo_hits",
+    "code_trailing_e_typo_count",
+    "code_trailing_e_typos_found",
+    "n_bacteria_genera",
+    "n_nt",
+    "n_nt_tss_sites",
+    "n_pairs",
+    "n_pt",
+    "n_pt_tss_ge5",
+    "n_pt_tss_ge5_os",
+    "n_pt_tss_ge5_stage",
+    "n_total",
+    "noise_sim_clean_auc",
+    "noise_sim_presplit_leaked_auc",
+    "paired_obs_nt_med",
+    "paired_obs_p",
+    "paired_obs_pt_med",
+    "paired_shannon_nt_med",
+    "paired_shannon_p",
+    "paired_shannon_pt_med",
+    "ptnt_mean_adj_r2",
+    "ptnt_mean_r2",
+    "tss_dead_chi2",
+    "tss_dead_p",
+    "tss_groupkfold_max_nt_fold",
+    "tss_groupkfold_min_nt_fold",
+    "tss_groupkfold_zero_nt_folds",
+    "tss_mean_adj_r2",
+    "tss_mean_r2",
+    "tss_stage4_chi2",
+    "tss_stage4_p",
+    "tss_to_ptnt_adj_r2_ratio",
+    "unpaired_obs_nt_med",
+    "unpaired_obs_p",
+    "unpaired_obs_pt_med",
+    "unpaired_shannon_nt_med",
+    "unpaired_shannon_p",
+    "unpaired_shannon_pt_med"
+  ]
+}

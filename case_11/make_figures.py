@@ -38,20 +38,19 @@ def _apply_style() -> None:
 def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 1 (Plain-English): Healthy Hainan controls separate external cohorts at AUC 0.999."""
     _apply_style()
-    pairs = metrics["cross_disease_5mag_batch_audit"]["cv_5x5_pairs"]
     fig, ax = plt.subplots(figsize=(8.0, 3.2), constrained_layout=True)
 
     labels = [
         "Negative Control: Healthy Hainan\nvs. External Parkinson's (n=125)",
-        "Negative Control: Healthy Hainan\nvs. External Hepatitis B (n=92)",
+        "Negative Control: Healthy Hainan\nvs. External Healthy (HB, n=92)",
         "Paper Claim: Graves' Disease (GR)\nvs. External Parkinson's (n=99)",
         "Within-Hainan Reference\nGraves' (GR) vs. Healthy (n=98)",
     ]
     vals = [
-        pairs["clr_neg_hainan_co_vs_pd"]["rf_auc"],
-        pairs["clr_neg_hainan_co_vs_ext_hb"]["rf_auc"],
-        pairs["clr_gd_vs_pd"]["rf_auc"],
-        pairs["clr_within_hainan_gd_vs_co"]["rf_auc"],
+        metrics["clr_neg_hainan_co_vs_pd_rf_auc"],
+        metrics["clr_neg_hainan_co_vs_ext_hb_rf_auc"],
+        metrics["clr_gd_vs_pd_rf_auc"],
+        metrics["clr_within_hainan_gd_vs_co_rf_auc"],
     ]
     y = np.arange(len(labels))[::-1]
     ax.barh(y, vals, color=["#b91c1c", "#dc2626", "#d97706", "#0f766e"], height=0.56)
@@ -68,9 +67,6 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
 def plot_layer2_batch_negative_control(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 2 (Methodological): Cross-disease batch separation vs. genuine within-Hainan signal."""
     _apply_style()
-    pairs = metrics["cross_disease_5mag_batch_audit"]["cv_5x5_pairs"]
-    nest = metrics["nested_cv_5x3_within_hainan"]
-    saved = metrics["authors_saved_rdata_models"]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.8), constrained_layout=True)
 
@@ -81,10 +77,10 @@ def plot_layer2_batch_negative_control(metrics: dict[str, Any]) -> plt.Figure:
         "Within-Hainan:\nGR vs. CO (n=98)",
     ]
     rf_vals = [
-        pairs["clr_neg_hainan_co_vs_pd"]["rf_auc"],
-        pairs["clr_neg_hainan_co_vs_ext_hb"]["rf_auc"],
-        pairs["clr_gd_vs_pd"]["rf_auc"],
-        pairs["clr_within_hainan_gd_vs_co"]["rf_auc"],
+        metrics["clr_neg_hainan_co_vs_pd_rf_auc"],
+        metrics["clr_neg_hainan_co_vs_ext_hb_rf_auc"],
+        metrics["clr_gd_vs_pd_rf_auc"],
+        metrics["clr_within_hainan_gd_vs_co_rf_auc"],
     ]
     y1 = np.arange(len(labels_a))[::-1]
     ax1.barh(y1, rf_vals, color=["#b91c1c", "#dc2626", "#d97706", "#0f766e"], height=0.54)
@@ -105,11 +101,11 @@ def plot_layer2_batch_negative_control(metrics: dict[str, Any]) -> plt.Figure:
         "Saved RData: MAGs\n(Mild GS vs. CO)",
     ]
     vals_b = [
-        nest["species_clr_gr_vs_co"]["full_auc"],
-        nest["mags_clr_gr_vs_co"]["full_auc"],
-        saved["bins_mags"]["health_vs_gr_auc"],
-        saved["combined"]["health_vs_gr_auc"],
-        saved["bins_mags"]["health_vs_gs_auc"],
+        metrics["nested_species_full_auc"],
+        metrics["nested_mags_full_auc"],
+        metrics["saved_bins_mags_health_vs_gr_auc"],
+        metrics["saved_combined_health_vs_gr_auc"],
+        metrics["saved_bins_mags_health_vs_gs_auc"],
     ]
     y2 = np.arange(len(labels_b))[::-1]
     ax2.barh(y2, vals_b, color=["#0f766e", "#0d9488", "#475569", "#64748b", "#94a3b8"], height=0.56)
@@ -128,7 +124,7 @@ FIGURES: list[dict[str, Any]] = [
         "layer": 1,
         "filename": "fig1_layer1_plain_english.png",
         "title": "Figure 1 · Plain-English Summary: Healthy Controls Separate External Cohorts at AUC 0.999",
-        "caption": "Using the exact same 5 MAGs, healthy Hainan controls separate external Parkinson's (0.9992) and Hepatitis B (0.9990) cohorts even better than Graves' disease (0.9948), proving the cross-disease specificity claim is pure cohort/batch separation.",
+        "caption": "Using the exact same 5 MAGs, healthy Hainan controls separate external Parkinson's (0.9992) and external healthy (HB, 0.9990) cohorts even better than Graves' disease (0.9948), proving the cross-disease specificity claim is pure cohort/batch separation.",
         "func": "plot_layer1_plain_english",
     },
     {

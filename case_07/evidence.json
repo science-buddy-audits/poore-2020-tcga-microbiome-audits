@@ -1,0 +1,616 @@
+{
+  "schema_version": "public_evidence_v1",
+  "case_id": "case_07",
+  "study": {
+    "title": "Intratumoral Microbiota-Host Interactions Shape the Variability of Lung Adenocarcinoma and Lung Squamous Cell Carcinoma in Recurrence and Metastasis",
+    "citation": "Zhou et al., Microbiology Spectrum (2023) \u00b7 Unretracted",
+    "doi": "10.1128/spectrum.03738-22",
+    "pmcid": "PMC10269859",
+    "journal": "Microbiology Spectrum",
+    "pub_year": 2023
+  },
+  "verdict": {
+    "final_verdict": "INVALIDATED",
+    "badge_label": "INVALIDATED",
+    "mixed_evidence": false,
+    "combination_rule": "Study-level verdict is INVALIDATED because all three primary LUSC recurrence/prognosis claims fail independent audit across both DFI-3yr (N=105) and PFI-3yr (N=182) definitions: pre-CV feature leakage lets random labels reach AUC=0.8559 while strict nested CV collapses to 0.5870 and pub19 to 0.3755 (C1: INVALIDATED), 34 pure Gaussian noise variables reproduce the 0.857-0.973 in-sample 4-year KM AUCs while OOF collapses to 0.381-0.528 (C2: INVALIDATED), and RM richness, host-microbe Mantel coupling, and FDR-corrected taxa are all null (C3: INVALIDATED). Only the baseline ecological observation that overall LUSC genus richness exceeds LUAD (p=1.64e-15, N=985) reproduces.",
+    "rationale": "Direct inspection of the authors' published GitHub scripts (RM_classification.py, Survival_analysis.R) combined with empirical re-execution on 429 linked TCGA-LUSC primary tumors (DFI-3yr N=105: 36 RM, 69 non-RM; PFI-3yr N=182: 92 RM, 90 non-RM) demonstrates that (1) RM_classification.py loads pre-filtered feature tables prior to StratifiedKFold, allowing 20 random-label shuffles to achieve AUC=0.8559 (DFI-3yr) and 0.7856 (PFI-3yr) while strict nested CV collapses to 0.5870 / 0.5660 and the 19 available 34RMSig features score 0.3755 / 0.5361; (2) fitting a 34-variable Cox model on 14-36 events (EPV 0.41-1.06) and evaluating in-sample via survivalROC(method='KM') lets 34 pure Gaussian noise variables reach 4-year AUCs of 0.857 (OS), 0.973 (DSS), and 0.819 (DFI) with p<1e-10, collapsing to 0.445-0.518 OOF (pub19 OOF OS AUC=0.5278, p=0.6393); and (3) RM richness (p=0.504 unrarefied, 0.826 rarefied-5000), Mantel host-microbe coupling across Raw/Voom/Clean (p=0.231-0.587), and BH-FDR<0.05 taxa (0 across all matrices) are all null."
+  },
+  "inputs": [
+    {
+      "relative_path": "Kraken-TCGA-Raw-Data-17625-Samples.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Raw-Data-17625-Samples.csv",
+      "fetch_mode": "http",
+      "sha256": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
+      "size_bytes": 80494227,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "81d3b93d7640d51032c9a5f1425cb582968c5790ac674938398215b9e03d0c96",
+      "size_bytes": 427269919,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Full-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Full-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "5598335f7bf4e5ac11172a17ae32501eaed53ce2dd3c175d6b04fa9008af4122",
+      "size_bytes": 561347961,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "8c0e3f584cf8600b8fe9a74d83ade6824722c7b0106065b2312905d5941371d1",
+      "size_bytes": 491391104,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "d9c04c616d40244867505abcbe1bb0a1701a4268a1840539b8ca8b61883bbac7",
+      "size_bytes": 52575714,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "16a66b1f3eb6d75b5fdb97576b271fd3deff85c4bb6675704aa2ceea61b4220d",
+      "size_bytes": 391940435,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Metadata-TCGA-Kraken-17625-Samples.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Metadata-TCGA-Kraken-17625-Samples.csv",
+      "fetch_mode": "http",
+      "sha256": "25661502631b475902472c223c52bbd3fbe995210026783a14b4c5b2cb30b701",
+      "size_bytes": 11401610,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "gene_microbiota_interaction/Procrustes_analysis.R",
+      "source_url": "https://github.com/xfchow/gene_microbiota_interaction.git",
+      "fetch_mode": "git",
+      "sha256": "e7017e1164d87dbd390ff50b41f94daf9285e054850273397127d40572bd7510",
+      "size_bytes": 2534,
+      "git_commit": "f50d7bf2a57614918f7da4772c40955d728c551c",
+      "release": "GitHub gene_microbiota_interaction (HEAD)"
+    },
+    {
+      "relative_path": "gene_microbiota_interaction/README.md",
+      "source_url": "https://github.com/xfchow/gene_microbiota_interaction.git",
+      "fetch_mode": "git",
+      "sha256": "c8778a7e552b3c0ec7d034d5617d51ee8a0c6b60eafe341d4393e9362accb3a0",
+      "size_bytes": 1998,
+      "git_commit": "f50d7bf2a57614918f7da4772c40955d728c551c",
+      "release": "GitHub gene_microbiota_interaction (HEAD)"
+    },
+    {
+      "relative_path": "gene_microbiota_interaction/RM_classification.py",
+      "source_url": "https://github.com/xfchow/gene_microbiota_interaction.git",
+      "fetch_mode": "git",
+      "sha256": "a421154268373921c0786ee19cf003170b9c0c77fd59ede60fff36308ab214ae",
+      "size_bytes": 5598,
+      "git_commit": "f50d7bf2a57614918f7da4772c40955d728c551c",
+      "release": "GitHub gene_microbiota_interaction (HEAD)"
+    },
+    {
+      "relative_path": "gene_microbiota_interaction/Spearman_correlation_analysis.py",
+      "source_url": "https://github.com/xfchow/gene_microbiota_interaction.git",
+      "fetch_mode": "git",
+      "sha256": "981ce61955bde630f13cf2ee042f89d52b80fa279c91212eb9a23be19a008868",
+      "size_bytes": 1049,
+      "git_commit": "f50d7bf2a57614918f7da4772c40955d728c551c",
+      "release": "GitHub gene_microbiota_interaction (HEAD)"
+    },
+    {
+      "relative_path": "gene_microbiota_interaction/Survival_analysis.R",
+      "source_url": "https://github.com/xfchow/gene_microbiota_interaction.git",
+      "fetch_mode": "git",
+      "sha256": "41075e88e49a751c6328db00a87a8fef3cdbab2b1bbef4e1921c137cb6a0ac6c",
+      "size_bytes": 4699,
+      "git_commit": "f50d7bf2a57614918f7da4772c40955d728c551c",
+      "release": "GitHub gene_microbiota_interaction (HEAD)"
+    },
+    {
+      "relative_path": "gene_microbiota_interaction/collection_microbiota_at_all_levels.py",
+      "source_url": "https://github.com/xfchow/gene_microbiota_interaction.git",
+      "fetch_mode": "git",
+      "sha256": "8e27bdf6ea16b8ed638b045e8ce6d9d125fe0a8280c8c9ed691a994551e54247",
+      "size_bytes": 2780,
+      "git_commit": "f50d7bf2a57614918f7da4772c40955d728c551c",
+      "release": "GitHub gene_microbiota_interaction (HEAD)"
+    },
+    {
+      "relative_path": "gene_microbiota_interaction/diversity_analysis.R",
+      "source_url": "https://github.com/xfchow/gene_microbiota_interaction.git",
+      "fetch_mode": "git",
+      "sha256": "8d1782e19d23c511adabf7e9911d467ca0e7d69d3d11e72c24798a108e27c2a7",
+      "size_bytes": 5974,
+      "git_commit": "f50d7bf2a57614918f7da4772c40955d728c551c",
+      "release": "GitHub gene_microbiota_interaction (HEAD)"
+    },
+    {
+      "relative_path": "supplements/1_spectrum.03738-22-s0001.pdf.bioc.json",
+      "source_url": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/supplmat.cgi/BioC_json/PMC10269859/list",
+      "fetch_mode": "bioc",
+      "sha256": "3773f6be1fb08e13ef93fc106fb8eaa181671cec5439e4fd0836330511b73008",
+      "size_bytes": 843,
+      "release": "PMC10269859 NCBI BioC supplementary material"
+    },
+    {
+      "relative_path": "xena/LUAD_HiSeqV2.gz",
+      "source_url": "https://tcga.xenahubs.net/download/TCGA.LUAD.sampleMap/HiSeqV2.gz",
+      "fetch_mode": "http",
+      "sha256": "5432e5a67fc4c4fd6ca22f76f18494756f0e8409a8969df3157935f39947aa00",
+      "size_bytes": 30884695,
+      "release": "TCGA-LUAD public release (UCSC Xena)"
+    },
+    {
+      "relative_path": "xena/LUAD_clinicalMatrix.tsv",
+      "source_url": "https://tcga.xenahubs.net/download/TCGA.LUAD.sampleMap/LUAD_clinicalMatrix",
+      "fetch_mode": "http",
+      "sha256": "0e7a7fa7773a44326d2270160201b059c50c8a0c75359359a8639772497db59a",
+      "size_bytes": 710194,
+      "release": "TCGA-LUAD public release (UCSC Xena)"
+    },
+    {
+      "relative_path": "xena/LUAD_survival.txt",
+      "source_url": "https://tcga.xenahubs.net/download/survival/LUAD_survival.txt",
+      "fetch_mode": "http",
+      "sha256": "224589c8088c56804e871d91062259afabfab6ceebab952c3837e6209d78e115",
+      "size_bytes": 34045,
+      "release": "TCGA-LUAD public release (UCSC Xena)"
+    },
+    {
+      "relative_path": "xena/LUSC_HiSeqV2.gz",
+      "source_url": "https://tcga.xenahubs.net/download/TCGA.LUSC.sampleMap/HiSeqV2.gz",
+      "fetch_mode": "http",
+      "sha256": "baa2b486d38cb68be6921b72dd798dd71a08a560ce3d4b5e690aa8c2a77bfa0d",
+      "size_bytes": 30037912,
+      "release": "TCGA-LUSC public release (UCSC Xena)"
+    },
+    {
+      "relative_path": "xena/LUSC_clinicalMatrix.tsv",
+      "source_url": "https://tcga.xenahubs.net/download/TCGA.LUSC.sampleMap/LUSC_clinicalMatrix",
+      "fetch_mode": "http",
+      "sha256": "9afa946e9136a2d6848da0897fea3a1cfbc8cad1f4cf9a52b3d00e2781c84a2f",
+      "size_bytes": 604901,
+      "release": "TCGA-LUSC public release (UCSC Xena)"
+    },
+    {
+      "relative_path": "xena/LUSC_survival.txt",
+      "source_url": "https://tcga.xenahubs.net/download/survival/LUSC_survival.txt",
+      "fetch_mode": "http",
+      "sha256": "7e780f441940cdaf68d1195eced19ab6de461f1b91ac3cb0735b761b261a250d",
+      "size_bytes": 26749,
+      "release": "TCGA-LUSC public release (UCSC Xena)"
+    },
+    {
+      "relative_path": "xena/gdc_case_uuid_to_barcode.tsv",
+      "source_url": "https://api.gdc.cancer.gov/cases",
+      "fetch_mode": "gdc_uuid_map",
+      "sha256": "7dd2a6a6235d8d63bdb97abfc1970a1424eaa370f57015cdefd8c1753c78608b",
+      "size_bytes": 152532,
+      "release": "NCI GDC TCGA case UUID to submitter barcode mapping"
+    }
+  ],
+  "unavailable_inputs_and_manual_review": [
+    {
+      "item": "15 of 27 published 34RMSig host genes (1 miRNA + 14 GENCODE lncRNAs/pseudogenes) absent from legacy UCSC Xena LUSC_HiSeqV2",
+      "status": "partial_feature_coverage",
+      "impact_on_audit": "Direct fixed-signature checks (pub19) evaluate the 12 available genes plus all 7/7 taxa; however, both strict nested CV across all expressed genes and the 34-variable Gaussian noise Cox benchmark directly test the full 34-feature protocol.",
+      "manual_review_or_reopening_path": "Stage GDC GENCODE v36 FPKM counts containing the 15 non-coding RNAs to re-evaluate the full 34-feature fixed panel; this does not alter the pre-CV leakage or 34-variable EPV overfitting findings."
+    }
+  ],
+  "numerical_tolerances": {
+    "locked_env_abs_tol": 1e-06,
+    "cross_platform_abs_tol": 0.0005,
+    "brief_display_rounding_tol": 0.002,
+    "notes": "Deterministic seeded RF (random_state=18), StratifiedKFold (random_state=44), 999-perm Mantel (seed=42), 20-perm random-label RF (seed=123), and 34-noise Cox (seed=2024) match within 1e-6 on locked Python 3.11; 5e-4 across platforms; 2e-3 for 3-decimal brief display."
+  },
+  "headline_claims": [
+    {
+      "claim_id": "C1_RM_CLASSIFIER_LEAKAGE",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "Moving feature selection strictly inside 5-fold cross-validation on LUSC DFI-3yr (N=105) drops Random Forest ROC AUC from leaky 0.835263 to 0.586970 (pub19: 0.375491; PFI-3yr nested: 0.566049), while 20 random-label shuffles under leaky pre-selection achieve 0.855888.",
+      "paper_claim": "A 34-feature host-microbiota signature (34RMSig: 27 genes + 7 taxa) classifies LUSC 3-year recurrence/metastasis (RM vs non-RM) with 5-fold cross-validation AUC = 0.81.",
+      "paper_or_code_location": "Results / Fig. 4 and gene_microbiota_interaction/RM_classification.py",
+      "input_version": {
+        "source_label": "Poore et al. (2020) TCGA Kraken + UCSC Xena LUSC_HiSeqV2 & LUSC_survival + xfchow/gene_microbiota_interaction",
+        "version_or_commit": "2020-04-04 / GitHub HEAD",
+        "manifest_paths": [
+          "Metadata-TCGA-Kraken-17625-Samples.csv",
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv",
+          "xena/LUSC_HiSeqV2.gz",
+          "xena/LUSC_survival.txt",
+          "xena/LUSC_clinicalMatrix.tsv",
+          "gene_microbiota_interaction/RM_classification.py"
+        ],
+        "file_checksums": {
+          "Metadata-TCGA-Kraken-17625-Samples.csv": "25661502631b475902472c223c52bbd3fbe995210026783a14b4c5b2cb30b701",
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
+          "xena/LUSC_HiSeqV2.gz": "baa2b486d38cb68be6921b72dd798dd71a08a560ce3d4b5e690aa8c2a77bfa0d",
+          "xena/LUSC_survival.txt": "7e780f441940cdaf68d1195eced19ab6de461f1b91ac3cb0735b761b261a250d",
+          "xena/LUSC_clinicalMatrix.tsv": "9afa946e9136a2d6848da0897fea3a1cfbc8cad1f4cf9a52b3d00e2781c84a2f",
+          "gene_microbiota_interaction/RM_classification.py": "a421154268373921c0786ee19cf003170b9c0c77fd59ede60fff36308ab214ae"
+        }
+      },
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_lusc_dfi_3yr",
+      "metric": {
+        "name": "auroc",
+        "metric_key": "dfi3y_ml_strict_nested_5fold_auc",
+        "value": 0.58697,
+        "direction": "higher_is_better",
+        "unit_or_scale": "Mean 5-fold nested CV ROC AUROC [0, 1] (0.50 = chance)",
+        "paper_reported_value": 0.81,
+        "direction_check": {
+          "operator": "<",
+          "comparator_metric_key": "dfi3y_ml_leaky_global_preselect_auc",
+          "rationale": "Strict nested 5-fold CV AUC (0.586970) drops sharply below leaky global pre-selection (0.835263) and paper's 0.81."
+        }
+      },
+      "denominator": {
+        "cohort": "TCGA-LUSC 3-year DFI recurrence cohort (N=105: 36 RM, 69 non-RM) from 429 linked LUSC primary tumors",
+        "cohort_accounting_key": "lusc_dfi_3yr",
+        "eligible_n": 429,
+        "evaluated_n": 105,
+        "events": 36,
+        "exclusions_or_missing": "Restricted to linked LUSC primary tumors with Xena HiSeqV2 and 3-year DFI status (RM <= 1,095d or non-RM >= 1,095d); PFI-3yr sensitivity evaluates N=182."
+      },
+      "uncertainty": {
+        "estimand": "Mean 5-fold nested CV ROC AUROC for LUSC 3-year recurrence/metastasis",
+        "estimate_type": "nested_kfold_cv_mean",
+        "interval_type": "cross_validation_point_estimate",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": null,
+        "p_test": "Benchmarked directly against 20-permutation random-label leaky CV (0.855888 on DFI-3yr; 0.785629 on PFI-3yr).",
+        "paired_split_summary": "DFI-3yr: leaky 0.835263, random leaky 0.855888, strict nested 0.586970, pub19 0.375491; PFI-3yr: leaky 0.716455, random leaky 0.785629, strict nested 0.566049, pub19 0.536062.",
+        "notes": "Static code inspection confirms RM_classification.py loads pre-filtered LUSC_fpkm.csv and LUSC_microbe.csv before StratifiedKFold."
+      },
+      "limitations": "15 of 27 published 34RMSig genes (1 miRNA + 14 GENCODE lncRNAs/pseudogenes) are absent from legacy UCSC Xena LUSC_HiSeqV2, so pub19 evaluates the 12 available genes + all 7 taxa.",
+      "verdict": "INVALIDATED",
+      "verdict_rationale": "Author script RM_classification.py loads pre-filtered gene/microbe tables prior to StratifiedKFold; reproducing that pre-CV leakage gives random labels AUC=0.8559, whereas strict nested CV drops to 0.5870 (pub19: 0.3755).",
+      "brief_anchors": [
+        "0.587",
+        "0.835",
+        "0.856",
+        "0.375"
+      ]
+    },
+    {
+      "claim_id": "C2_COX_SURVIVAL_OVERFIT",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "Out-of-fold 4-year Kaplan-Meier ROC AUC for OS on the 19 available 34RMSig features collapses to 0.527758 (DSS 0.406031, DFI 0.380837; OOF log-rank p=0.639295), while 34 pure Gaussian noise variables hit 0.857492 (OS), 0.972670 (DSS), and 0.819143 (DFI) in-sample.",
+      "paper_claim": "A 34-feature Cox proportional hazards risk score derived from 34RMSig accurately predicts 4-year OS (AUC=0.913), DSS (AUC=0.944), and DFI (AUC=0.894) in TCGA-LUSC.",
+      "paper_or_code_location": "Results / Fig. 5 and gene_microbiota_interaction/Survival_analysis.R",
+      "input_version": {
+        "source_label": "Poore et al. (2020) TCGA Kraken + UCSC Xena LUSC_HiSeqV2 & LUSC_survival + xfchow/gene_microbiota_interaction",
+        "version_or_commit": "2020-04-04 / GitHub HEAD",
+        "manifest_paths": [
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv",
+          "xena/LUSC_HiSeqV2.gz",
+          "xena/LUSC_survival.txt",
+          "gene_microbiota_interaction/Survival_analysis.R"
+        ],
+        "file_checksums": {
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
+          "xena/LUSC_HiSeqV2.gz": "baa2b486d38cb68be6921b72dd798dd71a08a560ce3d4b5e690aa8c2a77bfa0d",
+          "xena/LUSC_survival.txt": "7e780f441940cdaf68d1195eced19ab6de461f1b91ac3cb0735b761b261a250d",
+          "gene_microbiota_interaction/Survival_analysis.R": "41075e88e49a751c6328db00a87a8fef3cdbab2b1bbef4e1921c137cb6a0ac6c"
+        }
+      },
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_lusc_dfi_3yr",
+      "metric": {
+        "name": "auroc",
+        "metric_key": "dfi3y_cox_os_pub19_oof_4yr_km_auc",
+        "value": 0.527758,
+        "direction": "higher_is_better",
+        "unit_or_scale": "Out-of-fold 4-year Heagerty KM time-dependent ROC AUC [0, 1]",
+        "paper_reported_value": 0.913,
+        "direction_check": {
+          "operator": "<",
+          "comparator_metric_key": "dfi3y_cox_os_pub19_insample_4yr_km_auc",
+          "rationale": "Out-of-fold 4-year KM OS AUC (0.527758) collapses to chance relative to in-sample (0.761778) and published 0.913."
+        }
+      },
+      "denominator": {
+        "cohort": "TCGA-LUSC DFI-3yr OS survival subset (N=104, 25 OS deaths; 34-variable EPV = 0.735)",
+        "cohort_accounting_key": "lusc_dfi3y_cox_os",
+        "eligible_n": 105,
+        "evaluated_n": 104,
+        "events": 25,
+        "exclusions_or_missing": "1 of 105 DFI-3yr patients has missing/non-positive OS.time; DSS evaluates N=98 (14 events, EPV=0.412); DFI evaluates N=105 (36 events, EPV=1.059)."
+      },
+      "uncertainty": {
+        "estimand": "Out-of-fold 4-year Heagerty KM time-dependent ROC AUC for OS (1,460 days)",
+        "estimate_type": "oof_survival_roc_km",
+        "interval_type": "cross_validation_point_estimate",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": null,
+        "p_test": "No formal p-value attached directly to 4-year KM AUC; auxiliary OOF median-split log-rank p=0.639295 (OS), 0.603265 (DSS), 0.056077 (DFI).",
+        "paired_split_summary": "DFI-3yr OS pub19: in-sample 0.761778 -> OOF 0.527758 (C=0.512931); 34-noise in-sample 0.857492 (median opt p=6.82e-13) -> OOF 0.444934; PFI-3yr OS pub19 OOF 0.519155 (p=0.821060).",
+        "notes": "Static code inspection confirms Survival_analysis.R runs coxph -> cox.zph -> survivalROC(method='KM') in-sample with Youden cutpoint."
+      },
+      "limitations": "Only 19 of 34 published features (12 genes + 7 taxa) are present in legacy Xena LUSC_HiSeqV2; the 34-variable Gaussian noise benchmark directly reproduces the full 34-feature dimensionality.",
+      "verdict": "INVALIDATED",
+      "verdict_rationale": "Fitting 34 predictors on 14-36 events (EPV 0.41-1.06) and scoring in-sample with survivalROC allows 34 pure Gaussian noise columns to reach 4-year AUCs of 0.819-0.973 (p<1e-10), while leak-free OOF collapses to chance (0.381-0.528).",
+      "brief_anchors": [
+        "0.528",
+        "0.857",
+        "0.445",
+        "0.973"
+      ]
+    },
+    {
+      "claim_id": "C3_MANTEL_COUPLING_AND_RM_TAXA",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "LUSC host-transcriptome to microbiome Mantel coupling is null across Voom-Full (r=0.014738, p=0.413), Raw (r=0.046145, p=0.231), and Clean (r=-0.011941, p=0.587), alongside null RM richness (p=0.5039 unrarefied, 0.8263 rarefied-5000) and 0 BH-FDR < 0.05 taxa.",
+      "paper_claim": "LUSC recurrence/metastasis tumors exhibit lower bacterial richness, differentially abundant taxa, and significant global host-transcriptome to tissue-microbiome coupling (Procrustes P=0.004, verified by Mantel).",
+      "paper_or_code_location": "Results / Fig. 2-3 (LUSC RM richness, differential taxa, and host-microbe Procrustes/Mantel coupling)",
+      "input_version": {
+        "source_label": "Poore et al. (2020) TCGA Kraken Raw, Voom-Full, and All-Putative-Contaminants-Removed + UCSC Xena LUSC_HiSeqV2",
+        "version_or_commit": "2020-04-04 / sha256-pinned-manifest",
+        "manifest_paths": [
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv",
+          "Kraken-TCGA-Voom-SNM-Full-Data.csv",
+          "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv",
+          "xena/LUSC_HiSeqV2.gz",
+          "xena/LUSC_survival.txt"
+        ],
+        "file_checksums": {
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
+          "Kraken-TCGA-Voom-SNM-Full-Data.csv": "5598335f7bf4e5ac11172a17ae32501eaed53ce2dd3c175d6b04fa9008af4122",
+          "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv": "81d3b93d7640d51032c9a5f1425cb582968c5790ac674938398215b9e03d0c96",
+          "xena/LUSC_HiSeqV2.gz": "baa2b486d38cb68be6921b72dd798dd71a08a560ce3d4b5e690aa8c2a77bfa0d",
+          "xena/LUSC_survival.txt": "7e780f441940cdaf68d1195eced19ab6de461f1b91ac3cb0735b761b261a250d"
+        }
+      },
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_lusc_dfi_3yr",
+      "metric": {
+        "name": "spearman_mantel_r",
+        "metric_key": "dfi3y_mantel_voom_r",
+        "value": 0.014738,
+        "direction": "higher_is_better",
+        "unit_or_scale": "Spearman Mantel correlation r [-1, 1]",
+        "paper_reported_value": null,
+        "direction_check": {
+          "operator": "<",
+          "threshold": 0.1,
+          "rationale": "Host-microbe Mantel correlation on Voom-Full (r=0.014738, p=0.413) is indistinguishable from zero."
+        }
+      },
+      "denominator": {
+        "cohort": "TCGA-LUSC DFI-3yr cohort (N=105: 36 RM, 69 non-RM); PFI-3yr sensitivity evaluates N=182",
+        "cohort_accounting_key": "lusc_dfi_3yr",
+        "eligible_n": 429,
+        "evaluated_n": 105,
+        "events": 36,
+        "exclusions_or_missing": "All 105 DFI-3yr LUSC tumors with paired HiSeqV2 expression and Poore microbiome profiles."
+      },
+      "uncertainty": {
+        "estimand": "999-permutation Spearman Mantel correlation between LUSC host transcriptome and Voom-SNM microbiome distance matrices",
+        "estimate_type": "permutation_mantel_test",
+        "interval_type": "permutation_p_value",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": 0.413,
+        "p_value_metric_key": "dfi3y_mantel_voom_p",
+        "p_test": "One-sided 999-permutation Mantel test (p=0.413 on Voom-Full; Raw p=0.231; Clean p=0.587).",
+        "paired_split_summary": "0 BH-FDR < 0.05 taxa across Raw (1,722), Voom (1,795), and Clean (1,411) in DFI-3yr, and 0 across all three in PFI-3yr; raw richness tracks library size (Spearman r=0.375062, p=9.54e-18); Shewanella vs Shewanellaceae r=1.0.",
+        "notes": "PFI-3yr Mantel tests are likewise null across Raw (r=0.0463, p=0.164), Voom (r=0.0110, p=0.392), and Clean (r=-0.0098, p=0.563)."
+      },
+      "limitations": "Audit uses Mantel tests on Poore matrices and UCSC Xena LUSC_HiSeqV2 rather than the authors' exact R vegan Procrustes ordination on GDC FPKM.",
+      "verdict": "INVALIDATED",
+      "verdict_rationale": "Host-microbe Mantel coupling is null across Raw, Voom-Full, and Clean matrices (p=0.164-0.587), RM richness does not differ before or after rarefaction (p=0.383-0.831), and zero taxa pass BH-FDR < 0.05.",
+      "brief_anchors": [
+        "0.015",
+        "0.413",
+        "0.587",
+        "0.504"
+      ]
+    }
+  ],
+  "challenges_and_negative_controls": [
+    {
+      "challenge_id": "CH1_RANDOM_LABEL_LEAKY_RF",
+      "title": "20-Permutation Random-Label Leaky Feature Pre-Selection Control (DFI-3yr N=105)",
+      "kind": "negative_control",
+      "selection_rationale": "Tests whether global pre-CV feature selection (mirroring RM_classification.py) invents ~0.8+ AUC from randomly permuted recurrence labels.",
+      "analysis_type": "simulation",
+      "execution_mode": "simulation",
+      "analysis_function": "audit_lusc_dfi_3yr",
+      "metric_key": "dfi3y_ml_random_label_20perm_leaky_auc",
+      "observed_value": 0.855888,
+      "expected_benchmark": "ROC AUC near 0.50 on randomly permuted labels if CV is leak-free",
+      "supports_authors": false,
+      "material_effect_on_interpretation": "Random labels achieve mean AUC=0.855888 (higher than real labels at 0.835263), proving the 0.81 headline AUC is a pre-CV selection leakage artifact.",
+      "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_07'); import reproduce_audit as ra; print(ra.audit_lusc_dfi_3yr()['dfi3y_ml_random_label_20perm_leaky_auc'])\""
+    },
+    {
+      "challenge_id": "CH2_34_GAUSSIAN_NOISE_COX_OS",
+      "title": "34 Pure Gaussian Noise Variables In-Sample 4-Year KM Survival AUC (OS EPV=0.735)",
+      "kind": "negative_control",
+      "selection_rationale": "Tests whether 34 pure N(0,1) noise columns reproduce the paper's 0.89-0.94 in-sample 4-year KM survival AUCs under the Survival_analysis.R protocol.",
+      "analysis_type": "simulation",
+      "execution_mode": "simulation",
+      "analysis_function": "audit_lusc_dfi_3yr",
+      "metric_key": "dfi3y_cox_os_noise34_insample_4yr_km_auc",
+      "observed_value": 0.857492,
+      "expected_benchmark": "4-year KM AUC near 0.50 for pure Gaussian noise if evaluation is not overfitted",
+      "supports_authors": false,
+      "material_effect_on_interpretation": "34 pure Gaussian noise variables hit 0.857492 (OS), 0.972670 (DSS), and 0.819143 (DFI) in-sample with log-rank p<1e-10, collapsing to 0.445-0.518 OOF.",
+      "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_07'); import reproduce_audit as ra; print(ra.audit_lusc_dfi_3yr()['dfi3y_cox_os_noise34_insample_4yr_km_auc'])\""
+    },
+    {
+      "challenge_id": "CH3_PFI3Y_NESTED_RF_SENSITIVITY",
+      "title": "PFI-3yr Sensitivity Cohort (N=182) Strict Nested 5-Fold RF AUC",
+      "kind": "sensitivity_challenge",
+      "selection_rationale": "Verifies that the nested-CV collapse is not an artifact of choosing DFI vs PFI as the 3-year recurrence endpoint.",
+      "analysis_type": "alternative_specification",
+      "execution_mode": "alternative_specification",
+      "analysis_function": "audit_lusc_pfi_3yr",
+      "metric_key": "pfi3y_ml_strict_nested_5fold_auc",
+      "observed_value": 0.566049,
+      "expected_benchmark": "AUC near 0.81 if 34RMSig generalizes under PFI-3yr",
+      "supports_authors": false,
+      "material_effect_on_interpretation": "Under PFI-3yr (N=182), strict nested CV also collapses to 0.566049 (pub19: 0.536062), while random-label leaky CV still reaches 0.785629.",
+      "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_07'); import reproduce_audit as ra; print(ra.audit_lusc_pfi_3yr()['pfi3y_ml_strict_nested_5fold_auc'])\""
+    }
+  ],
+  "counterevidence_retained": [
+    {
+      "counterevidence_id": "CE1_LUAD_VS_LUSC_RICHNESS_HOLDS",
+      "summary": "Across all 985 deduplicated TCGA-LUAD and TCGA-LUSC primary tumors in Poore's raw Kraken matrix, raw genus richness is genuinely higher in LUSC than LUAD (median 649.5 vs 615.0, Mann-Whitney U p=1.64e-15).",
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_linkage_diversity_and_code",
+      "metric_key": "lusc_median_richness",
+      "observed_value": 649.5,
+      "how_it_supports_authors_or_temp_criticism": "Confirms that the baseline histological subtype richness difference between LUSC and LUAD reproduces on the underlying Poore matrix, even though all LUSC recurrence/metastasis predictive and survival claims are invalidated."
+    }
+  ],
+  "allowed_metric_keys": [
+    "available_published_34rmsig_genes",
+    "available_published_34rmsig_taxa",
+    "code_rm_clf_has_kfold_or_cv",
+    "code_rm_clf_loads_prefiltered_before_cv",
+    "code_survival_r_uses_insample_coxph_survivalroc",
+    "dfi3y_cox_dfi_epv_34",
+    "dfi3y_cox_dfi_events",
+    "dfi3y_cox_dfi_n",
+    "dfi3y_cox_dfi_noise34_insample_4yr_km_auc",
+    "dfi3y_cox_dfi_noise34_median_opt_logrank_p",
+    "dfi3y_cox_dfi_noise34_oof_4yr_km_auc",
+    "dfi3y_cox_dfi_pub19_insample_4yr_km_auc",
+    "dfi3y_cox_dfi_pub19_oof_4yr_km_auc",
+    "dfi3y_cox_dfi_pub19_oof_c_index",
+    "dfi3y_cox_dfi_pub19_oof_logrank_p",
+    "dfi3y_cox_dss_epv_34",
+    "dfi3y_cox_dss_events",
+    "dfi3y_cox_dss_n",
+    "dfi3y_cox_dss_noise34_insample_4yr_km_auc",
+    "dfi3y_cox_dss_noise34_median_opt_logrank_p",
+    "dfi3y_cox_dss_noise34_oof_4yr_km_auc",
+    "dfi3y_cox_dss_pub19_insample_4yr_km_auc",
+    "dfi3y_cox_dss_pub19_oof_4yr_km_auc",
+    "dfi3y_cox_dss_pub19_oof_c_index",
+    "dfi3y_cox_dss_pub19_oof_logrank_p",
+    "dfi3y_cox_os_epv_34",
+    "dfi3y_cox_os_events",
+    "dfi3y_cox_os_n",
+    "dfi3y_cox_os_noise34_insample_4yr_km_auc",
+    "dfi3y_cox_os_noise34_median_opt_logrank_p",
+    "dfi3y_cox_os_noise34_oof_4yr_km_auc",
+    "dfi3y_cox_os_pub19_insample_4yr_km_auc",
+    "dfi3y_cox_os_pub19_oof_4yr_km_auc",
+    "dfi3y_cox_os_pub19_oof_c_index",
+    "dfi3y_cox_os_pub19_oof_logrank_p",
+    "dfi3y_mantel_clean_p",
+    "dfi3y_mantel_clean_r",
+    "dfi3y_mantel_raw_p",
+    "dfi3y_mantel_raw_r",
+    "dfi3y_mantel_voom_p",
+    "dfi3y_mantel_voom_r",
+    "dfi3y_ml_available_pub19_5fold_auc",
+    "dfi3y_ml_leaky_global_preselect_auc",
+    "dfi3y_ml_random_label_20perm_leaky_auc",
+    "dfi3y_ml_strict_nested_5fold_auc",
+    "dfi3y_n",
+    "dfi3y_n_non_rm",
+    "dfi3y_n_rm",
+    "dfi3y_rarefied_5000_richness_mwu_p",
+    "dfi3y_richness_non_rm_median",
+    "dfi3y_richness_rm_median",
+    "dfi3y_taxa_bh_fdr_lt_005_clean",
+    "dfi3y_taxa_bh_fdr_lt_005_raw",
+    "dfi3y_taxa_bh_fdr_lt_005_voom",
+    "dfi3y_taxa_tested_clean",
+    "dfi3y_taxa_tested_raw",
+    "dfi3y_taxa_tested_voom",
+    "dfi3y_unrarefied_richness_mwu_p",
+    "luad_clinical_sig_vs_gdc_exact_matches",
+    "luad_clinical_sig_vs_gdc_total",
+    "luad_dfi3y_n",
+    "luad_dfi3y_raw_taxa_bh_fdr_lt_005",
+    "luad_median_richness",
+    "luad_vs_lusc_richness_mwu_p",
+    "lusc_lib_size_vs_richness_p",
+    "lusc_lib_size_vs_richness_spearman_r",
+    "lusc_median_richness",
+    "lusc_primary_tumor_cases_linked",
+    "lusc_primary_tumor_cases_total",
+    "n_primary_tumors_luad_lusc",
+    "pfi3y_cox_dfi_epv_34",
+    "pfi3y_cox_dfi_events",
+    "pfi3y_cox_dfi_n",
+    "pfi3y_cox_dfi_noise34_insample_4yr_km_auc",
+    "pfi3y_cox_dfi_noise34_median_opt_logrank_p",
+    "pfi3y_cox_dfi_noise34_oof_4yr_km_auc",
+    "pfi3y_cox_dfi_pub19_insample_4yr_km_auc",
+    "pfi3y_cox_dfi_pub19_oof_4yr_km_auc",
+    "pfi3y_cox_dfi_pub19_oof_c_index",
+    "pfi3y_cox_dfi_pub19_oof_logrank_p",
+    "pfi3y_cox_dss_epv_34",
+    "pfi3y_cox_dss_events",
+    "pfi3y_cox_dss_n",
+    "pfi3y_cox_dss_noise34_insample_4yr_km_auc",
+    "pfi3y_cox_dss_noise34_median_opt_logrank_p",
+    "pfi3y_cox_dss_noise34_oof_4yr_km_auc",
+    "pfi3y_cox_dss_pub19_insample_4yr_km_auc",
+    "pfi3y_cox_dss_pub19_oof_4yr_km_auc",
+    "pfi3y_cox_dss_pub19_oof_c_index",
+    "pfi3y_cox_dss_pub19_oof_logrank_p",
+    "pfi3y_cox_os_epv_34",
+    "pfi3y_cox_os_events",
+    "pfi3y_cox_os_n",
+    "pfi3y_cox_os_noise34_insample_4yr_km_auc",
+    "pfi3y_cox_os_noise34_median_opt_logrank_p",
+    "pfi3y_cox_os_noise34_oof_4yr_km_auc",
+    "pfi3y_cox_os_pub19_insample_4yr_km_auc",
+    "pfi3y_cox_os_pub19_oof_4yr_km_auc",
+    "pfi3y_cox_os_pub19_oof_c_index",
+    "pfi3y_cox_os_pub19_oof_logrank_p",
+    "pfi3y_mantel_clean_p",
+    "pfi3y_mantel_clean_r",
+    "pfi3y_mantel_raw_p",
+    "pfi3y_mantel_raw_r",
+    "pfi3y_mantel_voom_p",
+    "pfi3y_mantel_voom_r",
+    "pfi3y_ml_available_pub19_5fold_auc",
+    "pfi3y_ml_leaky_global_preselect_auc",
+    "pfi3y_ml_random_label_20perm_leaky_auc",
+    "pfi3y_ml_strict_nested_5fold_auc",
+    "pfi3y_n",
+    "pfi3y_n_non_rm",
+    "pfi3y_n_rm",
+    "pfi3y_rarefied_5000_richness_mwu_p",
+    "pfi3y_richness_non_rm_median",
+    "pfi3y_richness_rm_median",
+    "pfi3y_taxa_bh_fdr_lt_005_clean",
+    "pfi3y_taxa_bh_fdr_lt_005_raw",
+    "pfi3y_taxa_bh_fdr_lt_005_voom",
+    "pfi3y_taxa_tested_clean",
+    "pfi3y_taxa_tested_raw",
+    "pfi3y_taxa_tested_voom",
+    "pfi3y_unrarefied_richness_mwu_p",
+    "shewanella_vs_shewanellaceae_spearman_r"
+  ]
+}

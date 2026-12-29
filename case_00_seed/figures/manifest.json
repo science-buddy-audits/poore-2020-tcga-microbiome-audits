@@ -5,7 +5,10 @@
     "title": "Figure 1 \u00b7 Plain-English Summary: Normalized Kraken-Voom Model vs. Fake Controls",
     "caption": "All bars show skill above random chance (MCC, 0 = random guess, 1 = perfect) on Poore et al.'s normalized Voom-SNM tables. Same-hospital testing scores 0.67, yet 3 fake synthetic control columns alone score 0.55. Testing on held-out hospitals (0.02) or on DNA from the exact same physical tissue specimen (0.02) collapses to the total read-count floor (0.01).",
     "func": "plot_layer1_plain_english",
-    "table_func": ""
+    "table_func": "",
+    "sha256": "9acbb76f46acb77b81e345e85a0b22f0c47f14f9cc6297e80ceaef8847908760",
+    "width": 2556,
+    "height": 1054
   },
   {
     "layer": 2,
@@ -13,7 +16,10 @@
     "title": "Figure 2 \u00b7 Supervised Voom-SNM Target Leakage & Technical Batch Dominance",
     "caption": "Left: In-fold Voom values at exact raw-zero cells alone beat true binary presence/absence, and 3 synthetic spike-ins score MCC 0.468 even within a single center (UNC). Right: Technical batch Adjusted R\u00b2 exceeds cancer type for 78.8% of genera in WGS (6 centers vs. 24 cancers) and 92.2% overall (18 batches vs. 32 cancers).",
     "func": "plot_layer2_leakage_and_batch",
-    "table_func": ""
+    "table_func": "",
+    "sha256": "c2b5e9bc678de291b946ac0c7cc9a2d2caa99271092d849d7292a0122c8fa98f",
+    "width": 2854,
+    "height": 1174
   },
   {
     "layer": 2,
@@ -21,7 +27,10 @@
     "title": "Figure 3 \u00b7 Cross-Center (WGS LOCO) & Cross-Assay Collapse Across All 3 Matrices",
     "caption": "In-distribution WGS CV (MCC 0.67\u20130.76) collapses to near-zero under patient-disjoint WGS LOCO and same-patient/same-specimen RNA \u2192 WGS across Kraken-Raw, Kraken-Voom All-Putative, and SHOGUN-Voom.",
     "func": "plot_layer2_transfer_collapse",
-    "table_func": ""
+    "table_func": "",
+    "sha256": "ed4c4ed8184251945f6dc99f159413e2c3e1a6f1da4a890567f650254ce74d58",
+    "width": 2554,
+    "height": 1054
   },
   {
     "layer": 3,
@@ -29,6 +38,9 @@
     "title": "Figure 4 \u00b7 Per-Center WGS LOCO & Paired HNSC Positive Controls",
     "caption": "Left: Held-out center MCC collapses across every major TCGA WGS center (Harvard, Broad, WashU, MD Anderson IACS, Baylor); note that MD Anderson RPPA (marked *) is a tiny 11-sample, 5-cancer subset. Right: Known pathogens (Fusobacterium \u03c1=+0.811, HPV \u03c1=+0.506) replicate across paired RNA-Seq & WGS while the 1,351 non-zero raw genera have a median of +0.0033 (55 genera are all-zero in HNSC).",
     "func": "plot_layer3_technical_diagnostics",
-    "table_func": "table_decontamination_tiers"
+    "table_func": "table_decontamination_tiers",
+    "sha256": "8f84343a3e554f51bf41fb0075710318d5e815c89151466b40de8290ba7c77f0",
+    "width": 2856,
+    "height": 1174
   }
 ]

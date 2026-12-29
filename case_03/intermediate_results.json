@@ -1,0 +1,115 @@
+{
+  "schema_version": "public_intermediates_v1",
+  "case_id": "case_03",
+  "regeneration_command": "uv run --frozen python case_03/reproduce_audit.py",
+  "redistribution_policy": "aggregate_only_no_patient_level_records",
+  "cohort_accounting": {
+    "luad_rna_cibersort_os": {
+      "eligible_n": 491,
+      "evaluated_n": 491,
+      "events": 177,
+      "non_events": 314,
+      "note": "Unique TCGA-LUAD primary tumor patients joined across Poore RNA-Seq Kraken, Thorsson 2018 CIBERSORT, and Xena OS (OS.time > 0) via GDC case_uuid mapping."
+    },
+    "luad_paired_rna_wgs_cibersort": {
+      "eligible_n": 138,
+      "evaluated_n": 138,
+      "note": "Same-patient TCGA-LUAD primary tumors with both RNA-Seq and WGS DNA Kraken profiles plus CIBERSORT immune fractions."
+    },
+    "luad_rnaseq_cox_survival": {
+      "eligible_n": 502,
+      "evaluated_n": 502,
+      "events": 182,
+      "non_events": 320,
+      "note": "TCGA-LUAD primary tumor patients with UCSC Xena HiSeqV2 RNA-Seq expression and OS.time > 0 evaluated in 297-immune-gene Cox survival model."
+    },
+    "poore_headline_genera_tiers": {
+      "eligible_n": 9,
+      "evaluated_n": 9,
+      "note": "9 headline bacterial genera evaluated across all 6 Poore et al. (2020) Kraken decontamination tiers."
+    }
+  },
+  "model_settings_and_seeds": {
+    "seed": 42,
+    "n_splits": 5,
+    "n_permutations": 1000,
+    "alpha": 0.05,
+    "estimator": "Spearman rank correlation + BH-FDR, OLS rank-residualized partial Spearman (TSS + log1p reads), CoxPHFitter (univariate pen=0.01, multivariate pen=0.1, 5-fold KFold CV), Bray-Curtis PERMANOVA (499 perms), Mann-Whitney U",
+    "notes": "All random number generators seeded at 42 (KFold random_state=42, numpy default_rng(42) for 1,000 half-split network permutations and 499 PERMANOVA permutations)."
+  },
+  "sensitivity_checks": [
+    {
+      "check_id": "S1_LACHNO_M1_RNA_VS_WGS",
+      "label": "Lachnoclostridium x M1 macrophages: Paired RNA-Seq vs matched WGS DNA (n=138)",
+      "assumption_changed": "Evaluate the exact same 138 TCGA-LUAD tumors using WGS DNA Kraken relative abundance instead of RNA-Seq Kraken",
+      "baseline_value": 0.3065,
+      "perturbed_value": 0.0012,
+      "delta": -0.3053,
+      "baseline_metric_key": "lachnoclostridium_m1_paired_rna_rho",
+      "perturbed_metric_key": "lachnoclostridium_m1_paired_wgs_rho",
+      "p_value": 0.9891,
+      "p_value_metric_key": "lachnoclostridium_m1_paired_wgs_p",
+      "n_evaluated": 138,
+      "direction_preserved": false,
+      "note": "Flagship RNA-Seq correlation (+0.3065, p=2.56e-4) collapses to null (+0.0012, p=0.9891) in paired WGS DNA of the exact same tumors."
+    },
+    {
+      "check_id": "S2_CIBERSORT_EDGES_TSS_DEPTH_CONTROL",
+      "label": "CIBERSORT microbe-immune edges (BH-FDR < 0.05): Raw vs TSS + depth partial Spearman",
+      "assumption_changed": "Rank-residualize both microbial relative abundances and CIBERSORT fractions on 31 Tissue Source Sites and log1p(total bacterial reads)",
+      "baseline_value": 57.0,
+      "perturbed_value": 23.0,
+      "delta": -34.0,
+      "baseline_metric_key": "raw_fdr_lt_005_edges",
+      "perturbed_metric_key": "partial_tss_reads_fdr_lt_005_edges",
+      "p_value": null,
+      "n_evaluated": 491,
+      "direction_preserved": true,
+      "note": "Significant FDR < 0.05 edges drop by 59.6% (from 57 to 23) after adjusting for Tissue Source Site and bacterial read depth."
+    },
+    {
+      "check_id": "S3_DECONTAMINATION_HEADLINE_ATTRITION",
+      "label": "Headline genera retention: Raw Kraken vs Poore All-Putative-Contaminants-Removed",
+      "assumption_changed": "Switch from un-decontaminated Raw Kraken matrix to Poore All-Putative-Contaminants-Removed tier",
+      "baseline_value": 9.0,
+      "perturbed_value": 4.0,
+      "delta": -5.0,
+      "baseline_metric_key": "tier_raw_headline_retained",
+      "perturbed_metric_key": "tier_all_putative_headline_retained",
+      "p_value": null,
+      "n_evaluated": 9,
+      "direction_preserved": false,
+      "note": "5 of 9 headline genera (Pseudomonas, Acinetobacter, Paenibacillus, Streptococcus, Escherichia) are removed by All-Putative and Plate-Center filters; 0/9 survive Most-Stringent."
+    },
+    {
+      "check_id": "S4_COX_INSAMPLE_VS_OOF_CV",
+      "label": "TCGA-LUAD 297-immune-gene Cox C-index: In-sample vs leak-free 5-fold OOF CV",
+      "assumption_changed": "Perform univariate gene screening and multivariate Cox fitting strictly inside 5-fold CV training splits",
+      "baseline_value": 0.7853,
+      "perturbed_value": 0.6578,
+      "delta": -0.1275,
+      "baseline_metric_key": "in_sample_c_index",
+      "perturbed_metric_key": "oof_5fold_cv_c_index",
+      "p_value": null,
+      "n_evaluated": 502,
+      "direction_preserved": true,
+      "note": "In-sample C-index (0.7853) is inflated by +0.1275 relative to leak-free 5-fold OOF CV (0.6578), though genuine out-of-sample host-immune survival separation remains (log-rank p=1.85e-7)."
+    },
+    {
+      "check_id": "S5_PERMANOVA_TSS_VS_OS",
+      "label": "Bray-Curtis beta-diversity PERMANOVA R2: Hospital TSS vs Overall Survival (n=491)",
+      "assumption_changed": "Compare variance explained by patient overall survival status against Tissue Source Site batch",
+      "baseline_value": 0.1259,
+      "perturbed_value": 0.0025,
+      "delta": -0.1234,
+      "baseline_metric_key": "permanova_tss_r2",
+      "perturbed_metric_key": "permanova_os_r2",
+      "p_value": 0.25,
+      "p_value_metric_key": "permanova_os_p",
+      "n_evaluated": 491,
+      "direction_preserved": false,
+      "note": "Hospital Tissue Source Site explains 12.59% of Bray-Curtis variance (p=0.002) versus 0.25% for overall survival (non-significant)."
+    }
+  ],
+  "paired_trials": {}
+}

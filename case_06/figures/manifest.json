@@ -5,7 +5,10 @@
     "title": "Figure 1 \u00b7 Plain-English Summary: Pure Random Noise Beats the Blood Signature",
     "caption": "Running 100 random survival shuffles through the exact same screening pipeline yields median C=0.886 (higher than the published 0.878, p=0.604), while leak-free cross-validation on held-out patients falls below a coin flip (C=0.41\u20130.47).",
     "func": "plot_layer1_plain_english",
-    "table_func": ""
+    "table_func": "",
+    "sha256": "02a674e411824a9977c1a22868e3ee95853d011276c5ac8914f6f3abc7addeb6",
+    "width": 2434,
+    "height": 994
   },
   {
     "layer": 2,
@@ -13,7 +16,10 @@
     "title": "Figure 2 \u00b7 Permutation Null Ceiling vs. 5\u00d75 Patient-Grouped Nested CV",
     "caption": "Across both overall C-index (left) and 1-, 3-, and 5-year survival AUCs (right), pure random noise matches or exceeds in-sample MAPS while leak-free nested CV collapses to chance.",
     "func": "plot_layer2_noise_vs_nested_cv",
-    "table_func": ""
+    "table_func": "",
+    "sha256": "c3d3237cc8439316116197a2e75259b6202fd370f37e1a4c597ae174fd03a309",
+    "width": 2854,
+    "height": 1174
   },
   {
     "layer": 3,
@@ -21,6 +27,9 @@
     "title": "Figure 3 \u00b7 Raw-Read Zero Sparsity Across All 14 MAPS Blood Genera",
     "caption": "Six of 14 MAPS blood genera are \u226550% exact zeros in raw Kraken counts (Andromedalikevirus 93.6%, Kozakia 90.8%); only 5/14 survive Plate-Center filtering and 1/14 survives Most-Stringent.",
     "func": "plot_layer3_raw_sparsity",
-    "table_func": ""
+    "table_func": "",
+    "sha256": "78979566893fc71ea64b9d0d4fea84d49862b8d958478546227ec0830ce6993f",
+    "width": 2494,
+    "height": 1234
   }
 ]

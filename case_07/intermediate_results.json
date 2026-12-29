@@ -1,0 +1,117 @@
+{
+  "schema_version": "public_intermediates_v1",
+  "case_id": "case_07",
+  "regeneration_command": "uv run --frozen python case_07/reproduce_audit.py",
+  "redistribution_policy": "aggregate_only_no_patient_level_records",
+  "cohort_accounting": {
+    "lusc_dfi_3yr": {
+      "eligible_n": 429,
+      "evaluated_n": 105,
+      "events": 36,
+      "non_events": 69,
+      "note": "TCGA-LUSC 3-year DFI recurrence cohort (N=105: 36 RM, 69 non-RM) linked to UCSC Xena LUSC_HiSeqV2 and LUSC_survival."
+    },
+    "lusc_pfi_3yr": {
+      "eligible_n": 429,
+      "evaluated_n": 182,
+      "events": 92,
+      "non_events": 90,
+      "note": "TCGA-LUSC 3-year PFI recurrence sensitivity cohort (N=182: 92 RM, 90 non-RM)."
+    },
+    "lusc_dfi3y_cox_os": {
+      "eligible_n": 105,
+      "evaluated_n": 104,
+      "events": 25,
+      "non_events": 79,
+      "note": "LUSC DFI-3yr OS survival subset (N=104, 25 OS deaths; 34-feature EPV = 0.735)."
+    },
+    "luad_lusc_primary_tumors": {
+      "eligible_n": 985,
+      "evaluated_n": 985,
+      "note": "All deduplicated TCGA-LUAD and TCGA-LUSC primary tumors in Poore Kraken matrix (N=985)."
+    }
+  },
+  "model_settings_and_seeds": {
+    "seed": 44,
+    "n_splits": 5,
+    "n_permutations": 999,
+    "alpha": 0.05,
+    "estimator": "RandomForestClassifier (n_estimators=100, random_state=18), StratifiedKFold (n_splits=5, random_state=44), CoxPHFitter (penalizer=1e-3), Heagerty KM survivalROC at 1460d, 999-perm Mantel",
+    "notes": "20-permutation random-label leaky RF uses seed=123; 10-trial 34-Gaussian-noise Cox uses seed=2024; rarefaction to 5,000 reads uses seed=42."
+  },
+  "sensitivity_checks": [
+    {
+      "check_id": "S1_DFI3Y_LEAKY_VS_NESTED_RF",
+      "label": "LUSC DFI-3yr RF AUC: Global pre-selection leakage vs strict nested 5-fold CV",
+      "assumption_changed": "Move top-27 gene + top-7 microbe selection strictly inside each 5-fold training split",
+      "baseline_value": 0.835263,
+      "perturbed_value": 0.58697,
+      "delta": -0.248293,
+      "baseline_metric_key": "dfi3y_ml_leaky_global_preselect_auc",
+      "perturbed_metric_key": "dfi3y_ml_strict_nested_5fold_auc",
+      "p_value": null,
+      "n_evaluated": 105,
+      "direction_preserved": false,
+      "note": "Strict nested 5-fold CV drops AUC from 0.835263 to 0.586970 (and available published 19 features score 0.375491)."
+    },
+    {
+      "check_id": "S2_PFI3Y_LEAKY_VS_NESTED_RF",
+      "label": "LUSC PFI-3yr RF AUC: Global pre-selection leakage vs strict nested 5-fold CV",
+      "assumption_changed": "Evaluate strict nested 5-fold CV under PFI-3yr recurrence definition (N=182)",
+      "baseline_value": 0.716455,
+      "perturbed_value": 0.566049,
+      "delta": -0.150406,
+      "baseline_metric_key": "pfi3y_ml_leaky_global_preselect_auc",
+      "perturbed_metric_key": "pfi3y_ml_strict_nested_5fold_auc",
+      "p_value": null,
+      "n_evaluated": 182,
+      "direction_preserved": false,
+      "note": "Under PFI-3yr, leaky AUC (0.716455; random-label leaky 0.785629) collapses to 0.566049 nested (pub19: 0.536062)."
+    },
+    {
+      "check_id": "S3_DFI3Y_OS_PUB19_INSAMPLE_VS_OOF",
+      "label": "LUSC DFI-3yr OS 4-year KM AUC (pub19): In-sample vs leak-free 5-fold OOF",
+      "assumption_changed": "Evaluate 19 available 34RMSig features out-of-fold with in-fold standardization",
+      "baseline_value": 0.761778,
+      "perturbed_value": 0.527758,
+      "delta": -0.23402,
+      "baseline_metric_key": "dfi3y_cox_os_pub19_insample_4yr_km_auc",
+      "perturbed_metric_key": "dfi3y_cox_os_pub19_oof_4yr_km_auc",
+      "p_value": null,
+      "p_value_metric_key": null,
+      "n_evaluated": 104,
+      "direction_preserved": false,
+      "note": "OS 4-year KM AUC drops from 0.761778 in-sample to 0.527758 out-of-fold (OOF log-rank p=0.639295)."
+    },
+    {
+      "check_id": "S4_DFI3Y_NOISE34_INSAMPLE_VS_OOF",
+      "label": "LUSC DFI-3yr OS 4-year KM AUC (34 Gaussian noise vars): In-sample vs 5-fold OOF",
+      "assumption_changed": "Evaluate 34 pure N(0,1) noise variables on 25 OS events (EPV=0.735) out-of-fold vs in-sample",
+      "baseline_value": 0.857492,
+      "perturbed_value": 0.444934,
+      "delta": -0.412558,
+      "baseline_metric_key": "dfi3y_cox_os_noise34_insample_4yr_km_auc",
+      "perturbed_metric_key": "dfi3y_cox_os_noise34_oof_4yr_km_auc",
+      "p_value": null,
+      "n_evaluated": 104,
+      "direction_preserved": false,
+      "note": "34 pure Gaussian noise variables achieve 0.857492 in-sample (median optimal log-rank p=6.82e-13) and collapse to 0.444934 OOF."
+    },
+    {
+      "check_id": "S5_DFI3Y_MANTEL_RAW_VS_CLEAN",
+      "label": "LUSC DFI-3yr Host-Microbe Mantel correlation: Raw Kraken vs All-Putative-Contaminants-Removed",
+      "assumption_changed": "Replace raw Kraken Bray-Curtis distances with decontaminated Voom-SNM Euclidean distances",
+      "baseline_value": 0.046145,
+      "perturbed_value": -0.011941,
+      "delta": -0.058086,
+      "baseline_metric_key": "dfi3y_mantel_raw_r",
+      "perturbed_metric_key": "dfi3y_mantel_clean_r",
+      "p_value": 0.587,
+      "p_value_metric_key": "dfi3y_mantel_clean_p",
+      "n_evaluated": 105,
+      "direction_preserved": false,
+      "note": "Host-microbe Mantel coupling is null in Raw (r=0.0461, p=0.231), Voom-Full (r=0.0147, p=0.413), and Clean (r=-0.0119, p=0.587)."
+    }
+  ],
+  "paired_trials": {}
+}

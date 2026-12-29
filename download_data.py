@@ -45,29 +45,72 @@ def stage_file(src: Path, dst: Path) -> None:
         shutil.copy2(src, dst)
 
 
-def download_http(url: str, dest: Path, *, expected_bytes: int = 0) -> None:
+def download_http(url: str, dest: Path, *, expected_bytes: int = 0, max_attempts: int = 5) -> None:
+    import random
+    import time
+    import urllib.error
+
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
-    req = urllib.request.Request(url, headers={"User-Agent": "science-buddy-data-fetcher/1.0"})
-    with urllib.request.urlopen(req, timeout=300) as resp, tmp.open("wb") as out:
-        total = expected_bytes or int(resp.headers.get("Content-Length") or 0)
-        downloaded = 0
-        last_pct = -1
-        while True:
-            chunk = resp.read(1 << 20)
-            if not chunk:
-                break
-            out.write(chunk)
-            downloaded += len(chunk)
-            if total > 10 * 1024 * 1024:
-                pct = min(100, int(downloaded * 100 / total))
-                if pct >= last_pct + 20 or pct == 100:
-                    print(
-                        f"    {dest.name}: {downloaded / (1024 * 1024):.1f} / {total / (1024 * 1024):.1f} MB ({pct}%)",
-                        flush=True,
-                    )
-                    last_pct = pct
-    tmp.replace(dest)
+    retry_statuses = {429, 500, 502, 503, 504}
+    last_err: Exception | None = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "science-buddy-data-fetcher/1.0"})
+            with urllib.request.urlopen(req, timeout=300) as resp, tmp.open("wb") as out:
+                total = expected_bytes or int(resp.headers.get("Content-Length") or 0)
+                downloaded = 0
+                last_pct = -1
+                while True:
+                    chunk = resp.read(1 << 20)
+                    if not chunk:
+                        break
+                    out.write(chunk)
+                    downloaded += len(chunk)
+                    if total > 10 * 1024 * 1024:
+                        pct = min(100, int(downloaded * 100 / total))
+                        if pct >= last_pct + 20 or pct == 100:
+                            print(
+                                f"    {dest.name}: {downloaded / (1024 * 1024):.1f} / {total / (1024 * 1024):.1f} MB ({pct}%)",
+                                flush=True,
+                            )
+                            last_pct = pct
+            tmp.replace(dest)
+            return
+        except urllib.error.HTTPError as exc:
+            last_err = exc
+            if tmp.exists():
+                tmp.unlink(missing_ok=True)
+            if exc.code not in retry_statuses or attempt == max_attempts:
+                raise RuntimeError(
+                    f"HTTP {exc.code} downloading {dest.name} from {url} after {attempt} attempt(s). "
+                    f"Already-verified files are preserved; re-run download_data.py to resume."
+                ) from exc
+            ra_hdr = exc.headers.get("Retry-After") if exc.headers else None
+            delay = None
+            if ra_hdr:
+                try:
+                    delay = max(1.0, min(60.0, float(ra_hdr)))
+                except ValueError:
+                    delay = None
+            if delay is None:
+                delay = min(60.0, (2.0 ** attempt) + random.uniform(0.25, 1.25))
+            print(f"    Transient HTTP {exc.code} for {dest.name}; retrying in {delay:.1f}s ({attempt}/{max_attempts})...", flush=True)
+            time.sleep(delay)
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_err = exc
+            if tmp.exists():
+                tmp.unlink(missing_ok=True)
+            if attempt == max_attempts:
+                raise RuntimeError(
+                    f"Network error downloading {dest.name} from {url} after {attempt} attempt(s): {exc}. "
+                    f"Already-verified files are preserved; re-run download_data.py to resume."
+                ) from exc
+            delay = min(60.0, (2.0 ** attempt) + random.uniform(0.25, 1.25))
+            print(f"    Transient network error for {dest.name} ({exc}); retrying in {delay:.1f}s ({attempt}/{max_attempts})...", flush=True)
+            time.sleep(delay)
+    if last_err is not None:
+        raise last_err
 
 
 def fetch_git_file(

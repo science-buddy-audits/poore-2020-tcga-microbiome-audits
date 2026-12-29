@@ -1,0 +1,565 @@
+{
+  "schema_version": "public_evidence_v1",
+  "case_id": "case_03",
+  "study": {
+    "title": "Predictable Regulation of Survival by Intratumoral Microbe-Immune Crosstalk in Patients with Lung Adenocarcinoma",
+    "citation": "Shi et al., Microbial Cell (2024) \u00b7 Unretracted",
+    "doi": "10.15698/mic2024.02.813",
+    "pmcid": "PMC10876218",
+    "journal": "Microbial Cell",
+    "pub_year": 2024
+  },
+  "verdict": {
+    "final_verdict": "FRAGILE",
+    "badge_label": "FRAGILE",
+    "mixed_evidence": true,
+    "combination_rule": "Study-level verdict is FRAGILE because the host immune-gene survival model retains genuine out-of-sample prognostic discrimination under leak-free 5-fold CV (C3: HOLDS_WITH_CAVEATS, OOF C-index=0.6578), whereas the paper's novel intratumoral microbiome-immune crosstalk and microbial diversity claims fail orthogonal paired WGS DNA validation (C1: INVALIDATED, Lachnoclostridium x M1 rho=+0.0012, p=0.9891), lose 5 of 9 headline genera under Poore decontamination (C2: FRAGILE), and show hospital-driven beta diversity with null OS and risk-group Shannon associations (C4: INVALIDATED).",
+    "rationale": "Auditing Shi et al. (Microbial Cell 2024, PMC10876218) on matched TCGA-LUAD primary tumors (N=491 RNA-Seq+CIBERSORT+OS; N=138 paired same-tumor RNA-Seq+WGS; N=502 HiSeqV2+OS) separates real host immune prognosis (5-fold OOF Cox C-index=0.6578 vs in-sample 0.7853, log-rank p=1.85e-7) from fragile/unreplicated microbiome claims: flagship Lachnoclostridium x M1 macrophage correlation (+0.3065 in paired RNA-Seq) drops to +0.0012 (p=0.9891) in paired WGS DNA of the exact same 138 tumors; 5 of 9 headline genera fail Poore All-Putative and Plate-Center decontamination (0/9 survive Most-Stringent); Bray-Curtis beta diversity is dominated by Tissue Source Site (R2=0.1259, p=0.002) rather than OS (R2=0.0025, p=0.25); OOF risk-group Shannon diversity is null (p=0.8181); and the reported 161-vs-134 network edge gap falls inside random half-split noise (1,000-perm p=0.508)."
+  },
+  "inputs": [
+    {
+      "relative_path": "Kraken-TCGA-Raw-Data-17625-Samples.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Raw-Data-17625-Samples.csv",
+      "fetch_mode": "http",
+      "sha256": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
+      "size_bytes": 80494227,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "81d3b93d7640d51032c9a5f1425cb582968c5790ac674938398215b9e03d0c96",
+      "size_bytes": 427269919,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Full-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Full-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "5598335f7bf4e5ac11172a17ae32501eaed53ce2dd3c175d6b04fa9008af4122",
+      "size_bytes": 561347961,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "8c0e3f584cf8600b8fe9a74d83ade6824722c7b0106065b2312905d5941371d1",
+      "size_bytes": 491391104,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "d9c04c616d40244867505abcbe1bb0a1701a4268a1840539b8ca8b61883bbac7",
+      "size_bytes": 52575714,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "16a66b1f3eb6d75b5fdb97576b271fd3deff85c4bb6675704aa2ceea61b4220d",
+      "size_bytes": 391940435,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Metadata-TCGA-Kraken-17625-Samples.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Metadata-TCGA-Kraken-17625-Samples.csv",
+      "fetch_mode": "http",
+      "sha256": "25661502631b475902472c223c52bbd3fbe995210026783a14b4c5b2cb30b701",
+      "size_bytes": 11401610,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "xena/LUAD_HiSeqV2.gz",
+      "source_url": "https://tcga.xenahubs.net/download/TCGA.LUAD.sampleMap/HiSeqV2.gz",
+      "fetch_mode": "http",
+      "sha256": "5432e5a67fc4c4fd6ca22f76f18494756f0e8409a8969df3157935f39947aa00",
+      "size_bytes": 30884695,
+      "release": "TCGA-LUAD public release (UCSC Xena / GDC / Thorsson 2018)"
+    },
+    {
+      "relative_path": "xena/LUAD_clinicalMatrix.tsv",
+      "source_url": "https://tcga.xenahubs.net/download/TCGA.LUAD.sampleMap/LUAD_clinicalMatrix",
+      "fetch_mode": "http",
+      "sha256": "0e7a7fa7773a44326d2270160201b059c50c8a0c75359359a8639772497db59a",
+      "size_bytes": 710194,
+      "release": "TCGA-LUAD public release (UCSC Xena / GDC / Thorsson 2018)"
+    },
+    {
+      "relative_path": "xena/LUAD_survival.txt",
+      "source_url": "https://tcga.xenahubs.net/download/survival/LUAD_survival.txt",
+      "fetch_mode": "http",
+      "sha256": "224589c8088c56804e871d91062259afabfab6ceebab952c3837e6209d78e115",
+      "size_bytes": 34045,
+      "release": "TCGA-LUAD public release (UCSC Xena / GDC / Thorsson 2018)"
+    },
+    {
+      "relative_path": "xena/TCGA_CIBERSORT_Thorsson2018.tsv",
+      "source_url": "https://api.gdc.cancer.gov/data/b3df502e-3594-46ef-9f94-d041a20a0b9a",
+      "fetch_mode": "http",
+      "sha256": "8bf3d2cb511d272eeb674d59fbe44c4cdaa1d6031b9dbe06559b6b0fe2a2b305",
+      "size_bytes": 3818975,
+      "release": "TCGA-LUAD public release (UCSC Xena / GDC / Thorsson 2018)"
+    },
+    {
+      "relative_path": "xena/gdc_case_uuid_to_barcode.tsv",
+      "source_url": "https://api.gdc.cancer.gov/cases",
+      "fetch_mode": "gdc_uuid_map",
+      "sha256": "7dd2a6a6235d8d63bdb97abfc1970a1424eaa370f57015cdefd8c1753c78608b",
+      "size_bytes": 152532,
+      "release": "TCGA-LUAD public release (UCSC Xena / GDC / Thorsson 2018)"
+    }
+  ],
+  "unavailable_inputs_and_manual_review": [
+    {
+      "item": "Exact 297 CellMarker 2.0 gene symbols and exact 478 TCGA-LUAD patient IDs from Shi et al. (2024)",
+      "status": "not_released_by_authors",
+      "impact_on_audit": "Microbiome decontamination, CIBERSORT correlations, paired RNA-vs-WGS DNA validation, and PERMANOVA run directly on the exact TCGA-LUAD Poore/Xena/Thorsson datasets (N=491; N=138 paired), while the 297-gene host immune Cox model uses the top-297 variance canonical immune genes (N=502).",
+      "manual_review_or_reopening_path": "Obtain the authors' exact 297 CellMarker 2.0 gene list and 478-patient ID table to re-run the exact host Cox risk split."
+    }
+  ],
+  "numerical_tolerances": {
+    "locked_env_abs_tol": 1e-06,
+    "cross_platform_abs_tol": 0.0005,
+    "brief_display_rounding_tol": 0.002,
+    "notes": "Deterministic seeded KFold/permutation tests (seed=42) match within 1e-6 on locked Python 3.11; 5e-4 across BLAS platforms; 2e-3 for 3-decimal brief display."
+  },
+  "headline_claims": [
+    {
+      "claim_id": "C1_PAIRED_RNA_WGS_MICROBE_IMMUNE",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "In 138 matched TCGA-LUAD tumors sequenced by both RNA-Seq and WGS DNA, the flagship Lachnoclostridium x M1 macrophage correlation drops from +0.3065 in RNA-Seq (p=2.56e-4) to +0.0012 in paired WGS DNA (p=0.9891), and Acinetobacter (+0.1192, p=0.1636) and Paenibacillus (+0.0904, p=0.2917) also fail to replicate in DNA.",
+      "paper_claim": "Intratumoral bacterial genera including Lachnoclostridium, Acinetobacter, and Paenibacillus are positively correlated with M1 macrophages in TCGA-LUAD primary tumors.",
+      "paper_or_code_location": "Results / Fig. 5D-E (Microbe-immune crosstalk networks)",
+      "input_version": {
+        "source_label": "Poore et al. (2020) TCGA Kraken & Thorsson (2018) CIBERSORT",
+        "version_or_commit": "Poore 2020 public release + GDC/Thorsson 2018",
+        "manifest_paths": [
+          "Metadata-TCGA-Kraken-17625-Samples.csv",
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv",
+          "xena/TCGA_CIBERSORT_Thorsson2018.tsv",
+          "xena/gdc_case_uuid_to_barcode.tsv"
+        ],
+        "file_checksums": {
+          "Metadata-TCGA-Kraken-17625-Samples.csv": "25661502631b475902472c223c52bbd3fbe995210026783a14b4c5b2cb30b701",
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
+          "xena/TCGA_CIBERSORT_Thorsson2018.tsv": "8bf3d2cb511d272eeb674d59fbe44c4cdaa1d6031b9dbe06559b6b0fe2a2b305",
+          "xena/gdc_case_uuid_to_barcode.tsv": "7dd2a6a6235d8d63bdb97abfc1970a1424eaa370f57015cdefd8c1753c78608b"
+        }
+      },
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_cibersort_and_paired_wgs",
+      "metric": {
+        "name": "spearman_rho",
+        "metric_key": "lachnoclostridium_m1_paired_wgs_rho",
+        "value": 0.0012,
+        "direction": "two_sided_difference",
+        "unit_or_scale": "Spearman rank correlation [-1, 1] in paired WGS DNA (n=138)",
+        "paper_reported_value": null,
+        "direction_check": {
+          "operator": "<",
+          "threshold": 0.1,
+          "rationale": "Paired WGS DNA correlation (+0.0012) collapses to zero compared to paired RNA-Seq (+0.3065)."
+        }
+      },
+      "denominator": {
+        "cohort": "Paired same-patient TCGA-LUAD primary tumors with RNA-Seq, WGS DNA, and CIBERSORT (n=138)",
+        "cohort_accounting_key": "luad_paired_rna_wgs_cibersort",
+        "eligible_n": 138,
+        "evaluated_n": 138,
+        "events": null,
+        "exclusions_or_missing": "Exact patient-level intersection via GDC case_uuid to TCGA barcode mapping (n=138 paired tumors; n=491 full RNA-Seq)."
+      },
+      "uncertainty": {
+        "estimand": "Spearman rank correlation between WGS DNA Lachnoclostridium relative abundance and CIBERSORT M1 macrophages in paired LUAD tumors (n=138)",
+        "estimate_type": "spearman_rank_correlation",
+        "interval_type": "two_sided_p_value",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": 0.9891,
+        "p_value_metric_key": "lachnoclostridium_m1_paired_wgs_p",
+        "p_test": "Two-sided Spearman rank correlation test on paired WGS DNA (rho=+0.0012, p=0.9891, n=138).",
+        "paired_split_summary": "Paired RNA-Seq rho=+0.3065 (p=2.558e-4) vs paired WGS rho=+0.0012 (p=0.9891); RNA-vs-WGS self-concordance rho=+0.1103 (p=0.1978).",
+        "notes": "Full-cohort RNA-Seq (n=491) reproduces Lachnoclostridium x M1 (+0.3315, FDR=5.08e-11), Acinetobacter (+0.2702), and Paenibacillus (+0.2072), but none replicate in paired WGS DNA."
+      },
+      "limitations": "Exact 478-patient ID list from the manuscript was not published; GDC case_uuid mapping yields n=491 matched RNA-Seq+CIBERSORT+OS patients and n=138 paired RNA-Seq+WGS patients.",
+      "verdict": "INVALIDATED",
+      "verdict_rationale": "Flagship Lachnoclostridium x M1 correlation (+0.3065 in RNA-Seq) collapses to +0.0012 (p=0.9891) in paired WGS DNA of the exact same 138 tumors, and none of the three M1-linked genera replicate in DNA.",
+      "brief_anchors": [
+        "0.3065",
+        "0.0012",
+        "0.9891"
+      ]
+    },
+    {
+      "claim_id": "C2_DECONTAMINATION_HEADLINE_GENERA",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "Across all 6 Poore et al. decontamination tiers, only 4 of 9 headline LUAD genera survive All-Putative-Contaminants-Removed (1,206 bacterial genera) and Plate-Center-Filtering (1,093), and 0 of 9 survive Most-Stringent-Filtering (96).",
+      "paper_claim": "Nine headline bacterial genera (Pseudomonas, Lachnoclostridium, Acinetobacter, Paenibacillus, Aeromonas, Vibrio, Streptococcus, Escherichia, Klebsiella) represent decontaminated intratumoral LUAD microbiota.",
+      "paper_or_code_location": "Results / Fig. 4-5 (Dominant and headline LUAD bacterial genera)",
+      "input_version": {
+        "source_label": "Poore et al. (2020) TCGA Kraken 6 Decontamination Tiers",
+        "version_or_commit": "Poore 2020 public release (2020-04-04)",
+        "manifest_paths": [
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv",
+          "Kraken-TCGA-Voom-SNM-Full-Data.csv",
+          "Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
+          "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv",
+          "Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv",
+          "Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv"
+        ],
+        "file_checksums": {
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
+          "Kraken-TCGA-Voom-SNM-Full-Data.csv": "5598335f7bf4e5ac11172a17ae32501eaed53ce2dd3c175d6b04fa9008af4122",
+          "Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv": "8c0e3f584cf8600b8fe9a74d83ade6824722c7b0106065b2312905d5941371d1",
+          "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv": "81d3b93d7640d51032c9a5f1425cb582968c5790ac674938398215b9e03d0c96",
+          "Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv": "16a66b1f3eb6d75b5fdb97576b271fd3deff85c4bb6675704aa2ceea61b4220d",
+          "Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv": "d9c04c616d40244867505abcbe1bb0a1701a4268a1840539b8ca8b61883bbac7"
+        }
+      },
+      "analysis_type": "published_summary_recalculation",
+      "execution_mode": "published_summary_recalculation",
+      "analysis_function": "audit_decontamination_tiers",
+      "metric": {
+        "name": "retained_headline_genera_count",
+        "metric_key": "tier_all_putative_headline_retained",
+        "value": 4,
+        "direction": "count_or_proportion",
+        "unit_or_scale": "Count of 9 headline genera retained in All-Putative-Contaminants-Removed",
+        "paper_reported_value": null,
+        "direction_check": {
+          "operator": "<",
+          "comparator_metric_key": "tier_raw_headline_retained",
+          "rationale": "All-Putative decontamination removes 5 of 9 headline genera (4 retained vs 9 in Raw)."
+        }
+      },
+      "denominator": {
+        "cohort": "9 headline bacterial genera evaluated across all 6 Poore decontamination tiers",
+        "cohort_accounting_key": "poore_headline_genera_tiers",
+        "eligible_n": 9,
+        "evaluated_n": 9,
+        "events": null,
+        "exclusions_or_missing": "Exact header-level membership audit across all 6 unmodified Poore et al. (2020) CSV matrices."
+      },
+      "uncertainty": {
+        "estimand": "Count of the 9 headline genera present in Poore All-Putative-Contaminants-Removed (4/9)",
+        "estimate_type": "exact_taxonomy_header_count",
+        "interval_type": "exact_enumeration",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": null,
+        "p_test": "Exact deterministic enumeration across matrix headers; no hypothesis test applicable.",
+        "paired_split_summary": "Raw 9/9 (1,524), Voom-Full 9/9 (1,517), Likely 8/9 (1,296), All-Putative 4/9 (1,206), Plate-Center 4/9 (1,093), Most-Stringent 0/9 (96).",
+        "notes": "Pseudomonas, Acinetobacter, Paenibacillus, Streptococcus, and Escherichia are removed by both All-Putative and Plate-Center tiers."
+      },
+      "limitations": "Poore et al. decontamination tiers are global pan-cancer contaminant filters rather than LUAD-specific wet-lab negative controls.",
+      "verdict": "FRAGILE",
+      "verdict_rationale": "5 of 9 headline genera (including Pseudomonas, Acinetobacter, Paenibacillus, Streptococcus, and Escherichia) are removed as putative contaminants by Poore's All-Putative and Plate-Center filters, and 0/9 survive Most-Stringent.",
+      "brief_anchors": [
+        "4/9",
+        "0/9",
+        "1,206"
+      ]
+    },
+    {
+      "claim_id": "C3_HOST_IMMUNE_COX_SURVIVAL",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "The TCGA-LUAD 297-immune-gene Cox survival model (N=502, 182 OS events) is inflated in-sample (C-index 0.7853) but retains genuine out-of-sample discrimination under leak-free 5-fold CV with C-index 0.6578.",
+      "paper_claim": "Host immune-cell marker genes predict overall survival and stratify TCGA-LUAD patients into high- and low-risk survival groups.",
+      "paper_or_code_location": "Results / Fig. 2-3 (297 immune-cell marker gene survival model)",
+      "input_version": {
+        "source_label": "UCSC Xena TCGA-LUAD HiSeqV2 & Survival",
+        "version_or_commit": "UCSC Xena TCGA.LUAD.sampleMap",
+        "manifest_paths": [
+          "xena/LUAD_HiSeqV2.gz",
+          "xena/LUAD_survival.txt"
+        ],
+        "file_checksums": {
+          "xena/LUAD_HiSeqV2.gz": "5432e5a67fc4c4fd6ca22f76f18494756f0e8409a8969df3157935f39947aa00",
+          "xena/LUAD_survival.txt": "224589c8088c56804e871d91062259afabfab6ceebab952c3837e6209d78e115"
+        }
+      },
+      "analysis_type": "approximate_reimplementation",
+      "execution_mode": "approximation",
+      "analysis_function": "audit_luad_cox_survival",
+      "metric": {
+        "name": "c_index",
+        "metric_key": "oof_5fold_cv_c_index",
+        "value": 0.6578,
+        "direction": "higher_is_better",
+        "unit_or_scale": "Harrell concordance index [0, 1] under 5-fold OOF CV",
+        "paper_reported_value": null,
+        "direction_check": {
+          "operator": "<",
+          "comparator_metric_key": "in_sample_c_index",
+          "rationale": "Leak-free 5-fold OOF C-index (0.6578) is 0.1275 lower than optimistic in-sample C-index (0.7853) while remaining well above chance (0.50)."
+        }
+      },
+      "denominator": {
+        "cohort": "TCGA-LUAD primary tumor patients with UCSC Xena HiSeqV2 RNA-Seq and OS.time > 0 (N=502, 182 deaths)",
+        "cohort_accounting_key": "luad_rnaseq_cox_survival",
+        "eligible_n": 502,
+        "evaluated_n": 502,
+        "events": 182,
+        "exclusions_or_missing": "Restricted to primary tumors (-01) with non-missing OS and OS.time > 0 deduplicated to unique patients (N=502)."
+      },
+      "uncertainty": {
+        "estimand": "Out-of-fold 5-fold cross-validated Harrell C-index of 297-immune-gene Ridge Cox model (0.6578)",
+        "estimate_type": "5fold_cross_validated_c_index",
+        "interval_type": "point_estimate_with_oof_logrank",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": null,
+        "p_test": "No formal p-value directly attached to C-index; auxiliary median-split OOF log-rank test yields p=1.85e-7 (vs in-sample log-rank p=9.727e-23).",
+        "paired_split_summary": "In-sample C-index=0.7853 (124 univariate p<0.05 genes) vs leak-free 5-fold OOF C-index=0.6578 (median-split OOF log-rank p=1.85e-7).",
+        "notes": "Nested univariate screening (p<0.05, pen=0.01) + multivariate Cox (pen=0.1) inside 5-fold KFold(random_state=42)."
+      },
+      "limitations": "Because the authors did not release their exact 297 CellMarker 2.0 gene symbols, this check uses the top-297 variance canonical immune genes in TCGA-LUAD HiSeqV2.",
+      "verdict": "HOLDS_WITH_CAVEATS",
+      "verdict_rationale": "In-sample screening inflates discrimination by +0.1275 C-index (0.7853 -> 0.6578), but genuine out-of-sample host-immune survival stratification holds under leak-free 5-fold CV.",
+      "brief_anchors": [
+        "0.7853",
+        "0.6578",
+        "502"
+      ]
+    },
+    {
+      "claim_id": "C4_MICROBIAL_BETA_DIVERSITY_AND_RISK_SHANNON",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "In N=491 TCGA-LUAD primary tumors, Bray-Curtis microbial beta diversity is driven by hospital Tissue Source Site (R2=0.1259, p=0.002) rather than overall survival (R2=0.0025, p=0.25), and OOF risk-group Shannon diversity is null (p=0.8181).",
+      "paper_claim": "Intratumoral microbial community structure and alpha diversity significantly track survival risk groups and prognosis in TCGA-LUAD.",
+      "paper_or_code_location": "Results / Fig. 4 (Microbial alpha and beta diversity across risk groups)",
+      "input_version": {
+        "source_label": "Poore et al. (2020) TCGA-LUAD Kraken & UCSC Xena OS",
+        "version_or_commit": "Poore 2020 public release + UCSC Xena",
+        "manifest_paths": [
+          "Metadata-TCGA-Kraken-17625-Samples.csv",
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv",
+          "xena/LUAD_survival.txt",
+          "xena/gdc_case_uuid_to_barcode.tsv"
+        ],
+        "file_checksums": {
+          "Metadata-TCGA-Kraken-17625-Samples.csv": "25661502631b475902472c223c52bbd3fbe995210026783a14b4c5b2cb30b701",
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
+          "xena/LUAD_survival.txt": "224589c8088c56804e871d91062259afabfab6ceebab952c3837e6209d78e115",
+          "xena/gdc_case_uuid_to_barcode.tsv": "7dd2a6a6235d8d63bdb97abfc1970a1424eaa370f57015cdefd8c1753c78608b"
+        }
+      },
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_beta_diversity_and_shannon",
+      "metric": {
+        "name": "permanova_r2",
+        "metric_key": "permanova_os_r2",
+        "value": 0.0025,
+        "direction": "higher_is_better",
+        "unit_or_scale": "Bray-Curtis PERMANOVA variance explained R2 [0, 1]",
+        "paper_reported_value": null,
+        "direction_check": {
+          "operator": "<",
+          "comparator_metric_key": "permanova_tss_r2",
+          "rationale": "Overall survival explains 0.25% of Bray-Curtis variance (p=0.25) versus 12.59% for hospital Tissue Source Site (p=0.002)."
+        }
+      },
+      "denominator": {
+        "cohort": "Matched TCGA-LUAD primary tumor RNA-Seq + CIBERSORT + OS cohort (N=491, 177 OS events)",
+        "cohort_accounting_key": "luad_rna_cibersort_os",
+        "eligible_n": 491,
+        "evaluated_n": 491,
+        "events": 177,
+        "exclusions_or_missing": "All 491 matched primary tumor patients evaluated for Bray-Curtis PERMANOVA and Shannon diversity."
+      },
+      "uncertainty": {
+        "estimand": "Bray-Curtis PERMANOVA R2 for overall survival status across 491 TCGA-LUAD tumors (0.0025)",
+        "estimate_type": "permutation_anova_r2",
+        "interval_type": "permutation_p_value",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": 0.25,
+        "p_value_metric_key": "permanova_os_p",
+        "p_test": "499-permutation Bray-Curtis PERMANOVA test (seed=42, R2=0.0025, p=0.25).",
+        "paired_split_summary": "Hospital TSS PERMANOVA R2=0.1259 (p=0.002); OOF risk-group median Shannon 3.5332 vs 3.5152 (Mann-Whitney U p=0.8181).",
+        "notes": "Confirms microbial beta diversity reflects collection-site batch structure rather than survival."
+      },
+      "limitations": "PERMANOVA evaluates binary OS status on raw Bray-Curtis relative abundances; 499-permutation p-value has Monte Carlo granularity of 0.002.",
+      "verdict": "INVALIDATED",
+      "verdict_rationale": "Microbial beta diversity is driven by hospital Tissue Source Site (R2=0.1259, p=0.002) rather than overall survival (R2=0.0025, p=0.25), and OOF risk-group Shannon diversity is null (p=0.8181).",
+      "brief_anchors": [
+        "0.1259",
+        "0.0025",
+        "0.8181"
+      ]
+    }
+  ],
+  "challenges_and_negative_controls": [
+    {
+      "challenge_id": "CH1_TSS_BETA_DIVERSITY_CONFOUNDING",
+      "title": "Hospital Tissue Source Site Bray-Curtis PERMANOVA Confounding (N=491)",
+      "kind": "negative_control",
+      "selection_rationale": "Tests whether intratumoral microbial community composition in TCGA-LUAD is dominated by hospital collection site rather than patient survival.",
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_beta_diversity_and_shannon",
+      "metric_key": "permanova_tss_r2",
+      "observed_value": 0.1259,
+      "expected_benchmark": "Low batch variance relative to biological survival signal",
+      "supports_authors": false,
+      "material_effect_on_interpretation": "Hospital Tissue Source Site explains 12.59% of Bray-Curtis variance (p=0.002), 50x larger than overall survival (0.25%, p=0.25).",
+      "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_03'); import reproduce_audit as ra; print(ra.audit_beta_diversity_and_shannon()['permanova_tss_r2'])\""
+    },
+    {
+      "challenge_id": "CH2_NETWORK_EDGE_GAP_PERMUTATION",
+      "title": "1,000 Random Half-Split Permutation Null for 161-vs-134 Network Edge Asymmetry",
+      "kind": "negative_control",
+      "selection_rationale": "Tests whether the manuscript's reported 27-edge difference (161 low-risk vs 134 high-risk microbe-immune edges) exceeds random half-split sampling noise.",
+      "analysis_type": "simulation",
+      "execution_mode": "simulation",
+      "analysis_function": "audit_cibersort_and_paired_wgs",
+      "metric_key": "halfsplit_1000perm_p_abs_ge_27",
+      "observed_value": 0.508,
+      "expected_benchmark": "Permutation p < 0.05 if the 27-edge low-vs-high risk gap reflects genuine network hyperactivity",
+      "supports_authors": false,
+      "material_effect_on_interpretation": "Random half-splits produce an edge-count difference SD of 38.52 and exceed |delta| >= 27 in 50.8% of permutations (p=0.508), showing the reported asymmetry is sampling noise.",
+      "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_03'); import reproduce_audit as ra; print(ra.audit_cibersort_and_paired_wgs()['halfsplit_1000perm_p_abs_ge_27'])\""
+    },
+    {
+      "challenge_id": "CH3_RISK_GROUP_SHANNON_NULL",
+      "title": "Leak-Free OOF Cox Risk-Group Shannon Alpha Diversity Test (N=491)",
+      "kind": "sensitivity_challenge",
+      "selection_rationale": "Tests whether the paper's higher high-risk Shannon alpha diversity holds when risk groups are defined using leak-free 5-fold OOF Cox scores.",
+      "analysis_type": "alternative_specification",
+      "execution_mode": "alternative_specification",
+      "analysis_function": "audit_beta_diversity_and_shannon",
+      "metric_key": "shannon_mwu_p",
+      "observed_value": 0.8181,
+      "expected_benchmark": "Significant Mann-Whitney U difference (p < 0.05) between high- and low-risk groups",
+      "supports_authors": false,
+      "material_effect_on_interpretation": "Under leak-free OOF risk stratification, median Shannon diversity is nearly identical (3.5332 high-risk vs 3.5152 low-risk, p=0.8181).",
+      "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_03'); import reproduce_audit as ra; print(ra.audit_beta_diversity_and_shannon()['shannon_mwu_p'])\""
+    }
+  ],
+  "counterevidence_retained": [
+    {
+      "counterevidence_id": "CE1_OOF_HOST_IMMUNE_SURVIVAL",
+      "summary": "Under strict leak-free 5-fold cross-validation across 502 TCGA-LUAD patients (182 events), the 297-immune-gene Cox model retains genuine out-of-sample prognostic discrimination (C-index=0.6578, OOF median-split log-rank p=1.85e-7).",
+      "analysis_type": "approximate_reimplementation",
+      "execution_mode": "approximation",
+      "analysis_function": "audit_luad_cox_survival",
+      "metric_key": "oof_5fold_cv_c_index",
+      "observed_value": 0.6578,
+      "how_it_supports_authors_or_temp_criticism": "Confirms that the host immune-gene survival component is genuinely prognostic out-of-sample, anchoring why the overall verdict is FRAGILE rather than INVALIDATED."
+    },
+    {
+      "counterevidence_id": "CE2_RNASEQ_LACHNOCLOSTRIDIUM_M1_PARTIAL",
+      "summary": "Within RNA-Seq alone (N=491), the correlation between Lachnoclostridium and M1 macrophages survives rank-residualized adjustment for 31 Tissue Source Sites and bacterial read depth (partial rho=+0.3582, FDR=2.84e-13).",
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_cibersort_and_paired_wgs",
+      "metric_key": "lachnoclostridium_m1_partial_rho",
+      "observed_value": 0.3582,
+      "how_it_supports_authors_or_temp_criticism": "Demonstrates that the RNA-Seq correlation is numerically real and not solely a TSS/depth artifact inside RNA-Seq, pinpointing the failure specifically to RNA-vs-DNA assay discordance."
+    }
+  ],
+  "allowed_metric_keys": [
+    "acinetobacter_m1_full_rna_fdr",
+    "acinetobacter_m1_full_rna_rho",
+    "acinetobacter_m1_paired_rna_p",
+    "acinetobacter_m1_paired_rna_rho",
+    "acinetobacter_m1_paired_wgs_p",
+    "acinetobacter_m1_paired_wgs_rho",
+    "acinetobacter_m1_partial_fdr",
+    "acinetobacter_m1_partial_rho",
+    "acinetobacter_m1_rna_vs_wgs_p",
+    "acinetobacter_m1_rna_vs_wgs_rho",
+    "aeromonas_tregs_full_rna_fdr",
+    "aeromonas_tregs_full_rna_rho",
+    "aeromonas_tregs_paired_rna_p",
+    "aeromonas_tregs_paired_rna_rho",
+    "aeromonas_tregs_paired_wgs_p",
+    "aeromonas_tregs_paired_wgs_rho",
+    "aeromonas_tregs_partial_fdr",
+    "aeromonas_tregs_partial_rho",
+    "aeromonas_tregs_rna_vs_wgs_p",
+    "aeromonas_tregs_rna_vs_wgs_rho",
+    "halfsplit_1000perm_p_abs_ge_27",
+    "halfsplit_1000perm_sd",
+    "high_risk_median_shannon",
+    "in_sample_c_index",
+    "in_sample_logrank_p",
+    "in_sample_univariate_sig",
+    "lachnoclostridium_m1_full_rna_fdr",
+    "lachnoclostridium_m1_full_rna_rho",
+    "lachnoclostridium_m1_paired_rna_p",
+    "lachnoclostridium_m1_paired_rna_rho",
+    "lachnoclostridium_m1_paired_wgs_p",
+    "lachnoclostridium_m1_paired_wgs_rho",
+    "lachnoclostridium_m1_partial_fdr",
+    "lachnoclostridium_m1_partial_rho",
+    "lachnoclostridium_m1_rna_vs_wgs_p",
+    "lachnoclostridium_m1_rna_vs_wgs_rho",
+    "low_risk_median_shannon",
+    "luad_os_events",
+    "luad_rnaseq_os_n",
+    "matched_luad_rna_cibersort_os_n",
+    "n_immune_genes",
+    "oof_5fold_cv_c_index",
+    "oof_5fold_cv_logrank_p",
+    "paenibacillus_m1_full_rna_fdr",
+    "paenibacillus_m1_full_rna_rho",
+    "paenibacillus_m1_paired_rna_p",
+    "paenibacillus_m1_paired_rna_rho",
+    "paenibacillus_m1_paired_wgs_p",
+    "paenibacillus_m1_paired_wgs_rho",
+    "paenibacillus_m1_partial_fdr",
+    "paenibacillus_m1_partial_rho",
+    "paenibacillus_m1_rna_vs_wgs_p",
+    "paenibacillus_m1_rna_vs_wgs_rho",
+    "paired_luad_rna_wgs_cibersort_n",
+    "partial_tss_reads_fdr_lt_005_edges",
+    "partial_tss_reads_p_lt_005_edges",
+    "permanova_os_p",
+    "permanova_os_r2",
+    "permanova_tss_p",
+    "permanova_tss_r2",
+    "raw_fdr_lt_005_edges",
+    "raw_p_lt_005_edges",
+    "shannon_mwu_p",
+    "tier_all_putative_headline_retained",
+    "tier_all_putative_top50_retained",
+    "tier_all_putative_total_genera",
+    "tier_likely_headline_retained",
+    "tier_likely_top50_retained",
+    "tier_likely_total_genera",
+    "tier_most_stringent_headline_retained",
+    "tier_most_stringent_top50_retained",
+    "tier_most_stringent_total_genera",
+    "tier_plate_center_headline_retained",
+    "tier_plate_center_top50_retained",
+    "tier_plate_center_total_genera",
+    "tier_raw_headline_retained",
+    "tier_raw_top50_retained",
+    "tier_raw_total_genera",
+    "tier_voom_full_headline_retained",
+    "tier_voom_full_top50_retained",
+    "tier_voom_full_total_genera",
+    "vibrio_tregs_full_rna_fdr",
+    "vibrio_tregs_full_rna_rho",
+    "vibrio_tregs_paired_rna_p",
+    "vibrio_tregs_paired_rna_rho",
+    "vibrio_tregs_paired_wgs_p",
+    "vibrio_tregs_paired_wgs_rho",
+    "vibrio_tregs_partial_fdr",
+    "vibrio_tregs_partial_rho",
+    "vibrio_tregs_rna_vs_wgs_p",
+    "vibrio_tregs_rna_vs_wgs_rho"
+  ]
+}

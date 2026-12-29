@@ -3,9 +3,12 @@
     "layer": 1,
     "filename": "fig1_layer1_plain_english.png",
     "title": "Figure 1 \u00b7 Plain-English Summary: Signal Replicates Externally, Drops Without Jaundice",
-    "caption": "Unlike the Poore TCGA papers, the core fecal signal replicates in an independent German cohort (AUC 0.784), but excluding jaundiced patients drops early-stage performance sharply (Model 2 drops to 0.476, below a coin flip).",
+    "caption": "Unlike the Poore TCGA papers, the core fecal signal replicates in an independent German cohort (AUC 0.784), but excluding jaundiced patients drops early-stage performance sharply (Model 2 drops to 0.476, below a coin flip). Plotted bars show the strict Python L1 10\u00d710 nested-CV replication (0.820 ES, 0.696 non-jaundiced, 0.476 early M2) alongside the saved SIAMCAT ensemble values quoted in Layer 1 prose (0.836 ES, 0.711 non-jaundiced, 0.446 early M2).",
     "func": "plot_layer1_plain_english",
-    "table_func": ""
+    "table_func": "",
+    "sha256": "dfcd55171ac9ec938c2c7572e9f9055d24fa4b1b0a8a54f19d06ffcb3a73acd5",
+    "width": 2434,
+    "height": 1024
   },
   {
     "layer": 2,
@@ -13,6 +16,9 @@
     "title": "Figure 2 \u00b7 Obstructive Jaundice Confounding & Continuous vs. Binary CA19-9",
     "caption": "Left: Model 1 & Model 2 AUCs across jaundice strata. Right: Adding Model 1 to dichotomized CA19-9 is significant (p=0.0014), but against continuous log1p(CA19-9) neither Model 1 (p=0.169) nor Model 2 (p=0.938) reaches significance.",
     "func": "plot_layer2_jaundice_and_ca19",
-    "table_func": "table_external_specificity"
+    "table_func": "table_external_specificity",
+    "sha256": "fb87e93a85dc02a1cc921fd1dba67e9f0e6ff901f28076cb069545b50c87950a",
+    "width": 2854,
+    "height": 1174
   }
 ]

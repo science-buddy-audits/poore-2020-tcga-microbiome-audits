@@ -1,0 +1,106 @@
+{
+  "schema_version": "public_intermediates_v1",
+  "case_id": "case_04",
+  "regeneration_command": "uv run --frozen python case_04/reproduce_audit.py",
+  "redistribution_policy": "aggregate_only_no_patient_level_records",
+  "cohort_accounting": {
+    "hnsc_paired_rna_wgs": {
+      "eligible_n": 157,
+      "evaluated_n": 157,
+      "note": "Unique TCGA-HNSC primary tumor patients with matched RNA-Seq and WGS Kraken aliquots (157/157 from different submitting centers; all 157 matched to UCSC Xena HNSC_HiSeqV2)."
+    },
+    "hnsc_pt_rnaseq_tss": {
+      "eligible_n": 519,
+      "evaluated_n": 519,
+      "note": "TCGA-HNSC primary tumor RNA-Seq samples across 26 Tissue Source Site levels used for TSS ANOVA and exact 1,406-genus Raw vs Voom-SNM clustering comparison."
+    },
+    "hnsc_b1_b4_degs": {
+      "eligible_n": 7387,
+      "evaluated_n": 7387,
+      "note": "Genes with q <= 0.05 in authors' published output/B1_B4_DEGS.xlsx table."
+    }
+  },
+  "model_settings_and_seeds": {
+    "seed": 42,
+    "alpha": 0.05,
+    "estimator": "Spearman rank correlation (log2-CPM paired RNA-vs-WGS and Basal Composite Score), one-way TSS ANOVA, StandardScaler + KMeans(k=9, random_state=42, n_init=10) ARI & Euclidean Mantel rho",
+    "notes": "Basal Composite Score constructed as Z-scored sum of 12 basal markers minus 6 mesenchymal + 5 epithelial markers on UCSC Xena TCGA-HNSC HiSeqV2."
+  },
+  "sensitivity_checks": [
+    {
+      "check_id": "S1_MANNHEIMIA_BASAL_RNA_VS_WGS",
+      "label": "Mannheimia vs Basal Composite Score: Voom-1406 RNA-Seq vs matched WGS DNA (n=157)",
+      "assumption_changed": "Evaluate the exact same 157 paired TCGA-HNSC tumors using matched WGS DNA instead of RNA-Seq",
+      "baseline_value": 0.6546,
+      "perturbed_value": 0.085,
+      "delta": -0.5696,
+      "baseline_metric_key": "mannheimia_voom1406_rna_vs_basal_rho",
+      "perturbed_metric_key": "mannheimia_voom1406_wgs_vs_basal_rho",
+      "p_value": 0.2901,
+      "p_value_metric_key": "mannheimia_voom1406_wgs_vs_basal_p",
+      "n_evaluated": 157,
+      "direction_preserved": false,
+      "note": "Strong RNA-Seq basal gradient (+0.6546, p=1.43e-20) vanishes in paired WGS DNA (+0.0850, p=0.2901; raw WGS -0.0935, p=0.2439)."
+    },
+    {
+      "check_id": "S2_WOLBACHIA_BASAL_RNA_VS_WGS",
+      "label": "Wolbachia vs Basal Composite Score: Voom-1406 RNA-Seq vs matched WGS DNA (n=157)",
+      "assumption_changed": "Evaluate the exact same 157 paired TCGA-HNSC tumors using matched WGS DNA instead of RNA-Seq",
+      "baseline_value": 0.5925,
+      "perturbed_value": 0.0191,
+      "delta": -0.5734,
+      "baseline_metric_key": "wolbachia_voom1406_rna_vs_basal_rho",
+      "perturbed_metric_key": "wolbachia_voom1406_wgs_vs_basal_rho",
+      "p_value": 0.8124,
+      "p_value_metric_key": "wolbachia_voom1406_wgs_vs_basal_p",
+      "n_evaluated": 157,
+      "direction_preserved": false,
+      "note": "Strong RNA-Seq basal gradient (+0.5925, p=2.97e-16) vanishes in paired WGS DNA (+0.0191, p=0.8124; raw WGS -0.1260, p=0.1159)."
+    },
+    {
+      "check_id": "S3_LACTOBACILLUS_BASAL_RNA_VS_WGS",
+      "label": "Lactobacillus vs Basal Composite Score: Voom-1406 RNA-Seq vs matched WGS DNA (n=157)",
+      "assumption_changed": "Evaluate the exact same 157 paired TCGA-HNSC tumors using matched WGS DNA instead of RNA-Seq",
+      "baseline_value": 0.5571,
+      "perturbed_value": 0.1228,
+      "delta": -0.4343,
+      "baseline_metric_key": "lactobacillus_voom1406_rna_vs_basal_rho",
+      "perturbed_metric_key": "lactobacillus_voom1406_wgs_vs_basal_rho",
+      "p_value": 0.1253,
+      "p_value_metric_key": "lactobacillus_voom1406_wgs_vs_basal_p",
+      "n_evaluated": 157,
+      "direction_preserved": false,
+      "note": "Strong RNA-Seq basal gradient (+0.5571, p=3.52e-14) vanishes in paired WGS DNA (+0.1228, p=0.1253; raw WGS -0.1050, p=0.1908)."
+    },
+    {
+      "check_id": "S4_HPV_POSITIVE_CONTROL_RNA_VS_WGS",
+      "label": "Positive control Alphapapillomavirus (HPV) vs Basal Score: RNA-Seq vs matched WGS DNA (n=157)",
+      "assumption_changed": "Confirm orthogonal WGS DNA assay sensitivity using established HNSC viral pathogen HPV",
+      "baseline_value": -0.4015,
+      "perturbed_value": -0.3479,
+      "delta": 0.0536,
+      "baseline_metric_key": "alphapapillomavirus_voom1406_rna_vs_basal_rho",
+      "perturbed_metric_key": "alphapapillomavirus_voom1406_wgs_vs_basal_rho",
+      "p_value": 8.014e-06,
+      "p_value_metric_key": "alphapapillomavirus_voom1406_wgs_vs_basal_p",
+      "n_evaluated": 157,
+      "direction_preserved": true,
+      "note": "True viral pathogen HPV replicates strongly across both RNA-Seq (-0.4015) and WGS DNA (-0.3479, p=8.01e-6), validating paired WGS sensitivity."
+    },
+    {
+      "check_id": "S5_CONCORDANCE_POSITIVE_CTRL_VS_HIGHLIGHTED5",
+      "label": "Cross-assay RNA-vs-WGS concordance: Positive control HPV vs highlighted 5-genus median (n=157)",
+      "assumption_changed": "Compare paired RNA-vs-WGS log2-CPM concordance of HPV against median of the 5 paper-highlighted genera",
+      "baseline_value": 0.5052,
+      "perturbed_value": -0.0709,
+      "delta": -0.5761,
+      "baseline_metric_key": "alphapapillomavirus_rna_wgs_rho",
+      "perturbed_metric_key": "highlighted5_median_rho",
+      "p_value": null,
+      "n_evaluated": 157,
+      "direction_preserved": false,
+      "note": "Positive controls HPV (+0.5052) and Fusobacterium (+0.8153) agree strongly across assays whereas the 5 highlighted genera have median rho=-0.0709."
+    }
+  ],
+  "paired_trials": {}
+}

@@ -38,12 +38,11 @@ def _apply_style() -> None:
 def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 1 (Plain-English): Oral host-pathway links hold (100%); non-oral links collapse (98% -> 3-5%)."""
     _apply_style()
-    hp = metrics["host_pathway_correlations"]
     fig, ax = plt.subplots(figsize=(8.0, 3.2), constrained_layout=True)
 
     sets = ["Oral Tumor Genes\n(12 Highlighted)", "Non-Oral Pos. Genes\n(56 Highlighted)", "Non-Oral Neg. Genes\n(97 Highlighted)"]
-    raw_frac = [hp["oral_pos_12_raw"]["fdr_frac"] * 100, hp["non_oral_pos_56_raw"]["fdr_frac"] * 100, hp["non_oral_neg_97_raw"]["fdr_frac"] * 100]
-    adj_frac = [hp["oral_pos_12_clr_adj"]["fdr_frac"] * 100, hp["non_oral_pos_56_clr_adj"]["fdr_frac"] * 100, hp["non_oral_neg_97_clr_adj"]["fdr_frac"] * 100]
+    raw_frac = [metrics["oral_pos_12_raw_fdr_frac"] * 100, metrics["non_oral_pos_56_raw_fdr_frac"] * 100, metrics["non_oral_neg_97_raw_fdr_frac"] * 100]
+    adj_frac = [metrics["oral_pos_12_clr_adj_fdr_frac"] * 100, metrics["non_oral_pos_56_clr_adj_fdr_frac"] * 100, metrics["non_oral_neg_97_clr_adj_fdr_frac"] * 100]
     x = np.arange(3)
     w = 0.34
     b1 = ax.bar(x - w / 2, raw_frac, width=w, color="#94a3b8", label="Before Adjusting for HPV & Lab Center")
@@ -64,14 +63,12 @@ def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
 def plot_layer2_oral_vs_nonoral_collapse(metrics: dict[str, Any]) -> plt.Figure:
     """Layer 2 (Methodological): CLR+HPV+Center adjusted microbial effects & host pathway FDR hits."""
     _apply_style()
-    mm = metrics["microbial_models_adjusted"]
-    hp = metrics["host_pathway_correlations"]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.8), constrained_layout=True)
 
     genera = ["Fusobacterium", "Leptotrichia", "Treponema", "Selenomonas", "Pseudoalteromonas", "Clostridium"]
-    rna_b = [mm["RNA-Seq"][g]["clr_hct_beta"] for g in genera]
-    wgs_b = [mm["WGS"][g]["clr_hct_beta"] for g in genera]
+    rna_b = [metrics[f"rna_{g.lower()}_clr_hct_beta"] for g in genera]
+    wgs_b = [metrics[f"wgs_{g.lower()}_clr_hct_beta"] for g in genera]
     y1 = np.arange(len(genera))[::-1]
     h = 0.34
     ax1.barh(y1 + h / 2, rna_b, height=h, color="#0f766e", label="RNA-Seq (Adj.)")
@@ -88,8 +85,8 @@ def plot_layer2_oral_vs_nonoral_collapse(metrics: dict[str, Any]) -> plt.Figure:
     ax1.legend(frameon=False, loc="lower right", fontsize=8.0)
 
     sets = ["Oral Pos.\n(12)", "Non-Oral +\n(56)", "Non-Oral −\n(97)"]
-    raw_frac = [hp["oral_pos_12_raw"]["fdr_frac"] * 100, hp["non_oral_pos_56_raw"]["fdr_frac"] * 100, hp["non_oral_neg_97_raw"]["fdr_frac"] * 100]
-    adj_frac = [hp["oral_pos_12_clr_adj"]["fdr_frac"] * 100, hp["non_oral_pos_56_clr_adj"]["fdr_frac"] * 100, hp["non_oral_neg_97_clr_adj"]["fdr_frac"] * 100]
+    raw_frac = [metrics["oral_pos_12_raw_fdr_frac"] * 100, metrics["non_oral_pos_56_raw_fdr_frac"] * 100, metrics["non_oral_neg_97_raw_fdr_frac"] * 100]
+    adj_frac = [metrics["oral_pos_12_clr_adj_fdr_frac"] * 100, metrics["non_oral_pos_56_clr_adj_fdr_frac"] * 100, metrics["non_oral_neg_97_clr_adj_fdr_frac"] * 100]
     x2 = np.arange(3)
     w = 0.34
     b1 = ax2.bar(x2 - w / 2, raw_frac, width=w, color="#94a3b8", label="Raw Unadjusted")

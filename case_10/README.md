@@ -6,9 +6,9 @@
 - **Published:** Gut (2022)
 - **DOI:** [10.1136/gutjnl-2021-324755](https://doi.org/10.1136/gutjnl-2021-324755)
 - **Full Text:** [PMC9185815](https://pmc.ncbi.nlm.nih.gov/articles/PMC9185815/)
-- **Audit Date:** 2026-12-27
+- **Audit Date:** 2026-12-29
 - **PDF Brief:** [case_10_audit_brief.pdf](./case_10_audit_brief.pdf)
-- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`make_figures.py`](./make_figures.py) · [`explore.ipynb`](./explore.ipynb)
+- **Reproducibility Artifacts:** [`reproduce_audit.py`](./reproduce_audit.py) · [`audit_metrics.json`](./audit_metrics.json) · [`evidence.json`](./evidence.json) · [`intermediate_results.json`](./intermediate_results.json) · [`claims_metadata.json`](./claims_metadata.json) · [`make_figures.py`](./make_figures.py) · [`analysis.ipynb`](./analysis.ipynb) · [`explore.ipynb`](./explore.ipynb)
 
 ## Quickstart
 
@@ -51,7 +51,7 @@ The audit cleanly separates reproducible signal from fragile clinical claims:
 
 ![Figure 1 · Plain-English Summary: Signal Replicates Externally, Drops Without Jaundice](./figures/fig1_layer1_plain_english.png)
 
-*Unlike the Poore TCGA papers, the core fecal signal replicates in an independent German cohort (AUC 0.784), but excluding jaundiced patients drops early-stage performance sharply (Model 2 drops to 0.476, below a coin flip).*
+*Unlike the Poore TCGA papers, the core fecal signal replicates in an independent German cohort (AUC 0.784), but excluding jaundiced patients drops early-stage performance sharply (Model 2 drops to 0.476, below a coin flip). Plotted bars show the strict Python L1 10×10 nested-CV replication (0.820 ES, 0.696 non-jaundiced, 0.476 early M2) alongside the saved SIAMCAT ensemble values quoted in Layer 1 prose (0.836 ES, 0.711 non-jaundiced, 0.446 early M2).*
 
 > [!NOTE]
 > **Why the Verdict Is 'Fragile' — Not 'Invalidated'**

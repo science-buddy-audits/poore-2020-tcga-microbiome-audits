@@ -1,0 +1,115 @@
+{
+  "schema_version": "public_intermediates_v1",
+  "case_id": "case_05",
+  "regeneration_command": "uv run --frozen python case_05/reproduce_audit.py",
+  "redistribution_policy": "aggregate_only_no_patient_level_records",
+  "cohort_accounting": {
+    "tcga_acc_full": {
+      "eligible_n": 77,
+      "evaluated_n": 77,
+      "events": 27,
+      "non_events": 50,
+      "note": "Exact 77 TCGA-ACC primary tumors (27 OS events in ACC_clinic.tsv/Xena vs 24 in metadata_77_ACC.csv) from ZhangDengwei/ACC_Project."
+    },
+    "tcga_acc_c1a_complete": {
+      "eligible_n": 77,
+      "evaluated_n": 76,
+      "events": 26,
+      "non_events": 50,
+      "note": "76 of 77 TCGA-ACC tumors with non-missing host C1A/C1B transcriptomic subtype label."
+    },
+    "raw_kraken_pam_specifications": {
+      "eligible_n": 15,
+      "evaluated_n": 15,
+      "note": "15 raw Kraken PAM k=2 specifications (5 genus subsets x 3 normalizations: TSS, log1pCPM, RawCount)."
+    },
+    "fifteen_genus_signature": {
+      "eligible_n": 15,
+      "evaluated_n": 15,
+      "note": "15 prognostic genera hard-coded in authors' 07.Clinical_Analysis.Rmd evaluated across Voom-PR, raw Kraken, and zb_PR-adjusted Cox models."
+    }
+  },
+  "model_settings_and_seeds": {
+    "seed": 123,
+    "n_splits": 5,
+    "n_permutations": 50,
+    "alpha": 0.05,
+    "estimator": "Exact PAM k=2 (author_cm_dist & binary-Jaccard cm_dist), CoxPHFitter (penalizer=0.0 fallback 0.01/0.1), LogNormalAFTFitter (in-sample pen=0.0, 10x5 StratifiedKFold CV pen=0.1), LogisticRegression (C=1.0)",
+    "notes": "10x5-fold StratifiedKFold uses seeds 0..9; 50-permutation in-sample AFT null uses numpy default_rng(123)."
+  },
+  "sensitivity_checks": [
+    {
+      "check_id": "S1_AFT_INSAMPLE_VS_RAW_CV",
+      "label": "15-genus LogNormal AFT ROC-AUC: Voom-PR in-sample vs 10x5-CV on raw log1pCPM",
+      "assumption_changed": "Replace in-sample Voom-PR fit with leak-free 10x5-fold CV on raw Kraken log1pCPM for the exact 15 genera",
+      "baseline_value": 0.832593,
+      "perturbed_value": 0.528963,
+      "delta": -0.30363,
+      "baseline_metric_key": "insample_aft_voom_pr_auc",
+      "perturbed_metric_key": "cv_10x5_aft_raw_lcpm_auc",
+      "p_value": null,
+      "n_evaluated": 77,
+      "direction_preserved": false,
+      "note": "15-genus ROC-AUC collapses from 0.832593 in-sample (paper 0.83) to 0.528963 (near chance) under 10x5-CV on raw Kraken log1pCPM."
+    },
+    {
+      "check_id": "S2_FIFTEEN_GENERA_VOOM_VS_RAW_MEDIAN",
+      "label": "15-genus univariate survival significance count: Voom-PR vs raw log1pCPM median split",
+      "assumption_changed": "Evaluate the exact 15 genera on raw Kraken log1pCPM median-split log-rank instead of Voom-PR",
+      "baseline_value": 15.0,
+      "perturbed_value": 0.0,
+      "delta": -15.0,
+      "baseline_metric_key": "voom_pr_median_split_cox_sig_count",
+      "perturbed_metric_key": "raw_median_split_logrank_sig_count",
+      "p_value": null,
+      "n_evaluated": 77,
+      "direction_preserved": false,
+      "note": "All 15/15 genera are significant on Voom-PR median splits, but 0/15 are significant on raw median splits (min p=0.06994) or raw presence >0 (min p=0.089488)."
+    },
+    {
+      "check_id": "S3_MS1_PC_COX_UNIVARIATE_VS_ZB_PR_STAGE",
+      "label": "MS1_PC Cox HR: Univariate vs adjusted for absent-genus baseline zb_PR + Stage",
+      "assumption_changed": "Add absent-genus baseline zb_PR and Clinical Stage to the MS1_PC Cox proportional hazards model",
+      "baseline_value": 10.403981,
+      "perturbed_value": 2.939234,
+      "delta": -7.464747,
+      "baseline_metric_key": "ms1_pc_univariate_hr",
+      "perturbed_metric_key": "ms1_pc_plus_zb_pr_stage_hr",
+      "p_value": 0.248304,
+      "p_value_metric_key": "ms1_pc_plus_zb_pr_stage_p",
+      "n_evaluated": 77,
+      "direction_preserved": false,
+      "note": "MS1_PC attenuates from HR=10.404 (p=0.001462) to non-significant HR=2.939 (p=0.248304) once adjusted for zb_PR and Stage."
+    },
+    {
+      "check_id": "S4_MS1_PC_COX_STAGE_VS_STAGE_C1A",
+      "label": "MS1_PC Cox HR: Stage-adjusted vs Stage + host C1A subtype adjusted",
+      "assumption_changed": "Add established host C1A transcriptomic subtype alongside Clinical Stage",
+      "baseline_value": 6.636018,
+      "perturbed_value": 3.592289,
+      "delta": -3.043729,
+      "baseline_metric_key": "ms1_pc_plus_stage_hr",
+      "perturbed_metric_key": "ms1_pc_plus_stage_c1a_hr",
+      "p_value": 0.101305,
+      "p_value_metric_key": "ms1_pc_plus_stage_c1a_p",
+      "n_evaluated": 76,
+      "direction_preserved": false,
+      "note": "MS1_PC loses statistical significance once host C1A is included (HR=3.592, p=0.101305, N=76)."
+    },
+    {
+      "check_id": "S5_ZERO_BASELINE_PUTATIVE_VS_STRINGENT",
+      "label": "Absent-genus baseline separation AUC: Putative tier (zb_PR) vs Stringent tier (zb_SR)",
+      "assumption_changed": "Compare absent-genus cluster separation in Putative tier against Stringent tier (which lacks zero-baseline variance)",
+      "baseline_value": 1.0,
+      "perturbed_value": 0.512534,
+      "delta": -0.487466,
+      "baseline_metric_key": "zb_pr_auc_vs_ms1_putative",
+      "perturbed_metric_key": "zb_sr_auc_vs_ms1_sr",
+      "p_value": null,
+      "n_evaluated": 77,
+      "direction_preserved": false,
+      "note": "Explains why the Stringent tier was null in the original paper: zb_SR has near-zero variance (AUC=0.512534 vs zb_PR AUC=1.000000)."
+    }
+  ],
+  "paired_trials": {}
+}

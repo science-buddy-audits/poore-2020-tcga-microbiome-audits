@@ -1,0 +1,63 @@
+{
+  "case_id": "case_07",
+  "schema_version": "2.0",
+  "claims": [
+    {
+      "claim_id": "C1_RM_CLASSIFIER_LEAKAGE",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "paper_location": "Results / Fig. 4 & author script RM_classification.py (34RMSig 5-fold CV AUC = 0.81)",
+      "exact_claim": "A 34-feature host-microbiota signature (34RMSig: 27 genes + 7 taxa) classifies LUSC 3-year recurrence/metastasis (RM vs non-RM) with 5-fold cross-validation AUC = 0.81.",
+      "analysis_type": "original_model_reexecution",
+      "dataset": "Linked TCGA-LUSC primary tumors in Poore Kraken + UCSC Xena LUSC_HiSeqV2 & LUSC_survival (DFI-3yr N=105: 36 RM, 69 non-RM; PFI-3yr N=182: 92 RM, 90 non-RM)",
+      "eligible_n": 429,
+      "events": 36,
+      "endpoint": "Strict nested 5-fold cross-validation Random Forest ROC AUC for 3-year LUSC recurrence/metastasis",
+      "estimator": "RandomForestClassifier (100 trees, StratifiedKFold n_splits=5) with top-27 gene + top-7 microbe selection confined inside each training fold",
+      "reference_group": "Strict nested 5-fold CV (DFI-3yr 0.586970; PFI-3yr 0.566049) and available published 19 features (0.375491 / 0.536062) vs leaky global pre-selection (0.835263; 20-perm random labels 0.855888)",
+      "executed_metric_key": "dfi3y_ml_strict_nested_5fold_auc",
+      "uncertainty": "DFI-3yr (N=105): leaky 0.835263, 20-perm random labels leaky 0.855888, strict nested 0.586970, pub19 0.375491; PFI-3yr (N=182): leaky 0.716455, random leaky 0.785629, nested 0.566049, pub19 0.536062",
+      "limitation": "15 of 27 published 34RMSig genes (1 miRNA + 14 GENCODE lncRNAs/pseudogenes) are absent from legacy UCSC Xena LUSC_HiSeqV2, so pub19 evaluates the 12 available genes + all 7 taxa.",
+      "verdict": "INVALIDATED",
+      "rationale": "Author script RM_classification.py loads pre-filtered gene/microbe tables prior to StratifiedKFold; reproducing that pre-CV leakage gives random labels AUC=0.8559, whereas strict nested CV drops to 0.5870 (pub19: 0.3755)."
+    },
+    {
+      "claim_id": "C2_COX_SURVIVAL_OVERFIT",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "paper_location": "Results / Fig. 5 & author script Survival_analysis.R (4-year OS/DSS/DFI AUCs 0.913, 0.944, 0.894)",
+      "exact_claim": "A 34-feature Cox proportional hazards risk score derived from 34RMSig accurately predicts 4-year OS (AUC=0.913), DSS (AUC=0.944), and DFI (AUC=0.894) in TCGA-LUSC.",
+      "analysis_type": "original_model_reexecution",
+      "dataset": "TCGA-LUSC DFI-3yr cohort OS survival subset (N=104, 25 OS deaths, EPV=0.735; DSS N=98, 14 events; DFI N=105, 36 events)",
+      "eligible_n": 105,
+      "events": 25,
+      "endpoint": "Out-of-fold 4-year Kaplan-Meier time-dependent ROC AUC (Heagerty survivalROC at 1,460 days) for OS",
+      "estimator": "5-fold StratifiedKFold CoxPHFitter (penalizer=1e-3, in-fold z-standardization) on the 19 available 34RMSig features, benchmarked against 10 trials of 34 pure Gaussian noise variables",
+      "reference_group": "pub19 OOF 4-year KM AUC (OS 0.527758, DSS 0.406031, DFI 0.380837) vs 34-Gaussian-noise in-sample (OS 0.857492, DSS 0.972670, DFI 0.819143) and OOF (0.4449-0.5179)",
+      "executed_metric_key": "dfi3y_cox_os_pub19_oof_4yr_km_auc",
+      "uncertainty": "DFI-3yr OS: pub19 in-sample 0.761778 -> OOF 0.527758 (C=0.512931, log-rank p=0.639295); 34-noise in-sample 0.857492 (median opt p=6.82e-13) -> OOF 0.444934; DSS noise 0.972670 -> 0.517935",
+      "limitation": "Only 19 of 34 published features (12 genes + 7 taxa) are present in legacy Xena LUSC_HiSeqV2; the 34-variable Gaussian noise benchmark directly reproduces the full 34-feature dimensionality.",
+      "verdict": "INVALIDATED",
+      "rationale": "Fitting 34 predictors on 14-36 events (EPV 0.41-1.06) and scoring in-sample with survivalROC allows 34 pure Gaussian noise columns to reach 4-year AUCs of 0.819-0.973 (p<1e-10), while leak-free OOF collapses to chance (0.381-0.528)."
+    },
+    {
+      "claim_id": "C3_MANTEL_COUPLING_AND_RM_TAXA",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "paper_location": "Results / Fig. 2-3 (LUSC RM microbial richness, differential taxa, and host-microbe Procrustes/Mantel coupling P=0.004)",
+      "exact_claim": "LUSC recurrence/metastasis tumors exhibit lower bacterial richness, differentially abundant taxa, and significant global host-transcriptome to tissue-microbiome coupling (Procrustes P=0.004, verified by Mantel).",
+      "analysis_type": "original_model_reexecution",
+      "dataset": "TCGA-LUSC DFI-3yr (N=105) and PFI-3yr (N=182) cohorts across Poore Kraken Raw, Voom-SNM Full, and All-Putative-Contaminants-Removed matrices",
+      "eligible_n": 429,
+      "events": 36,
+      "endpoint": "999-permutation Spearman Mantel correlation between LUSC host transcriptome Euclidean distance and Poore Voom-SNM microbial distance",
+      "estimator": "999-permutation Mantel test across Raw/Voom/Clean matrices, Mann-Whitney U on unrarefied and 5,000-read rarefied richness, and BH-FDR taxon screen",
+      "reference_group": "Mantel r=0.014738 (p=0.413) on Voom-Full, r=0.046145 (p=0.231) on Raw, r=-0.011941 (p=0.587) on Clean; 0/1,722-1,795 BH-FDR<0.05 taxa",
+      "executed_metric_key": "dfi3y_mantel_voom_r",
+      "uncertainty": "DFI-3yr Mantel: Raw r=0.0461 (p=0.231), Voom r=0.0147 (p=0.413), Clean r=-0.0119 (p=0.587); unrarefied richness p=0.5039, rarefied-5000 p=0.8263; 0 BH-FDR<0.05 taxa across all 3 matrices and both DFI/PFI",
+      "limitation": "Audit uses Mantel tests on Poore matrices and UCSC Xena LUSC_HiSeqV2 rather than the authors' exact R vegan Procrustes ordination on GDC FPKM.",
+      "verdict": "INVALIDATED",
+      "rationale": "Host-microbe Mantel coupling is null across Raw, Voom-Full, and Clean matrices (p=0.164-0.587), RM richness does not differ before or after rarefaction (p=0.383-0.831), and zero taxa pass BH-FDR < 0.05."
+    }
+  ]
+}

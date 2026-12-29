@@ -1,0 +1,119 @@
+{
+  "schema_version": "public_intermediates_v1",
+  "case_id": "case_06",
+  "regeneration_command": "uv run --frozen python case_06/reproduce_audit.py",
+  "redistribution_policy": "aggregate_only_no_patient_level_records",
+  "cohort_accounting": {
+    "nsclc_blood_aliquots": {
+      "eligible_n": 109,
+      "evaluated_n": 109,
+      "events": 32,
+      "non_events": 77,
+      "note": "109 TCGA NSCLC blood aliquots (98 unique patients: 80 LUAD + 18 LUSC; 11 duplicated LUAD patients; 32 OS events)."
+    },
+    "univariate_genera_screen": {
+      "eligible_n": 1553,
+      "evaluated_n": 1553,
+      "note": "All 1,553 genera in Poore Voom-SNM Likely-Contaminants-Removed matrix screened by univariate Cox PH."
+    },
+    "maps_14_genera_panel": {
+      "eligible_n": 14,
+      "evaluated_n": 14,
+      "note": "Published 14-genus MAPS blood signature evaluated for raw Kraken zero-read sparsity and Poore decontamination retention."
+    },
+    "matched_unique_nsclc_tumors": {
+      "eligible_n": 98,
+      "evaluated_n": 97,
+      "note": "97 unique NSCLC primary tumors matched to UCSC Xena LUAD/LUSC HiSeqV2 and Thorsson 2018 CIBERSORT."
+    }
+  },
+  "model_settings_and_seeds": {
+    "seed": 42,
+    "n_permutations": 100,
+    "n_splits": 5,
+    "alpha": 0.05,
+    "model_seeds": [
+      100,
+      101,
+      102,
+      103,
+      104
+    ],
+    "estimator": "CoxPHFitter (unpenalized 36-genus reproduction, Ridge top-50 penalizer=5.0), IPCW time-dependent ROC AUC, StratifiedGroupKFold 5x5 patient-grouped nested CV",
+    "notes": "100 patient-level survival permutations use np.random.seed(42); 5x5 patient-grouped nested CV uses StratifiedGroupKFold with seeds 100-104."
+  },
+  "sensitivity_checks": [
+    {
+      "check_id": "S1_INSAMPLE_VS_LEAKFREE_AUTHOR_CV",
+      "label": "Published in-sample MAPS C-index vs leak-free 5x5 patient-grouped nested CV (author pipeline)",
+      "assumption_changed": "Confine univariate screening, multivariate selection, and maxstat cutpoint strictly inside training folds grouped by patient",
+      "baseline_value": 0.877622,
+      "perturbed_value": 0.472827,
+      "delta": -0.404795,
+      "baseline_metric_key": "insample_c_index",
+      "perturbed_metric_key": "cv_author_c_mean",
+      "p_value": null,
+      "n_evaluated": 109,
+      "direction_preserved": false,
+      "note": "Out-of-fold C-index collapses from 0.877622 to 0.472827 (below chance; median log-rank p=0.455781)."
+    },
+    {
+      "check_id": "S2_INSAMPLE_VS_EXACT_P05_CV",
+      "label": "Published in-sample MAPS C-index vs leak-free exact p<0.05 -> multivariate p<0.05 nested CV",
+      "assumption_changed": "Mirror the authors' exact unpenalized p<0.05 two-stage selection inside 5x5 patient-grouped CV",
+      "baseline_value": 0.877622,
+      "perturbed_value": 0.461638,
+      "delta": -0.415984,
+      "baseline_metric_key": "insample_c_index",
+      "perturbed_metric_key": "cv_exact_p05_c_mean",
+      "p_value": null,
+      "n_evaluated": 109,
+      "direction_preserved": false,
+      "note": "Exact-protocol leak-free nested CV yields OOF C=0.461638 (SD=0.030087, median log-rank p=0.487299)."
+    },
+    {
+      "check_id": "S3_INSAMPLE_VS_RIDGE_TOP50_CV",
+      "label": "Published in-sample MAPS C-index vs leak-free Ridge top-50 Cox nested CV",
+      "assumption_changed": "Replace unpenalized two-stage selection with L2-penalized Ridge Cox (penalizer=5.0) on top-50 in-fold genera",
+      "baseline_value": 0.877622,
+      "perturbed_value": 0.409391,
+      "delta": -0.468231,
+      "baseline_metric_key": "insample_c_index",
+      "perturbed_metric_key": "cv_ridge_top50_c_mean",
+      "p_value": null,
+      "n_evaluated": 109,
+      "direction_preserved": false,
+      "note": "Regularized leak-free Ridge Cox also falls below chance (OOF C=0.409391, median log-rank p=0.487330)."
+    },
+    {
+      "check_id": "S4_LEAKED_FIXED14_VS_LEAKFREE_CV",
+      "label": "Leaked pre-selected 14-genus CV vs leak-free author nested CV",
+      "assumption_changed": "Remove pre-CV feature-selection leakage by re-selecting features inside each training fold",
+      "baseline_value": 0.862637,
+      "perturbed_value": 0.472827,
+      "delta": -0.38981,
+      "baseline_metric_key": "cv_leaked_fixed14_c_mean",
+      "perturbed_metric_key": "cv_author_c_mean",
+      "p_value": null,
+      "n_evaluated": 109,
+      "direction_preserved": false,
+      "note": "Isolates pre-CV feature selection as the sole driver of the 0.862637 -> 0.472827 collapse."
+    },
+    {
+      "check_id": "S5_CLINICAL_ONLY_VS_CLINICAL_PLUS_OOF_MAPS",
+      "label": "Clinical-only Cox (age, sex, stage) vs Clinical + leak-free OOF MAPS",
+      "assumption_changed": "Add leak-free out-of-fold MAPS z-score to baseline clinical Cox model",
+      "baseline_value": 0.754246,
+      "perturbed_value": 0.762837,
+      "delta": 0.008591,
+      "baseline_metric_key": "clin_only_c_index",
+      "perturbed_metric_key": "cv_author_clin_plus_oof_c",
+      "p_value": 0.438906,
+      "p_value_metric_key": "cv_author_clin_plus_oof_med_p",
+      "n_evaluated": 109,
+      "direction_preserved": false,
+      "note": "Out-of-fold MAPS adds negligible discrimination over clinical variables alone (0.762837 vs 0.754246, median p=0.438906)."
+    }
+  ],
+  "paired_trials": {}
+}

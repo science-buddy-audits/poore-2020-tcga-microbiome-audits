@@ -5,7 +5,10 @@
     "title": "Figure 1 \u00b7 Plain-English Summary: Oral Signals Hold; Non-Oral Pathways Collapse",
     "caption": "All 12 oral-tumor host gene correlations survive HPV and lab-center adjustment (100%), while 95%\u201397% of highlighted non-oral pathway genes disappear once HPV and lab batch are controlled.",
     "func": "plot_layer1_plain_english",
-    "table_func": ""
+    "table_func": "",
+    "sha256": "cd21e9ed09955a41e333455dbeff31215df2f148bff65f7ace5aab81caa8d8f5",
+    "width": 2434,
+    "height": 1085
   },
   {
     "layer": 2,
@@ -13,6 +16,9 @@
     "title": "Figure 2 \u00b7 Adjusted Oral vs. Non-Oral Microbial Effects & Pathway FDR Collapse",
     "caption": "Four oral anaerobes replicate across RNA-Seq and deduplicated WGS after CLR+HPV+center adjustment, while Clostridium (HPV r=0.775) and Pseudoalteromonas (center R\u00b2=0.426) collapse alongside non-oral host pathways.",
     "func": "plot_layer2_oral_vs_nonoral_collapse",
-    "table_func": ""
+    "table_func": "",
+    "sha256": "659f9d1825ac9c35fdf8812c8777fdbb7c3da976ec7bf5bd0ea8b61bf56feb17",
+    "width": 2854,
+    "height": 1174
   }
 ]

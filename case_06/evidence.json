@@ -1,0 +1,598 @@
+{
+  "schema_version": "public_evidence_v1",
+  "case_id": "case_06",
+  "study": {
+    "title": "Leveraging Circulating Microbiome Signatures to Predict Tumor Immune Microenvironment and Prognosis of Patients with Non-Small Cell Lung Cancer",
+    "citation": "Zhou et al., Journal of Translational Medicine (2023) \u00b7 Unretracted",
+    "doi": "10.1186/s12967-023-04582-w",
+    "pmcid": "PMC10636862",
+    "journal": "Journal of Translational Medicine",
+    "pub_year": 2023
+  },
+  "verdict": {
+    "final_verdict": "INVALIDATED",
+    "badge_label": "INVALIDATED",
+    "mixed_evidence": false,
+    "combination_rule": "Study-level verdict is INVALIDATED because all four primary claims fail independent audit on the exact 109-sample NSCLC cohort (98 unique patients, 32 deaths): leak-free 5x5 patient-grouped nested CV collapses below chance (C1: INVALIDATED, OOF C=0.472827), 0/1,553 genera pass BH-FDR < 0.05 and a 100-permutation random survival null outperforms the real data (C2: INVALIDATED, median null C=0.886354 vs observed 0.877622, p=0.603960), the 14 MAPS genera are enriched for sparse/contaminant taxa (C3: INVALIDATED, 5/14 Plate-Center retention, p=0.000125), and matched tumor RNA-Seq/CIBERSORT checks yield 0 DEGs (C4: INVALIDATED).",
+    "rationale": "On the exact 109/109 Table S4 NSCLC blood cohort (98 unique patients, 32 OS events), all 14 published MAPS coefficients reproduce to machine precision (max abs diff 1.42e-14) from a single unpenalized 36-genus Cox fit (0.89 events per variable). However, 0/1,553 genera pass BH-FDR < 0.05 (min FDR=0.668901; 36 nominal hits vs 77.65 expected under null), 100 random patient-level survival shuffles through the same pipeline beat the real data (median C=0.886354 vs 0.877622, empirical p=0.603960; 100% hit log-rank p<0.001), and strict 5x5 patient-grouped nested CV collapses below chance across all three leak-free protocols (author C=0.472827, exact p<0.05 C=0.461638, Ridge top-50 C=0.409391; Clinical+OOF C=0.762837 vs Clinical-only 0.754246, p=0.438906). In addition, 5/11 duplicated patients receive opposite risk calls, 6/14 MAPS genera are >=50% exact zeros in raw Kraken counts, only 5/14 survive Plate-Center filtering (p=0.000125), and matched tumor RNA-Seq (N=97) yields 0 DEGs at FDR < 0.05."
+  },
+  "inputs": [
+    {
+      "relative_path": "Kraken-TCGA-Raw-Data-17625-Samples.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Raw-Data-17625-Samples.csv",
+      "fetch_mode": "http",
+      "sha256": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
+      "size_bytes": 80494227,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-All-Putative-Contaminants-Removed-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "81d3b93d7640d51032c9a5f1425cb582968c5790ac674938398215b9e03d0c96",
+      "size_bytes": 427269919,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Full-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Full-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "5598335f7bf4e5ac11172a17ae32501eaed53ce2dd3c175d6b04fa9008af4122",
+      "size_bytes": 561347961,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "8c0e3f584cf8600b8fe9a74d83ade6824722c7b0106065b2312905d5941371d1",
+      "size_bytes": 491391104,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "d9c04c616d40244867505abcbe1bb0a1701a4268a1840539b8ca8b61883bbac7",
+      "size_bytes": 52575714,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv",
+      "fetch_mode": "http",
+      "sha256": "16a66b1f3eb6d75b5fdb97576b271fd3deff85c4bb6675704aa2ceea61b4220d",
+      "size_bytes": 391940435,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "Metadata-TCGA-Kraken-17625-Samples.csv",
+      "source_url": "https://ftp.microbio.me/pub/cancer_microbiome_analysis/TCGA/Kraken/Metadata-TCGA-Kraken-17625-Samples.csv",
+      "fetch_mode": "http",
+      "sha256": "25661502631b475902472c223c52bbd3fbe995210026783a14b4c5b2cb30b701",
+      "size_bytes": 11401610,
+      "release": "Poore et al. (2020) TCGA Kraken/Voom-SNM public release"
+    },
+    {
+      "relative_path": "supplements/2_12967_2023_4582_MOESM2_ESM.xlsx.bioc.json",
+      "source_url": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/supplmat.cgi/BioC_json/PMC10636862/list",
+      "fetch_mode": "bioc",
+      "sha256": "e7e78aeb3e0646ce7d9cd090fdfb4b1a0b85984b133c82e50e6c4d87cc1e8021",
+      "size_bytes": 96295,
+      "release": "PMC10636862 NCBI BioC supplementary material"
+    },
+    {
+      "relative_path": "xena/LUAD_HiSeqV2.gz",
+      "source_url": "https://tcga.xenahubs.net/download/TCGA.LUAD.sampleMap/HiSeqV2.gz",
+      "fetch_mode": "http",
+      "sha256": "5432e5a67fc4c4fd6ca22f76f18494756f0e8409a8969df3157935f39947aa00",
+      "size_bytes": 30884695,
+      "release": "TCGA-LUAD public release (UCSC Xena)"
+    },
+    {
+      "relative_path": "xena/LUAD_clinicalMatrix.tsv",
+      "source_url": "https://tcga.xenahubs.net/download/TCGA.LUAD.sampleMap/LUAD_clinicalMatrix",
+      "fetch_mode": "http",
+      "sha256": "0e7a7fa7773a44326d2270160201b059c50c8a0c75359359a8639772497db59a",
+      "size_bytes": 710194,
+      "release": "TCGA-LUAD public release (UCSC Xena)"
+    },
+    {
+      "relative_path": "xena/LUAD_survival.txt",
+      "source_url": "https://tcga.xenahubs.net/download/survival/LUAD_survival.txt",
+      "fetch_mode": "http",
+      "sha256": "224589c8088c56804e871d91062259afabfab6ceebab952c3837e6209d78e115",
+      "size_bytes": 34045,
+      "release": "TCGA-LUAD public release (UCSC Xena)"
+    },
+    {
+      "relative_path": "xena/LUSC_HiSeqV2.gz",
+      "source_url": "https://tcga.xenahubs.net/download/TCGA.LUSC.sampleMap/HiSeqV2.gz",
+      "fetch_mode": "http",
+      "sha256": "baa2b486d38cb68be6921b72dd798dd71a08a560ce3d4b5e690aa8c2a77bfa0d",
+      "size_bytes": 30037912,
+      "release": "TCGA-LUSC public release (UCSC Xena)"
+    },
+    {
+      "relative_path": "xena/LUSC_clinicalMatrix.tsv",
+      "source_url": "https://tcga.xenahubs.net/download/TCGA.LUSC.sampleMap/LUSC_clinicalMatrix",
+      "fetch_mode": "http",
+      "sha256": "9afa946e9136a2d6848da0897fea3a1cfbc8cad1f4cf9a52b3d00e2781c84a2f",
+      "size_bytes": 604901,
+      "release": "TCGA-LUSC public release (UCSC Xena)"
+    },
+    {
+      "relative_path": "xena/LUSC_survival.txt",
+      "source_url": "https://tcga.xenahubs.net/download/survival/LUSC_survival.txt",
+      "fetch_mode": "http",
+      "sha256": "7e780f441940cdaf68d1195eced19ab6de461f1b91ac3cb0735b761b261a250d",
+      "size_bytes": 26749,
+      "release": "TCGA-LUSC public release (UCSC Xena)"
+    },
+    {
+      "relative_path": "xena/TCGA_CIBERSORT_Thorsson2018.tsv",
+      "source_url": "https://api.gdc.cancer.gov/data/b3df502e-3594-46ef-9f94-d041a20a0b9a",
+      "fetch_mode": "http",
+      "sha256": "8bf3d2cb511d272eeb674d59fbe44c4cdaa1d6031b9dbe06559b6b0fe2a2b305",
+      "size_bytes": 3818975,
+      "release": "Thorsson et al. (2018) PanImmune TCGA CIBERSORT leukocyte fractions"
+    },
+    {
+      "relative_path": "xena/gdc_case_uuid_to_barcode.tsv",
+      "source_url": "https://api.gdc.cancer.gov/cases",
+      "fetch_mode": "gdc_uuid_map",
+      "sha256": "7dd2a6a6235d8d63bdb97abfc1970a1424eaa370f57015cdefd8c1753c78608b",
+      "size_bytes": 152532,
+      "release": "NCI GDC TCGA case UUID to submitter barcode mapping"
+    }
+  ],
+  "unavailable_inputs_and_manual_review": [
+    {
+      "item": "Raw TCGA-LUAD/LUSC HTSeq counts for DESeq2 differential expression and xCell immune-deconvolution output",
+      "status": "proxy_matrix_used",
+      "impact_on_audit": "Matched tumor transcriptomic and immune checks use UCSC Xena HiSeqV2 normalized expression (Welch t-test) and Thorsson et al. (2018) PanImmune CIBERSORT on N=97 matched unique NSCLC tumors rather than DESeq2 on raw counts and xCell.",
+      "manual_review_or_reopening_path": "Stage GDC raw HTSeq count matrices and xCell scores to test exact DESeq2/xCell parity; this does not affect the primary survival, FDR, permutation null, or nested-CV invalidation."
+    }
+  ],
+  "numerical_tolerances": {
+    "locked_env_abs_tol": 1e-06,
+    "cross_platform_abs_tol": 0.0005,
+    "brief_display_rounding_tol": 0.002,
+    "notes": "Deterministic seeded Cox, permutation null (np.random.seed(42)), and 5x5 StratifiedGroupKFold (seeds 100-104) match within 1e-6 on locked Python 3.11; 5e-4 across BLAS platforms; 2e-3 for 3-decimal brief display."
+  },
+  "headline_claims": [
+    {
+      "claim_id": "C1_MAPS_PROGNOSIS_OVERFIT",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "Under strict 5x5 patient-grouped nested cross-validation on the exact 109 NSCLC blood aliquots (98 unique patients, 32 deaths), the author MAPS pipeline collapses from in-sample C=0.877622 to out-of-fold C=0.472827 (exact p<0.05 C=0.461638, Ridge top-50 C=0.409391), below chance.",
+      "paper_claim": "A 14-genus circulating microbiome risk score (MAPS) derived from 109 TCGA NSCLC blood samples predicts 1-, 3-, and 5-year overall survival (AUCs 0.890, 0.920, 0.878) and adds independent prognostic value to clinical covariates.",
+      "paper_or_code_location": "Results / Fig. 2E-F & Fig. 3D-E and Table S4 (2_12967_2023_4582_MOESM2_ESM.xlsx)",
+      "input_version": {
+        "source_label": "Poore et al. (2020) TCGA Kraken/Voom-SNM + PMC10636862 Table S4 + UCSC Xena LUAD/LUSC survival",
+        "version_or_commit": "2020-04-04 / sha256-pinned-manifest",
+        "manifest_paths": [
+          "Metadata-TCGA-Kraken-17625-Samples.csv",
+          "Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
+          "supplements/2_12967_2023_4582_MOESM2_ESM.xlsx.bioc.json",
+          "xena/LUAD_survival.txt",
+          "xena/LUSC_survival.txt",
+          "xena/gdc_case_uuid_to_barcode.tsv"
+        ],
+        "file_checksums": {
+          "Metadata-TCGA-Kraken-17625-Samples.csv": "25661502631b475902472c223c52bbd3fbe995210026783a14b4c5b2cb30b701",
+          "Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv": "8c0e3f584cf8600b8fe9a74d83ade6824722c7b0106065b2312905d5941371d1",
+          "supplements/2_12967_2023_4582_MOESM2_ESM.xlsx.bioc.json": "e7e78aeb3e0646ce7d9cd090fdfb4b1a0b85984b133c82e50e6c4d87cc1e8021",
+          "xena/LUAD_survival.txt": "224589c8088c56804e871d91062259afabfab6ceebab952c3837e6209d78e115",
+          "xena/LUSC_survival.txt": "7e780f441940cdaf68d1195eced19ab6de461f1b91ac3cb0735b761b261a250d",
+          "xena/gdc_case_uuid_to_barcode.tsv": "7dd2a6a6235d8d63bdb97abfc1970a1424eaa370f57015cdefd8c1753c78608b"
+        }
+      },
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_null_permutation_and_nested_cv",
+      "metric": {
+        "name": "c_index",
+        "metric_key": "cv_author_c_mean",
+        "value": 0.472827,
+        "direction": "higher_is_better",
+        "unit_or_scale": "Out-of-fold Harrell concordance index [0, 1] (0.50 = chance)",
+        "paper_reported_value": null,
+        "direction_check": {
+          "operator": "<",
+          "comparator_metric_key": "insample_c_index",
+          "rationale": "Leak-free 5x5 patient-grouped nested CV C-index (0.472827) collapses below chance and far below in-sample MAPS (0.877622)."
+        }
+      },
+      "denominator": {
+        "cohort": "109 TCGA NSCLC blood aliquots (98 unique patients: 80 LUAD + 18 LUSC; 32 OS deaths)",
+        "cohort_accounting_key": "nsclc_blood_aliquots",
+        "eligible_n": 109,
+        "evaluated_n": 109,
+        "events": 32,
+        "exclusions_or_missing": "100% of Table S4 blood aliquots mapped to UCSC Xena LUAD/LUSC OS via GDC UUID and Poore filename barcode."
+      },
+      "uncertainty": {
+        "estimand": "Mean out-of-fold Harrell C-index across 5 repeats of 5-fold patient-grouped nested CV",
+        "estimate_type": "repeated_nested_cv_mean",
+        "interval_type": "repeat_sd",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": null,
+        "p_test": "No formal p-value attached directly to mean OOF C-index; auxiliary median OOF maxstat log-rank p=0.455781 and Clinical+OOF MAPS median Cox p=0.438906.",
+        "paired_split_summary": "Author nested CV C=0.472827 (SD=0.050515; 1y/3y/5y AUC=0.4619/0.4753/0.4886); exact p<0.05 C=0.461638 (SD=0.030087); Ridge top-50 C=0.409391 (SD=0.064938); leaked fixed-14 CV C=0.862637.",
+        "notes": "Clinical-only Cox C=0.754246 vs Clinical+OOF MAPS C=0.762837 (median p=0.438906), confirming zero out-of-sample prognostic gain."
+      },
+      "limitations": "Only 98 unique patients (32 OS events) are available across the 109 blood aliquots, yielding 0.89 events per variable in the 36-genus stage-2 fit.",
+      "verdict": "INVALIDATED",
+      "verdict_rationale": "While in-sample Table S4 coefficients reproduce to machine precision (max diff 1.42e-14), strict leak-free patient-grouped nested CV collapses below chance (C=0.4616-0.4728) and adds zero clinical gain (p=0.4389).",
+      "brief_anchors": [
+        "0.4728",
+        "0.4616",
+        "0.8776",
+        "0.8864"
+      ]
+    },
+    {
+      "claim_id": "C2_UNIVARIATE_FDR_AND_NULL_PERM",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "Across all 1,553 circulating genera in the Poore Likely-Contaminants-Removed matrix, 0 genera pass BH-FDR < 0.05 (min FDR=0.668901; 36 nominal hits vs 77.65 expected under null), and 100 random survival permutations beat the real data (median C=0.886354 vs 0.877622, empirical p=0.603960).",
+      "paper_claim": "Univariate and multivariate Cox screening across 1,553 circulating genera identifies genuine prognostic circulating microbial taxa for NSCLC overall survival.",
+      "paper_or_code_location": "Results / Fig. 2A-D (1,553-genus univariate Cox screening and two-stage selection)",
+      "input_version": {
+        "source_label": "Poore et al. (2020) TCGA Kraken/Voom-SNM Likely-Contaminants-Removed + UCSC Xena LUAD/LUSC survival",
+        "version_or_commit": "2020-04-04 / sha256-pinned-manifest",
+        "manifest_paths": [
+          "Metadata-TCGA-Kraken-17625-Samples.csv",
+          "Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
+          "supplements/2_12967_2023_4582_MOESM2_ESM.xlsx.bioc.json",
+          "xena/LUAD_survival.txt",
+          "xena/LUSC_survival.txt"
+        ],
+        "file_checksums": {
+          "Metadata-TCGA-Kraken-17625-Samples.csv": "25661502631b475902472c223c52bbd3fbe995210026783a14b4c5b2cb30b701",
+          "Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv": "8c0e3f584cf8600b8fe9a74d83ade6824722c7b0106065b2312905d5941371d1",
+          "supplements/2_12967_2023_4582_MOESM2_ESM.xlsx.bioc.json": "e7e78aeb3e0646ce7d9cd090fdfb4b1a0b85984b133c82e50e6c4d87cc1e8021",
+          "xena/LUAD_survival.txt": "224589c8088c56804e871d91062259afabfab6ceebab952c3837e6209d78e115",
+          "xena/LUSC_survival.txt": "7e780f441940cdaf68d1195eced19ab6de461f1b91ac3cb0735b761b261a250d"
+        }
+      },
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_insample_reproduction_and_fdr",
+      "metric": {
+        "name": "bh_fdr_significant_genera_count",
+        "metric_key": "univariate_bh_fdr_lt_005",
+        "value": 0,
+        "direction": "count_or_proportion",
+        "unit_or_scale": "Count of genera (of 1,553) with univariate Cox BH-FDR < 0.05",
+        "paper_reported_value": null,
+        "direction_check": {
+          "operator": "==",
+          "threshold": 0,
+          "rationale": "Zero of 1,553 circulating genera pass multiple-testing correction at BH-FDR < 0.05."
+        }
+      },
+      "denominator": {
+        "cohort": "All 1,553 genera in Poore Voom-SNM Likely-Contaminants-Removed matrix evaluated on N=109 NSCLC blood aliquots",
+        "cohort_accounting_key": "univariate_genera_screen",
+        "eligible_n": 1553,
+        "evaluated_n": 1553,
+        "events": null,
+        "exclusions_or_missing": "All 1,553 genus-level columns (.g__) evaluated without filtering."
+      },
+      "uncertainty": {
+        "estimand": "Count of genera surviving BH-FDR < 0.05 across 1,553 univariate Cox regressions",
+        "estimate_type": "multiple_testing_screen",
+        "interval_type": "bh_fdr_threshold",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": null,
+        "p_test": "Minimum BH-FDR across 1,553 genera is 0.668901; auxiliary 100-permutation patient-level survival null gives empirical p=0.603960 vs observed in-sample C=0.877622.",
+        "paired_split_summary": "36 nominal p<0.05 hits vs 77.65 expected under null; 100-perm null median C=0.886354 (95th pct 0.937187), 100.0% achieve maxstat log-rank p<0.001.",
+        "notes": "Confirms that univariate screening selects noise and two-stage in-sample fitting produces C~0.89 from purely random survival labels."
+      },
+      "limitations": "Permutation null uses 100 patient-level survival shuffles with penalized stage-1/stage-2 Cox fits to ensure numerical convergence across random splits.",
+      "verdict": "INVALIDATED",
+      "verdict_rationale": "Zero of 1,553 genera survive BH-FDR correction (min FDR=0.6689), fewer nominal hits occur than expected by chance (36 vs 77.65), and random survival permutations outperform the real data (median C=0.8864 vs 0.8776, p=0.604).",
+      "brief_anchors": [
+        "0.6689",
+        "1,553",
+        "0.604"
+      ]
+    },
+    {
+      "claim_id": "C3_RAW_SPARSITY_AND_DECONTAMINATION",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "Only 5 of 14 MAPS blood genera survive Poore Plate-Center decontamination (35.7% vs 82.61% background rate, one-sided binomial p=0.000125), 1 of 14 survives Most-Stringent, 6 of 14 are >=50% exact zeros in raw Kraken counts, and 5 of 11 duplicated patients receive opposite risk calls.",
+      "paper_claim": "The 14 circulating genera comprising MAPS represent biologically valid NSCLC blood microbiome biomarkers rather than sparse sequencing artifacts or contaminants.",
+      "paper_or_code_location": "Methods & Results / Table S4 (14 circulating MAPS genera from Poore Likely-Contaminants-Removed tier)",
+      "input_version": {
+        "source_label": "Poore et al. (2020) TCGA Kraken Raw, Plate-Center, and Most-Stringent matrices + PMC10636862 Table S4",
+        "version_or_commit": "2020-04-04 / sha256-pinned-manifest",
+        "manifest_paths": [
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv",
+          "Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv",
+          "Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv",
+          "Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv",
+          "supplements/2_12967_2023_4582_MOESM2_ESM.xlsx.bioc.json"
+        ],
+        "file_checksums": {
+          "Kraken-TCGA-Raw-Data-17625-Samples.csv": "4aa0b7a9b9b5ded9244d02eccebca5b30c6bca7109d102d66d6dcbee06ee7d67",
+          "Kraken-TCGA-Voom-SNM-Likely-Contaminants-Removed-Data.csv": "8c0e3f584cf8600b8fe9a74d83ade6824722c7b0106065b2312905d5941371d1",
+          "Kraken-TCGA-Voom-SNM-Plate-Center-Filtering-Data.csv": "16a66b1f3eb6d75b5fdb97576b271fd3deff85c4bb6675704aa2ceea61b4220d",
+          "Kraken-TCGA-Voom-SNM-Most-Stringent-Filtering-Data.csv": "d9c04c616d40244867505abcbe1bb0a1701a4268a1840539b8ca8b61883bbac7",
+          "supplements/2_12967_2023_4582_MOESM2_ESM.xlsx.bioc.json": "e7e78aeb3e0646ce7d9cd090fdfb4b1a0b85984b133c82e50e6c4d87cc1e8021"
+        }
+      },
+      "analysis_type": "alternative_specification",
+      "execution_mode": "alternative_specification",
+      "analysis_function": "audit_raw_sparsity_and_decontamination",
+      "metric": {
+        "name": "plate_center_retained_genera",
+        "metric_key": "plate_center_retained",
+        "value": 5,
+        "direction": "count_or_proportion",
+        "unit_or_scale": "Count of the 14 MAPS genera retained in Poore Plate-Center matrix",
+        "paper_reported_value": null,
+        "direction_check": {
+          "operator": "<",
+          "threshold": 14,
+          "rationale": "Only 5/14 MAPS genera survive Plate-Center decontamination (significantly below the 82.61% background retention rate)."
+        }
+      },
+      "denominator": {
+        "cohort": "14 published MAPS circulating genera evaluated across N=109 NSCLC blood aliquots",
+        "cohort_accounting_key": "maps_14_genera_panel",
+        "eligible_n": 14,
+        "evaluated_n": 14,
+        "events": null,
+        "exclusions_or_missing": "All 14 Table S4 MAPS genera checked against raw Kraken counts and Poore decontamination headers."
+      },
+      "uncertainty": {
+        "estimand": "Exact retention count of the 14 MAPS genera under Plate-Center filtering vs 82.61% background retention",
+        "estimate_type": "exact_binomial_test",
+        "interval_type": "one_sided_p_value",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": 0.000125,
+        "p_value_metric_key": "plate_center_binom_p",
+        "p_test": "One-sided exact binomial test of 5/14 retention against Plate-Center background retention rate 0.826059 (p=0.000125).",
+        "paired_split_summary": "Most-Stringent retains 1/14 (base rate 0.112965, p=0.5196); 6/14 genera >=50% exact zero raw reads (Andromedalikevirus 93.58%, Kozakia 90.83%); only 3/14 reach p<0.05 in raw log1p Cox.",
+        "notes": "5/11 duplicated patients receive opposite high- vs low-risk calls at the optimal cutpoint (4/11 at median)."
+      },
+      "limitations": "Decontamination retention depends on Poore et al.'s published contaminant-filtering tiers; raw count sparsity reflects unnormalized Kraken read counts.",
+      "verdict": "INVALIDATED",
+      "verdict_rationale": "The 14 MAPS genera are significantly depleted under Plate-Center decontamination (5/14 vs 82.6% base rate, p=1.25e-4), 6/14 are >=50% exact zeros in raw Kraken counts, and 5/11 duplicated patients receive opposite risk classifications across their two aliquots.",
+      "brief_anchors": [
+        "5 / 14",
+        "82.61%",
+        "93.58%"
+      ]
+    },
+    {
+      "claim_id": "C4_TUMOR_RNA_IMMUNE_NULL",
+      "claim_role": "primary_paper_claim",
+      "parent_claim_id": null,
+      "headline_statement": "Across 97 matched unique TCGA NSCLC primary tumors, high- vs low-MAPS stratification yields 0 differentially expressed genes at BH-FDR < 0.05 (min FDR=0.241435) and null checkpoint/immune differences (CD274 p=0.222204, CTLA4 p=0.274463, CIBERSORT Plasma.cells p=0.566466).",
+      "paper_claim": "High- vs low-MAPS NSCLC patients exhibit distinct tumor transcriptomic profiles, immune-checkpoint expression (PD-L1/CD274, CTLA4), and tumor-infiltrating immune cell fractions.",
+      "paper_or_code_location": "Results / Fig. 4-5 (MAPS-stratified tumor immune microenvironment and checkpoint differences)",
+      "input_version": {
+        "source_label": "UCSC Xena TCGA-LUAD/LUSC HiSeqV2 & Thorsson et al. (2018) CIBERSORT",
+        "version_or_commit": "sha256-pinned-manifest",
+        "manifest_paths": [
+          "xena/LUAD_HiSeqV2.gz",
+          "xena/LUSC_HiSeqV2.gz",
+          "xena/TCGA_CIBERSORT_Thorsson2018.tsv",
+          "supplements/2_12967_2023_4582_MOESM2_ESM.xlsx.bioc.json"
+        ],
+        "file_checksums": {
+          "xena/LUAD_HiSeqV2.gz": "5432e5a67fc4c4fd6ca22f76f18494756f0e8409a8969df3157935f39947aa00",
+          "xena/LUSC_HiSeqV2.gz": "baa2b486d38cb68be6921b72dd798dd71a08a560ce3d4b5e690aa8c2a77bfa0d",
+          "xena/TCGA_CIBERSORT_Thorsson2018.tsv": "8bf3d2cb511d272eeb674d59fbe44c4cdaa1d6031b9dbe06559b6b0fe2a2b305",
+          "supplements/2_12967_2023_4582_MOESM2_ESM.xlsx.bioc.json": "e7e78aeb3e0646ce7d9cd090fdfb4b1a0b85984b133c82e50e6c4d87cc1e8021"
+        }
+      },
+      "analysis_type": "approximate_reimplementation",
+      "execution_mode": "approximation",
+      "analysis_function": "audit_tumor_rna_and_cibersort",
+      "metric": {
+        "name": "bh_fdr_deg_count",
+        "metric_key": "rna_degs_fdr_lt_005",
+        "value": 0,
+        "direction": "count_or_proportion",
+        "unit_or_scale": "Count of HiSeqV2 genes with Welch t-test BH-FDR < 0.05",
+        "paper_reported_value": null,
+        "direction_check": {
+          "operator": "==",
+          "threshold": 0,
+          "rationale": "Zero tumor genes pass BH-FDR < 0.05 between high- and low-MAPS patients."
+        }
+      },
+      "denominator": {
+        "cohort": "97 matched unique TCGA-LUAD/LUSC primary tumors with HiSeqV2 RNA-Seq and CIBERSORT",
+        "cohort_accounting_key": "matched_unique_nsclc_tumors",
+        "eligible_n": 98,
+        "evaluated_n": 97,
+        "events": null,
+        "exclusions_or_missing": "97 of 98 unique NSCLC patients have matched -01 primary tumor HiSeqV2 expression and CIBERSORT fractions."
+      },
+      "uncertainty": {
+        "estimand": "Count of differentially expressed genes at BH-FDR < 0.05 between high- and low-MAPS primary tumors",
+        "estimate_type": "multiple_testing_screen",
+        "interval_type": "bh_fdr_threshold",
+        "ci_lower": null,
+        "ci_upper": null,
+        "p_value": null,
+        "p_test": "Minimum BH-FDR across all HiSeqV2 genes is 0.241435; auxiliary Mann-Whitney U tests give CD274 p=0.222204, CTLA4 p=0.274463, Plasma.cells p=0.566466.",
+        "paired_split_summary": "All transcriptomic and immune-infiltration proxy checks are null at N=97 unique NSCLC tumors.",
+        "notes": "Proxy check uses UCSC Xena HiSeqV2 (Welch t-test) and Thorsson 2018 CIBERSORT rather than raw count DESeq2 and xCell."
+      },
+      "limitations": "Proxy check uses UCSC Xena HiSeqV2 normalized expression (Welch t-test) and Thorsson 2018 CIBERSORT rather than raw count DESeq2 and xCell.",
+      "verdict": "INVALIDATED",
+      "verdict_rationale": "Across 97 matched unique NSCLC primary tumors, high- vs low-MAPS stratification yields zero FDR-significant DEGs (min FDR=0.2414) and null immune-checkpoint and plasma-cell tests.",
+      "brief_anchors": [
+        "0.2414",
+        "0.222",
+        "0.566"
+      ]
+    }
+  ],
+  "challenges_and_negative_controls": [
+    {
+      "challenge_id": "CH1_NULL_PERMUTATION_CEILING",
+      "title": "100-Permutation Cardinality-Matched Random Survival Null (N=109, 98 Patients)",
+      "kind": "negative_control",
+      "selection_rationale": "Tests whether passing purely random patient-level survival permutations through the authors' two-stage screening pipeline reproduces the reported in-sample discrimination.",
+      "analysis_type": "simulation",
+      "execution_mode": "simulation",
+      "analysis_function": "audit_null_permutation_and_nested_cv",
+      "metric_key": "null_perm_median_c_index",
+      "observed_value": 0.886354,
+      "expected_benchmark": "Null C-index near 0.50 if pipeline is free of selection-induced overfitting",
+      "supports_authors": false,
+      "material_effect_on_interpretation": "100 random survival permutations achieve median C=0.886354 (higher than observed 0.877622, empirical p=0.603960), proving the headline accuracy is a pure overfitting ceiling.",
+      "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_06'); import reproduce_audit as ra; print(ra.audit_null_permutation_and_nested_cv()['null_perm_median_c_index'])\""
+    },
+    {
+      "challenge_id": "CH2_EXACT_P05_NESTED_CV",
+      "title": "Leak-Free 5x5 Patient-Grouped Nested CV (Exact p<0.05 Protocol)",
+      "kind": "sensitivity_challenge",
+      "selection_rationale": "Mirrors the authors' exact unpenalized p<0.05 univariate -> p<0.05 multivariate selection inside 5x5 patient-grouped CV folds.",
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_null_permutation_and_nested_cv",
+      "metric_key": "cv_exact_p05_c_mean",
+      "observed_value": 0.461638,
+      "expected_benchmark": "C-index substantially above 0.50 if the signature generalizes out-of-sample",
+      "supports_authors": false,
+      "material_effect_on_interpretation": "Out-of-fold C-index falls to 0.461638 (SD=0.030087; median log-rank p=0.487299), confirming zero out-of-sample prognostic signal.",
+      "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_06'); import reproduce_audit as ra; print(ra.audit_null_permutation_and_nested_cv()['cv_exact_p05_c_mean'])\""
+    },
+    {
+      "challenge_id": "CH3_CLINICAL_PLUS_OOF_MAPS",
+      "title": "Incremental Prognostic Value of Out-of-Fold MAPS Over Clinical Covariates",
+      "kind": "sensitivity_challenge",
+      "selection_rationale": "Tests whether adding leak-free out-of-fold MAPS improves survival concordance over age, sex, and pathologic stage alone (C=0.754246).",
+      "analysis_type": "alternative_specification",
+      "execution_mode": "alternative_specification",
+      "analysis_function": "audit_null_permutation_and_nested_cv",
+      "metric_key": "cv_author_clin_plus_oof_c",
+      "observed_value": 0.762837,
+      "expected_benchmark": "Statistically significant concordance gain over clinical-only C=0.754246 (p < 0.05)",
+      "supports_authors": false,
+      "material_effect_on_interpretation": "Out-of-fold MAPS is non-significant when added to clinical covariates (C=0.762837 vs 0.754246, median p=0.438906).",
+      "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_06'); import reproduce_audit as ra; print(ra.audit_null_permutation_and_nested_cv()['cv_author_clin_plus_oof_c'])\""
+    }
+  ],
+  "counterevidence_retained": [
+    {
+      "counterevidence_id": "CE1_EXACT_INSAMPLE_REPRODUCTION",
+      "summary": "All 14 published Table S4 MAPS coefficients reproduce to machine precision (max coef diff = 0.0; MAPS max abs diff = 1.42e-14) from a single unpenalized 36-genus Cox fit on the 109 blood aliquots, matching the paper's reported 1-, 3-, and 5-year AUCs (0.890, 0.920, 0.878).",
+      "analysis_type": "original_model_reexecution",
+      "execution_mode": "original_model_refit",
+      "analysis_function": "audit_insample_reproduction_and_fdr",
+      "metric_key": "insample_auc_3y",
+      "observed_value": 0.920384,
+      "how_it_supports_authors_or_temp_criticism": "Confirms that the authors' reported in-sample numbers are computationally authentic and rules out data-linkage or transcription errors, isolating in-sample overfitting as the exact cause of invalidation."
+    }
+  ],
+  "allowed_metric_keys": [
+    "cibersort_plasma_cells_mw_p",
+    "clin_only_c_index",
+    "clin_plus_insample_maps_c_index",
+    "clin_plus_insample_maps_hr",
+    "clin_plus_insample_maps_p",
+    "cv_author_auc_1y",
+    "cv_author_auc_3y",
+    "cv_author_auc_5y",
+    "cv_author_c_mean",
+    "cv_author_c_sd",
+    "cv_author_clin_plus_oof_c",
+    "cv_author_clin_plus_oof_med_p",
+    "cv_author_med_logrank_p",
+    "cv_exact_p05_auc_1y",
+    "cv_exact_p05_auc_3y",
+    "cv_exact_p05_auc_5y",
+    "cv_exact_p05_c_mean",
+    "cv_exact_p05_c_sd",
+    "cv_exact_p05_med_logrank_p",
+    "cv_leaked_fixed14_auc_1y",
+    "cv_leaked_fixed14_auc_3y",
+    "cv_leaked_fixed14_auc_5y",
+    "cv_leaked_fixed14_c_mean",
+    "cv_leaked_fixed14_c_sd",
+    "cv_leaked_fixed14_med_logrank_p",
+    "cv_ridge_top50_auc_1y",
+    "cv_ridge_top50_auc_3y",
+    "cv_ridge_top50_auc_5y",
+    "cv_ridge_top50_c_mean",
+    "cv_ridge_top50_c_sd",
+    "cv_ridge_top50_med_logrank_p",
+    "dup_discordant_median_cutpoint",
+    "dup_discordant_opt_cutpoint",
+    "epv_14_genera",
+    "epv_36_genera_stage2_fit",
+    "exact_36_genus_fit_matched_14_count",
+    "exact_36_genus_fit_max_coef_diff",
+    "exact_36_genus_fit_penalizer",
+    "insample_auc_1y",
+    "insample_auc_3y",
+    "insample_auc_5y",
+    "insample_c_index",
+    "insample_maxstat_cutpoint",
+    "insample_maxstat_logrank_p",
+    "insample_unique_patient_c_index",
+    "maps_exact_reproduction_max_abs_diff",
+    "most_stringent_base_rate",
+    "most_stringent_binom_p",
+    "most_stringent_retained",
+    "n_duplicated_patients",
+    "n_mapped_unique_patients",
+    "n_mapped_xena_os",
+    "n_os_events",
+    "n_total_blood_aliquots",
+    "n_unique_patients",
+    "null_perm_empirical_p_vs_observed_c",
+    "null_perm_median_auc_1y",
+    "null_perm_median_auc_3y",
+    "null_perm_median_auc_5y",
+    "null_perm_median_c_index",
+    "null_perm_n_completed",
+    "null_perm_p95_c_index",
+    "null_perm_pct_logrank_p_lt_0001",
+    "plate_center_base_rate",
+    "plate_center_binom_p",
+    "plate_center_retained",
+    "raw_log1p_cox_p_lt_005_count",
+    "raw_n_genera_ge_50pct_zero",
+    "raw_n_genera_ge_90pct_zero",
+    "raw_zero_frac_agreia",
+    "raw_zero_frac_anaerobacillus",
+    "raw_zero_frac_anaeromusa",
+    "raw_zero_frac_andromedalikevirus",
+    "raw_zero_frac_blastococcus",
+    "raw_zero_frac_candidatus_babela",
+    "raw_zero_frac_demequina",
+    "raw_zero_frac_desulfuromonas",
+    "raw_zero_frac_ewingella",
+    "raw_zero_frac_hirschia",
+    "raw_zero_frac_kozakia",
+    "raw_zero_frac_methanotorris",
+    "raw_zero_frac_natronococcus",
+    "raw_zero_frac_parascardovia",
+    "rna_cd274_pdl1_mw_p",
+    "rna_ctla4_mw_p",
+    "rna_degs_fdr_lt_005",
+    "rna_min_deg_fdr",
+    "rna_n_matched_cibersort",
+    "rna_n_matched_unique_nsclc",
+    "univariate_bh_fdr_lt_005",
+    "univariate_expected_under_null",
+    "univariate_min_bh_fdr",
+    "univariate_n_genera",
+    "univariate_nominal_p_lt_005"
+  ]
+}

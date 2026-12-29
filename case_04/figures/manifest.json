@@ -5,7 +5,10 @@
     "title": "Figure 1 \u00b7 Plain-English Summary: Highlighted Basal Gradient Vanishes in DNA",
     "caption": "In 157 head-and-neck tumors with both RNA and DNA sequencing, HPV replicates cleanly in both assays (\u22120.40 RNA, \u22120.35 DNA), whereas Lactobacillus, Wolbachia, and Mannheimia vanish in paired DNA (+0.02 to +0.12).",
     "func": "plot_layer1_plain_english",
-    "table_func": ""
+    "table_func": "",
+    "sha256": "3996194c433a5de368860a7df24fcc0e1788343d2a3aff53b10f26d9129605cd",
+    "width": 2434,
+    "height": 1024
   },
   {
     "layer": 2,
@@ -13,6 +16,9 @@
     "title": "Figure 2 \u00b7 Paired RNA-vs-WGS Basal Gradient & Direct Taxon Concordance",
     "caption": "Positive controls Fusobacterium (+0.815) and HPV (+0.505) replicate strongly between paired RNA-Seq and WGS, whereas all 5 highlighted genera have median concordance \u03c1=\u22120.071.",
     "func": "plot_layer2_basal_and_concordance",
-    "table_func": "table_tss_and_concordance"
+    "table_func": "table_tss_and_concordance",
+    "sha256": "d18e863977ed297e8657c1de9ea5830340a24939cfd80c0d1fa98da9e719cea1",
+    "width": 2854,
+    "height": 1174
   }
 ]
