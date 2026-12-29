@@ -2,7 +2,7 @@
 
 **Independent Audit Brief · `CASE_05`** — **Recommendation: Retraction / Major Correction**
 
-- **Paper:** Li et al., iMeta (2023) · Unretracted
+- **Paper:** Li et al., iMeta (2023) · [Expression of Concern (2024)](https://doi.org/10.1002/imt2.255)
 - **Published:** iMeta (2023)
 - **DOI:** [10.1002/imt2.102](https://doi.org/10.1002/imt2.102)
 - **Full Text:** [PMC10989844](https://pmc.ncbi.nlm.nih.gov/articles/PMC10989844/)
