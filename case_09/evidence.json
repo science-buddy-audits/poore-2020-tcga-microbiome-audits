@@ -13,8 +13,8 @@
     "final_verdict": "FRAGILE",
     "badge_label": "FRAGILE",
     "mixed_evidence": true,
-    "combination_rule": "Study-level verdict is FRAGILE because core oral-cavity microbial enrichment (4/4 oral anaerobe genera across RNA-Seq and WGS plus 12/12 oral host genes; C1: HOLDS) genuinely survives full HPV, sequencing-center, and hospital-site adjustment, whereas the non-oral claims (Clostridium HPV confounding, C2: INVALIDATED; marine Pseudoalteromonas center batch contamination, C3: INVALIDATED) and non-oral host pathways plus independent-WGS/table reporting (C4: FRAGILE) fail adjustment and provenance checks.",
-    "rationale": "On the exact 691-sample TCGA-HNSC cohort (519 RNA-Seq, 172 WGS), all four oral-enriched genera (Fusobacterium, Leptotrichia, Selenomonas, Treponema) survive patient-clustered CLR+HPV+Center+TSS adjustment in RNA-Seq (max p=0.000821) and WGS (max p=0.01361; deduplicated N=157 max p=0.03684), and 12/12 oral-positive host genes survive adjustment (100%). In contrast, non-oral Clostridium tracks HPV reads (WGS r=0.775246; pan-TCGA R2=0.659944) and vanishes in adjusted WGS (p=0.155506 to 0.725103); marine Pseudoalteromonas is driven by sequencing center (R2=0.426370, p=2.57e-19; 14 same-tumor cross-center duplicates jump 2.18x, p=0.001221) and is null on adjusted relative abundance (p=0.837952); non-oral host pathways collapse (55/56 -> 3/56 positive; 95/97 -> 3/97 negative); 157/157 (100%) WGS patients overlap RNA-Seq; and Table 3 pastes DAVID percentages as P-values (max err 4.74e-9)."
+    "combination_rule": "Study-level verdict is FRAGILE because core oral-cavity microbial enrichment (4/4 oral anaerobe genera across RNA-Seq and WGS plus 12/12 oral host gene hits; C1: HOLDS) survives full adjustment, whereas non-oral claims (Clostridium HPV tracking and WGS attenuation, C2: INVALIDATED; marine Pseudoalteromonas center batch sensitivity and transform-dependent contrasts, C3: INVALIDATED) and non-oral host gene hits plus independent-WGS/table reporting (C4: FRAGILE) weaken sharply under adjustment and provenance checks.",
+    "rationale": "On the exact 691-sample TCGA-HNSC cohort (519 RNA-Seq: 314 oral, 205 non-oral; 172 WGS: 115 oral, 57 non-oral), all four oral-enriched genera (Fusobacterium, Leptotrichia, Selenomonas, Treponema) survive patient-clustered CLR+HPV+Center+TSS adjustment in RNA-Seq (max p=0.000821), full WGS N=172 (max p=0.013610), and deduplicated WGS N=157 (max p=0.036838), and 12/12 oral-positive host gene hits survive adjustment for HPV load, molecular HPV status, total bacterial burden, and tissue-source indicators. In contrast, non-oral Clostridium tracks HPV reads (WGS r=0.775246; pan-TCGA R2=0.659944) and attenuates below significance in adjusted WGS (p=0.155506 to 0.725103); marine Pseudoalteromonas shows strong WGS sequencing-center batch sensitivity (R2=0.426370, p=2.57e-19; 14 patient-level cross-center comparisons shift 2.178054x median, Wilcoxon p=0.0012207) and while CLR+HCT retains modest negative contrasts (RNA beta=-0.117616, p=0.0062866; full WGS beta=-0.107352, p=0.0115541; dedup WGS beta=-0.104617, p=0.0219874), WGS log-relative abundance (beta=+0.017257, p=0.837952) and Voom (p=0.23401) are non-significant; non-oral host gene hits (BH q < 0.05 and expected-direction |r| > 0.15) drop from 55/56 to 3/56 (positive) and 95/97 to 3/97 CLR / 10/97 Voom (negative); 157/157 (100%) WGS patients overlap RNA-Seq; and Table 3 pastes DAVID percentages as P-values (max err 4.74e-9)."
   },
   "inputs": [
     {
@@ -125,7 +125,7 @@
       "claim_id": "C1_ORAL_GENERA_ENRICHMENT",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "All 4 oral-enriched anaerobe genera (Fusobacterium, Leptotrichia, Selenomonas, Treponema) survive patient-clustered CLR+HPV+Center+TSS adjustment in both RNA-Seq (N=519, max p=0.000821) and WGS (N=172, max p=0.0136; deduplicated N=157 max p=0.0368).",
+      "headline_statement": "All 4 oral-enriched anaerobe genera (Fusobacterium, Leptotrichia, Selenomonas, Treponema) survive patient-clustered CLR+HPV+Center+TSS adjustment in both RNA-Seq (N=519, max p=0.000821) and WGS (N=172, max p=0.013610; deduplicated N=157 CLR+HCT max p=0.036838).",
       "paper_claim": "Four oral anaerobe genera (Fusobacterium, Leptotrichia, Selenomonas, Treponema) are enriched in oral relative to non-oral HNSCC across RNA-Seq (N=519) and WGS (N=172).",
       "paper_or_code_location": "Results / Fig. 2a,b (Oral vs non-oral HNSCC enriched genera)",
       "input_version": {
@@ -168,7 +168,7 @@
         "eligible_n": 172,
         "evaluated_n": 172,
         "events": 115,
-        "exclusions_or_missing": "Deduplicated patient-level WGS sensitivity (N=157) drops 15 duplicate aliquots and retains 4/4 significant oral genera."
+        "exclusions_or_missing": "Deduplicated patient-level WGS CLR+HCT sensitivity (N=157) drops 15 duplicate aliquots and retains 4/4 significant oral genera."
       },
       "uncertainty": {
         "estimand": "Count of the 4 oral genera with positive oral-vs-non-oral beta and p < 0.05 after patient-clustered CLR+HPV+Center+TSS adjustment",
@@ -178,13 +178,13 @@
         "ci_upper": null,
         "p_value": 0.0136102,
         "p_value_metric_key": "oral_wgs_clr_hct_max_p",
-        "p_test": "Maximum two-sided patient-clustered OLS p-value across the 4 oral genera in WGS CLR+HCT (0.01361; RNA-Seq max p=0.000821; dedup WGS N=157 max p=0.03684).",
+        "p_test": "Maximum two-sided patient-clustered OLS p-value across the 4 oral genera in WGS CLR+HCT (0.013610; RNA-Seq max p=0.000821; dedup WGS N=157 CLR+HCT max p=0.036838).",
         "paired_split_summary": "WGS CLR+HCT betas: Fusobacterium +1.8313, Leptotrichia +1.0721, Selenomonas +0.8288, Treponema +1.1100.",
         "notes": "All 4 oral genera also remain significant under log1p(TSS)+HCT and Voom+HCT."
       },
       "limitations": "All 157 unique WGS patients overlap the RNA-Seq cohort (100% patient overlap), so WGS is an assay-level rather than patient-independent replication.",
       "verdict": "HOLDS",
-      "verdict_rationale": "All 4 oral genera survive patient-clustered CLR, log1p(TSS), and Voom-SNM models adjusted for HPV, sequencing center, and hospital site.",
+      "verdict_rationale": "All 4 oral genera survive patient-clustered CLR, log1p(TSS), and Voom-SNM models adjusted for HPV, sequencing center, and hospital site (plus deduplicated N=157 CLR+HCT).",
       "brief_anchors": [
         "Fusobacterium",
         "Leptotrichia",
@@ -196,7 +196,7 @@
       "claim_id": "C2_NONORAL_CLOSTRIDIUM_HPV",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "Non-oral Clostridium enrichment vanishes in adjusted WGS DNA (CLR+HCT beta = -0.091, p = 0.156; log1p-TSS p = 0.725), driven by tight Clostridium-HPV tracking (WGS r = 0.775; pan-TCGA R2 = 0.660).",
+      "headline_statement": "Non-oral Clostridium enrichment attenuates below significance in adjusted WGS DNA (CLR+HCT beta = -0.090639, p = 0.155506; log1p-TSS p = 0.725103), alongside tight Clostridium-HPV tracking (WGS r = 0.775246; pan-TCGA R2 = 0.659944).",
       "paper_claim": "Clostridium is enriched in non-oral relative to oral HNSCC across RNA-Seq and WGS.",
       "paper_or_code_location": "Results / Fig. 2a,b (Non-oral HNSCC Clostridium enrichment)",
       "input_version": {
@@ -230,7 +230,7 @@
         "direction_check": {
           "operator": ">=",
           "threshold": -0.1,
-          "rationale": "Adjusted WGS Clostridium effect attenuates to null (beta=-0.090639, p=0.155506)."
+          "rationale": "Adjusted WGS Clostridium effect attenuates below significance (beta=-0.090639, p=0.155506)."
         }
       },
       "denominator": {
@@ -253,13 +253,12 @@
         "paired_split_summary": "Clostridium-HPV WGS Spearman r=0.775246 (p=9.49e-36); pan-TCGA WGS HPV>=100 (N=119) R2=0.659944 (p=3.56e-29).",
         "notes": "In RNA-Seq, Clostridium retains a residual CLR+HCT association (p=0.000205) that vanishes in HPV<=5 tumors (p=0.200448)."
       },
-      "limitations": "In RNA-Seq, a residual Clostridium CLR+HCT effect remains (p=0.000205) but disappears in the HPV<=5 subgroup (p=0.200448).",
+      "limitations": "In RNA-Seq, a residual Clostridium CLR+HCT effect remains (p=0.000205) but disappears in the HPV<=5 subgroup (p=0.200448); observational HPV tracking does not establish causation.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "Non-oral Clostridium enrichment is driven by HPV confounding (WGS r=0.775, pan-TCGA R2=66.0%) and vanishes across all adjusted WGS models (p=0.156-0.725).",
+      "verdict_rationale": "Non-oral Clostridium enrichment tracks HPV strongly (WGS r=0.775246, pan-TCGA R2=0.659944) and attenuates below significance across all adjusted WGS models (p=0.155506 to 0.725103).",
       "brief_anchors": [
         "0.156",
         "0.775",
-        "0.660",
         "0.725"
       ]
     },
@@ -267,7 +266,7 @@
       "claim_id": "C3_NONORAL_PSEUDOALTEROMONAS_BATCH",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "Sequencing center explains 42.6% (R2 = 0.4264, p = 2.57e-19) of WGS Pseudoalteromonas variance, same-tumor cross-center duplicates jump 2.18x (p = 0.00122), and adjusted relative abundance is null (p = 0.838).",
+      "headline_statement": "Sequencing center explains 42.6% (R2 = 0.426370, p = 2.57e-19) of WGS Pseudoalteromonas variance and 14 patient-level cross-center comparisons shift 2.178054x median (Wilcoxon p = 0.0012207); modest negative CLR+HCT contrasts persist (RNA p = 0.006287, WGS p = 0.011554, dedup WGS p = 0.021987) while WGS log-relative abundance (p = 0.837952) and Voom (p = 0.23401) are non-significant.",
       "paper_claim": "Marine genus Pseudoalteromonas is biologically enriched in non-oral HNSCC.",
       "paper_or_code_location": "Results / Fig. 2a,b (Non-oral HNSCC Pseudoalteromonas enrichment)",
       "input_version": {
@@ -303,12 +302,12 @@
         }
       },
       "denominator": {
-        "cohort": "Primary TCGA-HNSC WGS samples (N=172: 115 Oral, 57 Non-oral); 14 same-tumor cross-center duplicate pairs",
+        "cohort": "Primary TCGA-HNSC WGS samples (N=172: 115 Oral, 57 Non-oral); 14 patient-level cross-center comparisons",
         "cohort_accounting_key": "hnsc_primary_wgs",
         "eligible_n": 172,
         "evaluated_n": 172,
         "events": 115,
-        "exclusions_or_missing": "All 172 primary WGS samples included in center R2; 14 patients have duplicate WGS aliquots sequenced at both Baylor/Broad and Harvard/MDA."
+        "exclusions_or_missing": "All 172 primary WGS samples included in center R2; 14 patients have WGS samples averaged across both Baylor/Broad and Harvard/MDA center groups."
       },
       "uncertainty": {
         "estimand": "Variance explained (OLS R2) in WGS log1p(TSS) Pseudoalteromonas by TCGA sequencing center",
@@ -318,13 +317,13 @@
         "ci_upper": null,
         "p_value": 2.56601e-19,
         "p_value_metric_key": "wgs_pseudoalteromonas_center_p",
-        "p_test": "Overall OLS F-test p-value for sequencing center effect (2.57e-19); paired Wilcoxon on 14 cross-center duplicates gives p=0.001221.",
-        "paired_split_summary": "14 cross-center duplicate WGS pairs: Baylor/Broad median 21,814 vs Harvard/MDA 11,873 CPM (2.18x median, 25.73x max); WGS log1p(TSS)+HCT beta=+0.017257 (p=0.837952).",
-        "notes": "Compositional closure under CLR+HCT gives beta=-0.107352 (p=0.011554), which flips sign to +0.017257 (p=0.837952) on log1p(TSS)+HCT."
+        "p_test": "Overall OLS F-test p-value for sequencing center effect (2.57e-19); paired Wilcoxon on 14 patient-level cross-center averages gives p=0.0012207.",
+        "paired_split_summary": "14 patient-level cross-center comparisons: Baylor/Broad median 21,814 vs Harvard/MDA 11,873 CPM (2.178054x median after adding 1 to CPM, 25.73x max); CLR+HCT RNA beta=-0.117616 (p=0.0062866), WGS beta=-0.107352 (p=0.0115541), dedup WGS beta=-0.104617 (p=0.0219874) vs WGS log1p(TSS)+HCT beta=+0.017257 (p=0.837952) and Voom+HCT p=0.23401.",
+        "notes": "Patient-level center averages demonstrate strong batch sensitivity without proving physical specimen identity or contamination."
       },
-      "limitations": "A negative CLR+HCT beta (-0.107352, p=0.011554) persists in WGS due to compositional closure induced by elevated oral anaerobes, but flips sign and vanishes on log1p(TSS)+HCT (+0.017257, p=0.837952).",
+      "limitations": "Patient-level cross-center comparisons average by center group and indicate strong batch sensitivity without proving physically identical specimens or contamination; CLR+HCT retains a modest negative contrast that disappears on log1p(TSS)+HCT and Voom+HCT.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "Sequencing center explains 42.6% of WGS Pseudoalteromonas variance, same-tumor cross-center duplicates jump 2.18x, and adjusted relative abundance is null (p=0.838).",
+      "verdict_rationale": "Sequencing center explains 42.6% of WGS Pseudoalteromonas variance, 14 patient-level cross-center comparisons shift 2.18x median (p=0.00122), and oral-vs-non-oral significance disappears on WGS log-relative abundance (p=0.838) and Voom (p=0.234) despite modest negative CLR contrasts.",
       "brief_anchors": [
         "42.6%",
         "0.426",
@@ -336,9 +335,9 @@
       "claim_id": "C4_NONORAL_HOST_PATHWAYS_AND_TABLES",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "After HPV, bacterial-load, and TSS adjustment, non-oral Table 3 positive host gene correlations collapse from 98.2% (55/56) to 5.36% (3/56) and negative genes from 97.9% (95/97) to 3.09% (3/97), while 157/157 WGS patients overlap RNA-Seq.",
+      "headline_statement": "After CLR transformation and adjustment for HPV load, molecular HPV status, total bacterial burden, and tissue-source indicators (no explicit sequencing-center term), Table 3 non-oral host gene hits (q < 0.05, |r| > 0.15) drop from 55/56 to 3/56 (positive) and 95/97 to 3/97 CLR / 10/97 Voom (negative), while oral gene hits hold 12/12 and 157/157 WGS patients overlap RNA-Seq.",
       "paper_claim": "Non-oral tumor microbes correlate with distinct host transcriptional pathways (Table 3) across an independent WGS validation cohort.",
-      "paper_or_code_location": "Results / Table 1 & Table 3 (Host mRNA-microbe pathway correlations & clinical tables)",
+      "paper_or_code_location": "Results / Table 1 & Table 3 (Host mRNA-microbe gene-set correlations & clinical tables)",
       "input_version": {
         "source_label": "Poore et al. (2020) TCGA Kraken/Voom-SNM & UCSC Xena TCGA-HNSC HiSeqV2",
         "version_or_commit": "Poore 2020-04-04 release + UCSC Xena TCGA-HNSC",
@@ -367,16 +366,16 @@
         "metric_key": "non_oral_pos_56_clr_adj_fdr_frac",
         "value": 0.053571,
         "direction": "count_or_proportion",
-        "unit_or_scale": "Fraction [0, 1] of 56 Table 3 non-oral positive genes passing BH-FDR < 0.05 after adjustment",
+        "unit_or_scale": "Fraction [0, 1] of 56 Table 3 non-oral positive host genes passing BH q < 0.05 and r > 0.15 after adjustment",
         "paper_reported_value": null,
         "direction_check": {
           "operator": "<",
           "comparator_metric_key": "non_oral_pos_56_raw_fdr_frac",
-          "rationale": "Adjusted non-oral positive gene fraction (0.053571) collapses sharply from unadjusted raw fraction (0.982143)."
+          "rationale": "Adjusted non-oral positive gene-hit fraction (0.053571, 3/56) drops sharply from unadjusted raw fraction (0.982143, 55/56)."
         }
       },
       "denominator": {
-        "cohort": "Matched primary non-oral TCGA-HNSC RNA-Seq tumors with HiSeqV2 expression (N=205)",
+        "cohort": "Matched primary non-oral TCGA-HNSC RNA-Seq tumors with HiSeqV2 expression (N=205; oral cohort N=314)",
         "cohort_accounting_key": "hnsc_host_pathway_non_oral",
         "eligible_n": 205,
         "evaluated_n": 205,
@@ -384,19 +383,19 @@
         "exclusions_or_missing": "Deduplicated to 1 primary (-01) expression profile per patient barcode; oral-positive set evaluates N=314."
       },
       "uncertainty": {
-        "estimand": "Fraction of 56 Table 3 non-oral positive host genes retaining partial Spearman r > 0.15 and BH-FDR q < 0.05 after adjustment",
+        "estimand": "Fraction of 56 Table 3 non-oral positive host genes retaining partial Spearman r > 0.15 and BH-FDR q < 0.05 (across all expression columns) after adjustment for HPV load, molecular HPV status, total bacterial burden, and TSS",
         "estimate_type": "partial_spearman_bh_fdr_fraction",
         "interval_type": "exact_gene_set_fraction",
         "ci_lower": null,
         "ci_upper": null,
         "p_value": null,
-        "p_test": "Gene-level partial Spearman tests adjusted with BH-FDR (q < 0.05); auxiliary hypergeometric enrichment p=0.000745 reflects only 3/56 surviving genes.",
+        "p_test": "Gene-level partial Spearman tests adjusted with BH-FDR across expression columns (q < 0.05 and correctly directed |r| > 0.15); auxiliary hypergeometric enrichment p=0.000745 reflects only 3/56 surviving gene hits.",
         "paired_split_summary": "NonOralPos: 55/56 raw -> 3/56 CLR_adj (3/56 Voom_adj); NonOralNeg: 95/97 raw -> 3/97 CLR_adj (10/97 Voom_adj); OralPos: 12/12 raw -> 12/12 CLR_adj & Voom_adj.",
-        "notes": "Table 1 Pathologic Stage excl. NA is null (RNA p=0.1357, WGS p=0.3064); WGS Gender misprints 6 non-oral females as 0; Table 3 pastes DAVID % as P-values (max abs err 4.74e-9)."
+        "notes": "Table 1 Pathologic Stage excl. NA is non-significant (RNA p=0.135677, WGS p=0.306374); WGS Gender misprints 6 non-oral females as 0; Table 3 pastes DAVID % as P-values (max abs err 4.74e-9)."
       },
-      "limitations": "Audit applies BH-FDR q < 0.05 rather than nominal P < 0.05, though raw unadjusted counts already hit 55/56 and 95/97 under BH-FDR.",
+      "limitations": "Host analyses adjust for HPV load, molecular HPV status, total bacterial burden, and tissue-source indicators (no explicit sequencing-center term) while simultaneously changing abundance transform from raw sums to CLR/Voom means.",
       "verdict": "FRAGILE",
-      "verdict_rationale": "95-97% of highlighted non-oral host gene correlations collapse after HPV and batch adjustment while all 12/12 oral genes hold; WGS has 100% patient overlap with RNA-Seq and Table 3 pastes DAVID percentages as P-values.",
+      "verdict_rationale": "Highlighted non-oral host gene hits drop from 55/56 to 3/56 (positive) and 95/97 to 3/97 CLR / 10/97 Voom (negative) while oral gene hits hold 12/12; WGS has 100% patient overlap with RNA-Seq and Table 3 pastes DAVID percentages as P-values.",
       "brief_anchors": [
         "3/56",
         "3/97",
@@ -418,22 +417,22 @@
       "observed_value": 0.659944,
       "expected_benchmark": "R2 near 0 if Clostridium were an independent non-oral bacterial marker",
       "supports_authors": false,
-      "material_effect_on_interpretation": "HPV reads alone explain 66.0% of pan-TCGA WGS Clostridium variance (p=3.56e-29), proving non-oral Clostridium is an HPV-confounded artifact.",
+      "material_effect_on_interpretation": "HPV reads explain 66.0% of pan-TCGA WGS Clostridium variance (p=3.56e-29), strongly consistent with HPV confounding in non-oral Clostridium (without establishing causation).",
       "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_09'); import reproduce_audit as ra; print(ra.audit_artifact_diagnostics()['pan_tcga_wgs_clostridium_hpv_r2'])\""
     },
     {
       "challenge_id": "CH2_PSEUDOALTEROMONAS_CROSS_CENTER_DUPLICATES",
-      "title": "Same-Tumor Cross-Center Duplicate WGS Aliquot Jump in Pseudoalteromonas (14 pairs)",
+      "title": "Patient-Level Cross-Center WGS Shift in Pseudoalteromonas (14 patients)",
       "kind": "negative_control",
-      "selection_rationale": "Compares Pseudoalteromonas CPM across duplicate WGS aliquots of the exact same patient tumor sequenced at Baylor/Broad vs Harvard/MDA.",
+      "selection_rationale": "Compares patient-level center-group averages of Pseudoalteromonas CPM across 14 patients with WGS samples sequenced at both Baylor/Broad and Harvard/MDA.",
       "analysis_type": "alternative_specification",
       "execution_mode": "alternative_specification",
       "analysis_function": "audit_artifact_diagnostics",
       "metric_key": "wgs_pseudoalteromonas_dup_median_fold_cpm",
       "observed_value": 2.178054,
-      "expected_benchmark": "Fold change near 1.0x for genuine tumor biology across duplicate aliquots",
+      "expected_benchmark": "Fold change near 1.0x across sequencing centers for batch-insensitive biology",
       "supports_authors": false,
-      "material_effect_on_interpretation": "Same-tumor aliquots jump 2.18x median (up to 25.73x, Wilcoxon p=0.00122) purely by sequencing center, directly proving batch contamination.",
+      "material_effect_on_interpretation": "Patient-level center-group averages shift 2.18x median (up to 25.73x after adding 1 to CPM, Wilcoxon p=0.00122), demonstrating strong sequencing-center batch sensitivity (without proving physical specimen identity or contamination).",
       "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_09'); import reproduce_audit as ra; print(ra.audit_artifact_diagnostics()['wgs_pseudoalteromonas_dup_median_fold_cpm'])\""
     },
     {
@@ -455,7 +454,7 @@
   "counterevidence_retained": [
     {
       "counterevidence_id": "CE1_ORAL_GENERA_DEDUP_WGS",
-      "summary": "All 4 oral-enriched anaerobe genera (Fusobacterium, Leptotrichia, Selenomonas, Treponema) survive patient-clustered CLR+HPV+Center+TSS adjustment in RNA-Seq (max p=0.000821), WGS (max p=0.01361), and strictly deduplicated N=157 WGS (max p=0.03684).",
+      "summary": "All 4 oral-enriched anaerobe genera (Fusobacterium, Leptotrichia, Selenomonas, Treponema) survive patient-clustered CLR+HPV+Center+TSS adjustment in RNA-Seq (max p=0.000821), full WGS N=172 (max p=0.013610), and strictly deduplicated N=157 WGS CLR+HCT (max p=0.036838).",
       "analysis_type": "alternative_specification",
       "execution_mode": "alternative_specification",
       "analysis_function": "audit_microbial_models_adjusted",
@@ -465,13 +464,13 @@
     },
     {
       "counterevidence_id": "CE2_ORAL_HOST_PATHWAYS_HOLD",
-      "summary": "All 12/12 (100%) Table 3 oral-positive host genes survive partial Spearman adjustment for HPV, total bacterial reads, and hospital site under both CLR (med r=+0.2896) and Voom-SNM (med r=+0.2831).",
+      "summary": "All 12/12 Table 3 oral-positive host gene hits (N=314 oral RNA cases) survive rank-based partial Spearman adjustment for HPV load, molecular HPV status, total bacterial burden, and tissue-source indicators under both CLR (med r=+0.2896) and Voom-SNM (med r=+0.2831).",
       "analysis_type": "alternative_specification",
       "execution_mode": "alternative_specification",
       "analysis_function": "audit_host_pathway_correlations",
       "metric_key": "oral_pos_12_clr_adj_fdr_frac",
       "observed_value": 1.0,
-      "how_it_supports_authors_or_temp_criticism": "Demonstrates that oral-tumor host-microbe transcriptional correlations remain intact even as non-oral pathways collapse."
+      "how_it_supports_authors_or_temp_criticism": "Demonstrates that oral-tumor host-microbe transcriptional gene hits remain intact even as non-oral gene hits drop sharply."
     }
   ],
   "allowed_metric_keys": [

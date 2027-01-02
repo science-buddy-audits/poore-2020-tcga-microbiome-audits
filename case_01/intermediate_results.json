@@ -17,17 +17,17 @@
     "kraken_wgs_loco": {
       "eligible_n": 17625,
       "evaluated_n": 4638,
-      "note": "WGS-only Leave-One-Center-Out subset for Kraken-Raw (centers with >=50 WGS samples; N=4,638)."
+      "note": "Patient-disjoint WGS-only Leave-One-Center-Out subset for Kraken-Raw (centers with >=50 WGS samples; N=4,638 rows across 24 WGS cancer types; held-out case_uuids excluded from training)."
     },
     "shogun_wgs_loco": {
       "eligible_n": 13517,
       "evaluated_n": 3426,
-      "note": "WGS-only Leave-One-Center-Out subset for SHOGUN-Voom (centers with >=50 WGS samples; N=3,426)."
+      "note": "Patient-disjoint WGS-only Leave-One-Center-Out subset for SHOGUN-Voom (centers with >=50 WGS samples; N=3,426 rows across 24 WGS cancer types; held-out case_uuids excluded from training)."
     },
     "shogun_r2w_same_patient": {
       "eligible_n": 13517,
       "evaluated_n": 2976,
-      "note": "SHOGUN WGS samples from patients also present in RNA-Seq (trained on RNA-Seq, tested on same-patient WGS; N=2,976)."
+      "note": "SHOGUN WGS test samples (N=2,976 rows from 1,381 unique patients) whose case_uuid is also present in RNA-Seq (trained on RNA-Seq, tested on same-patient WGS)."
     },
     "unc_libsize_control": {
       "eligible_n": 10835,
@@ -38,14 +38,14 @@
   "model_settings_and_seeds": {
     "seed": 42,
     "n_splits": 3,
-    "estimator": "RandomForestClassifier (n_estimators=100, random_state=42), KNeighborsClassifier (n_neighbors=5), DecisionTreeClassifier (random_state=42); 3-fold StratifiedGroupKFold on case_uuid",
-    "notes": "Evaluates exact Supplementary Table S1 (Kraken top-582 RF, top-682 kNN) and Table S2 (SHOGUN top-146 RF, top-277 kNN, top-1481 CART) without pre-CV SMOTE."
+    "estimator": "RandomForestClassifier (n_estimators=100, random_state=42), KNeighborsClassifier (n_neighbors=5), DecisionTreeClassifier (random_state=42); unshuffled 3-fold StratifiedGroupKFold on case_uuid",
+    "notes": "Independent alternative fit evaluating exact Supplementary Table S1 (Kraken top-582 RF, top-682 kNN) and Table S2 (SHOGUN top-146 RF, top-277 kNN, top-1481 CART) under unshuffled patient-grouped 3-fold CV without oversampling (random_state=42 applies to RF and CART, not the unshuffled splitter or deterministic 5-NN)."
   },
   "sensitivity_checks": [
     {
       "check_id": "S1_SHOGUN_KNN_NO_SMOTE",
-      "label": "SHOGUN-Voom top-277 kNN: Paper Table 2 (pre-CV SMOTE) vs. leak-free 3-fold GroupCase CV",
-      "assumption_changed": "Remove pre-CV SMOTE oversampling and enforce patient-grouped 3-fold CV on exact Table S2 top-277 features",
+      "label": "SHOGUN-Voom top-277 kNN: Paper Table 2 vs. independent 3-fold GroupCase CV (no oversampling)",
+      "assumption_changed": "Independent scikit-learn 5-NN fit with patient-grouped 3-fold CV and no oversampling on exact Table S2 top-277 features (differs from Weka 10-fold SMOTE in oversampling, grouping, fold count, and implementation)",
       "baseline_value": 0.889,
       "perturbed_value": 0.5621,
       "delta": -0.3269,
@@ -54,12 +54,12 @@
       "p_value": null,
       "n_evaluated": 13517,
       "direction_preserved": false,
-      "note": "kNN drops by -0.3269 MCC and loses to RF (0.7837), reversing the paper's #1 SHOGUN algorithm ranking."
+      "note": "Independent 5-NN drops by -0.3269 MCC (0.889 -> 0.5621) and trails RF (0.7837)."
     },
     {
       "check_id": "S2_KRAKEN_KNN_NO_SMOTE",
-      "label": "Kraken-Raw top-682 kNN: Paper Table 2 (pre-CV SMOTE) vs. leak-free 3-fold GroupCase CV",
-      "assumption_changed": "Remove pre-CV SMOTE oversampling and enforce patient-grouped 3-fold CV on exact Table S1 top-682 features",
+      "label": "Kraken-Raw top-682 kNN: Paper Table 2 vs. independent 3-fold GroupCase CV (no oversampling)",
+      "assumption_changed": "Independent scikit-learn 5-NN fit with patient-grouped 3-fold CV and no oversampling on exact Table S1 top-682 features (differs from Weka 10-fold SMOTE in oversampling, grouping, fold count, and implementation)",
       "baseline_value": 0.804,
       "perturbed_value": 0.363,
       "delta": -0.441,
@@ -68,54 +68,54 @@
       "p_value": null,
       "n_evaluated": 17625,
       "direction_preserved": false,
-      "note": "Kraken-Raw kNN drops by -0.4410 MCC once pre-CV SMOTE leakage is removed."
+      "note": "Independent Kraken-Raw 5-NN drops by -0.4410 MCC (0.804 -> 0.3630)."
     },
     {
       "check_id": "S3_SHOGUN_RAW_ZEROS_VS_BINARY",
-      "label": "SHOGUN-Voom top-277 exact raw-zero cells vs. raw binary presence/absence",
-      "assumption_changed": "Replace all non-zero raw counts with column medians and classify using only Voom values at 85.88% exact raw-zero cells",
+      "label": "SHOGUN-Voom top-277 nonzero-masked Voom (retaining raw-zero values) vs. raw binary presence/absence",
+      "assumption_changed": "Replace nonzero raw-count positions with training-fold Voom column medians in both train and test partitions inside each split, retaining Voom values at the 85.88% raw-zero positions (preserving the detection pattern); compare against raw binary presence/absence",
       "baseline_value": 0.5584,
-      "perturbed_value": 0.7738,
-      "delta": 0.2154,
+      "perturbed_value": 0.7727,
+      "delta": 0.2143,
       "baseline_metric_key": "shogun_raw_binary_presence_rf_mcc",
       "perturbed_metric_key": "shogun_voom_raw_zeros_rf_mcc",
       "p_value": null,
       "n_evaluated": 13517,
       "direction_preserved": true,
-      "note": "Voom values at exact raw-zero cells beat true binary microbial presence by +0.2154 MCC."
+      "note": "Nonzero-masked SHOGUN-Voom (nonzeros replaced by training-fold medians; Voom values retained at the 85.88% raw-zero positions) scores MCC 0.7727 (ACC 0.7855) vs. 0.5584 for raw binary presence (+0.2143), without attributing all predictive signal solely to leaked labels."
     },
     {
       "check_id": "S4_KRAKEN_WGS_LOCO_COLLAPSE",
-      "label": "Kraken-Raw top-582 RF: In-distribution GroupCase CV vs. WGS-only Leave-One-Center-Out",
-      "assumption_changed": "Train on WGS centers and evaluate on held-out WGS sequencing centers (same DNA assay)",
+      "label": "Kraken-Raw top-582 RF: In-distribution GroupCase CV vs. patient-disjoint WGS-only LOCO",
+      "assumption_changed": "Train on WGS centers excluding all held-out case_uuids and evaluate on held-out WGS sequencing centers (24 WGS cancer types)",
       "baseline_value": 0.8226,
-      "perturbed_value": 0.0065,
-      "delta": -0.8161,
+      "perturbed_value": 0.0095,
+      "delta": -0.8131,
       "baseline_metric_key": "kraken_raw_rf_mcc",
       "perturbed_metric_key": "kraken_raw_wgs_loco_rf_mcc",
       "p_value": null,
       "n_evaluated": 4638,
       "direction_preserved": false,
-      "note": "Kraken-Raw RF collapses from MCC 0.8226 to 0.0065 across held-out WGS centers."
+      "note": "Kraken-Raw RF collapses from MCC 0.8226 to 0.0095 across patient-disjoint held-out WGS centers."
     },
     {
       "check_id": "S5_SHOGUN_WGS_LOCO_COLLAPSE",
-      "label": "SHOGUN-Voom top-146 RF: In-distribution GroupCase CV vs. WGS-only Leave-One-Center-Out",
-      "assumption_changed": "Train on WGS centers and evaluate on held-out WGS sequencing centers (same DNA assay)",
+      "label": "SHOGUN-Voom top-146 RF: In-distribution GroupCase CV vs. patient-disjoint WGS-only LOCO",
+      "assumption_changed": "Train on WGS centers excluding all held-out case_uuids and evaluate on held-out WGS sequencing centers (24 WGS cancer types)",
       "baseline_value": 0.7837,
-      "perturbed_value": 0.0679,
-      "delta": -0.7158,
+      "perturbed_value": 0.0155,
+      "delta": -0.7682,
       "baseline_metric_key": "shogun_voom_rf_mcc",
       "perturbed_metric_key": "shogun_voom_wgs_loco_rf_mcc",
       "p_value": null,
       "n_evaluated": 3426,
       "direction_preserved": false,
-      "note": "SHOGUN-Voom RF collapses from MCC 0.7837 to 0.0679 across held-out WGS centers (SHOGUN-Raw sensitivity: 0.7425 -> 0.0705)."
+      "note": "SHOGUN-Voom RF collapses from MCC 0.7837 to 0.0155 across patient-disjoint held-out WGS centers (SHOGUN-Raw sensitivity: 0.7425 -> 0.0554)."
     },
     {
       "check_id": "S6_SHOGUN_SAME_PATIENT_R2W",
       "label": "SHOGUN-Voom top-146 RF: In-distribution GroupCase CV vs. same-patient RNA->WGS",
-      "assumption_changed": "Train on RNA-Seq and test on WGS from the exact same TCGA patients",
+      "assumption_changed": "Train on RNA-Seq and test on WGS samples from the same TCGA patients (2,976 test samples from 1,381 patients)",
       "baseline_value": 0.7837,
       "perturbed_value": 0.0327,
       "delta": -0.751,

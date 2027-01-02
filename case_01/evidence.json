@@ -13,8 +13,8 @@
     "final_verdict": "INVALIDATED",
     "badge_label": "INVALIDATED",
     "mixed_evidence": false,
-    "combination_rule": "Study-level verdict is INVALIDATED because all four primary claims of robust cross-workflow cancer-subtype microbiota signatures fail on the authors' exact Table S1/S2 features and fingerprinted Poore matrices: removing pre-CV SMOTE drops SHOGUN kNN from 0.889 to 0.5621 and Kraken kNN from 0.804 to 0.3630 (C1: INVALIDATED), exact raw-zero cells in SHOGUN-Voom alone score MCC 0.7738 vs. 0.5584 raw binary presence (C2: INVALIDATED), assay-matched WGS-only LOCO collapses to MCC 0.0679 / 0.0065 (C3: INVALIDATED), and same-patient RNA->WGS collapses to MCC 0.0327 / 0.0160 (C4: INVALIDATED).",
-    "rationale": "Exact-feature replication using Supplementary Tables S1 and S2 on fingerprinted Kraken-Raw (17,625 x 1,993) and SHOGUN-Voom-SNM-Quantile (13,517 x 1,594; CART leaf fingerprint 2,026 vs. 2,748 Raw vs. paper 2,030) demonstrates severe pre-CV SMOTE inflation (kNN drops -0.441 on Kraken and -0.327 on SHOGUN, reversing the winning SHOGUN classifier), severe supervised Voom-SNM zero-cell target leakage (MCC 0.7738 from 85.88% exact raw zeros), and complete collapse across unseen WGS sequencing centers (MCC <= 0.068) and across RNA-Seq vs. WGS of the exact same patients (MCC <= 0.033)."
+    "combination_rule": "Study-level verdict is INVALIDATED because all four primary claims of robust cross-workflow cancer-subtype microbiota signatures fail on the authors' exact Table S1/S2 features and Poore matrices: an independent patient-grouped 5-NN fit without oversampling drops SHOGUN kNN from 0.889 to 0.5621 (-37% relative MCC) and Kraken kNN from 0.804 to 0.3630 (-55% relative MCC; C1: INVALIDATED), nonzero-masked SHOGUN-Voom (nonzero positions replaced by training-fold medians while retaining Voom values at raw-zero positions) scores MCC 0.7727 vs. 0.5584 raw binary presence (C2: INVALIDATED), patient-disjoint WGS-only LOCO collapses to MCC 0.0155 / 0.0095 (C3: INVALIDATED), and same-patient RNA->WGS collapses to MCC 0.0327 / 0.0160 (C4: INVALIDATED).",
+    "rationale": "Independent exact-feature evaluation using Supplementary Tables S1 and S2 on Kraken-Raw (17,625 x 1,993) and SHOGUN-Voom-SNM-Quantile (13,517 x 1,594; CART leaf counts 2,026 vs. 2,748 Raw vs. paper 2,030 as matrix-identification evidence with uncertainty) shows sharp nearest-neighbor MCC drops under unshuffled patient-grouped 3-fold CV without oversampling (-0.441 on Kraken, -0.327 on SHOGUN, reversing the winning SHOGUN classifier), strong nonzero-masked Voom signal (replacing nonzero positions with training-fold medians while retaining Voom values at the 85.88% raw-zero positions in top-277: MCC 0.7727 vs. 0.5584 binary presence), and collapse across patient-disjoint unseen WGS sequencing centers (MCC <= 0.016) and across RNA-Seq vs. WGS of the same patients (MCC <= 0.033)."
   },
   "inputs": [
     {
@@ -142,14 +142,14 @@
     "locked_env_abs_tol": 1e-06,
     "cross_platform_abs_tol": 0.001,
     "brief_display_rounding_tol": 0.002,
-    "notes": "Deterministic seeded Random Forest, 5-NN, and CART models (random_state=42) match within 1e-6 on locked Python 3.11 and 1e-3 across platforms."
+    "notes": "Deterministic Random Forest and CART models (random_state=42), deterministic 5-NN, and unshuffled 3-fold StratifiedGroupKFold match within 1e-6 on locked Python 3.11 and 1e-3 across platforms."
   },
   "headline_claims": [
     {
       "claim_id": "C1_PRE_CV_SMOTE_KNN_INFLATION",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "Removing pre-CV SMOTE oversampling on exact Table S1/S2 features drops SHOGUN-Voom top-277 kNN from Table 2 MCC 0.889 to 0.5621 (-0.327, losing to RF 0.7837) and Kraken-Raw top-682 kNN from 0.804 to 0.3630 (-0.441).",
+      "headline_statement": "Under an independent 3-fold patient-grouped scikit-learn alternative fit without oversampling on exact Table S1/S2 features, SHOGUN-Voom top-277 kNN drops from Table 2 MCC 0.889 to 0.5621 (-0.327, -37% relative, trailing RF 0.7837) and Kraken-Raw top-682 kNN drops from 0.804 to 0.3630 (-0.441, -55% relative).",
       "paper_claim": "mRMR-selected microbiota signatures classify 32 TCGA cancer types with MCC 0.889 (SHOGUN top-277 kNN, best SHOGUN model) and MCC 0.804 (Kraken top-682 kNN).",
       "paper_or_code_location": "Results / Table 2 & Supplementary Tables S1-S2",
       "input_version": {
@@ -180,12 +180,12 @@
         "metric_key": "shogun_voom_knn_mcc",
         "value": 0.5621,
         "direction": "higher_is_better",
-        "unit_or_scale": "Matthews Correlation Coefficient [-1, 1] under leak-free 3-fold GroupCase CV",
+        "unit_or_scale": "Matthews Correlation Coefficient [-1, 1] under independent 3-fold GroupCase CV",
         "paper_reported_value": 0.889,
         "direction_check": {
           "operator": "<",
           "comparator_metric_key": "paper_shogun_knn_top277_mcc",
-          "rationale": "Leak-free SHOGUN-Voom kNN (0.5621) falls -0.3269 below the paper's pre-CV SMOTE Table 2 score (0.889) and loses to RF (0.7837)."
+          "rationale": "Independent SHOGUN-Voom 5-NN (0.5621) falls -0.3269 (-37% relative) below Paper Table 2 (0.889) and trails RF (0.7837)."
         }
       },
       "denominator": {
@@ -197,19 +197,19 @@
         "exclusions_or_missing": "All 13,517 SHOGUN samples and 277/277 Table S2 features matched; Kraken-Raw evaluates all 17,625 samples and 682/682 Table S1 features."
       },
       "uncertainty": {
-        "estimand": "Leak-free 3-fold patient-grouped CV MCC for SHOGUN-Voom top-277 5-NN",
+        "estimand": "Independent 3-fold patient-grouped CV MCC for SHOGUN-Voom top-277 5-NN without oversampling",
         "estimate_type": "group_kfold_cv_mcc",
         "interval_type": "point_estimate_vs_paper",
         "ci_lower": null,
         "ci_upper": null,
         "p_value": null,
-        "p_test": "Deterministic 3-fold StratifiedGroupKFold on case_uuid without pre-CV SMOTE.",
-        "paired_split_summary": "SHOGUN-Voom: kNN 0.889 -> 0.5621 (-0.3269), RF 0.878 -> 0.7837; Kraken-Raw: kNN 0.804 -> 0.3630 (-0.4410), RF 0.918 -> 0.8226.",
+        "p_test": "Unshuffled 3-fold StratifiedGroupKFold on case_uuid without oversampling (deterministic 5-NN; random_state=42 applies to Random Forest).",
+        "paired_split_summary": "SHOGUN-Voom: kNN 0.889 -> 0.5621 (-0.3269, -37% relative), RF 0.878 -> 0.7837; Kraken-Raw: kNN 0.804 -> 0.3630 (-0.4410, -55% relative), RF 0.918 -> 0.8226.",
         "notes": "On SHOGUN-Raw sensitivity, kNN drops further to 0.3950."
       },
-      "limitations": "Audit uses 3-fold patient-grouped CV without pre-CV SMOTE rather than the paper's 10-fold CV.",
+      "limitations": "Independent alternative fit simultaneously changes oversampling, patient grouping, fold count (3 vs. 10), and implementation (scikit-learn vs. Weka), so it cannot isolate SMOTE alone or establish the authors' exact split order.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "Removing pre-CV SMOTE leakage drops SHOGUN kNN by -0.327 MCC and Kraken kNN by -0.441 MCC on the authors' exact Table S1/S2 features, reversing the winning SHOGUN classifier.",
+      "verdict_rationale": "Under independent patient-grouped 3-fold CV without oversampling, SHOGUN 5-NN drops -0.327 MCC and Kraken 5-NN drops -0.441 MCC on exact Table S1/S2 features, reversing the winning SHOGUN classifier.",
       "brief_anchors": [
         "0.5621",
         "0.889",
@@ -220,7 +220,7 @@
       "claim_id": "C2_SHOGUN_VOOM_RAW_ZEROS_LEAKAGE",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "In SHOGUN-Voom top-277 features (85.88% exact raw zeros), Voom values at raw-zero cells alone classify 32 cancers at RF MCC 0.7738 (78.65% ACC), outperforming true raw binary microbial presence (MCC 0.5584) by +0.2154.",
+      "headline_statement": "In SHOGUN-Voom top-277 features (85.88% exact raw zeros vs. 97.33% in the full 1,594-feature matrix), replacing nonzero positions with training-fold medians in both partitions while retaining Voom values at raw-zero positions classifies 32 cancers at RF MCC 0.7727 (78.55% ACC), outperforming raw binary microbial presence (MCC 0.5584) by +0.2143.",
       "paper_claim": "SHOGUN-based cancer-type classification reflects genuine microbial abundance signatures rather than supervised normalization target leakage.",
       "paper_or_code_location": "Results / SHOGUN cross-workflow validation (Table 2 & Table S2)",
       "input_version": {
@@ -245,18 +245,18 @@
       "metric": {
         "name": "mcc",
         "metric_key": "shogun_voom_raw_zeros_rf_mcc",
-        "value": 0.7738,
+        "value": 0.7727,
         "direction": "higher_is_better",
-        "unit_or_scale": "3-fold GroupCase CV RF MCC [-1, 1] using only Voom values at raw-zero cells",
+        "unit_or_scale": "3-fold GroupCase CV RF MCC [-1, 1] using nonzero-masked Voom (nonzeros replaced by training-fold medians; Voom values retained at raw-zero positions)",
         "paper_reported_value": null,
         "direction_check": {
           "operator": ">",
           "comparator_metric_key": "shogun_raw_binary_presence_rf_mcc",
-          "rationale": "Voom values at exact raw-zero cells (0.7738) beat raw binary microbial presence/absence (0.5584) by +0.2154, proving supervised target leakage."
+          "rationale": "Nonzero-masked SHOGUN-Voom (Voom values retained at raw-zero positions; 0.7727) exceeds raw binary microbial presence/absence (0.5584) by +0.2143."
         }
       },
       "denominator": {
-        "cohort": "Full Poore et al. (2020) TCGA SHOGUN cohort (13,517 samples, top-277 Table S2 features; 85.88% exact raw zeros)",
+        "cohort": "Full Poore et al. (2020) TCGA SHOGUN cohort (13,517 samples, top-277 Table S2 features; 85.88% exact raw zeros vs. 97.33% full)",
         "cohort_accounting_key": "shogun_voom_full",
         "eligible_n": 13517,
         "evaluated_n": 13517,
@@ -264,21 +264,21 @@
         "exclusions_or_missing": "All 13,517 SHOGUN samples evaluated across all 277 matched Table S2 features."
       },
       "uncertainty": {
-        "estimand": "3-fold patient-grouped CV RF MCC from SHOGUN-Voom values restricted to exact raw-zero cells",
+        "estimand": "3-fold patient-grouped CV RF MCC from SHOGUN-Voom with nonzero raw-count positions replaced by training-fold column medians in both partitions and Voom values retained at raw-zero positions",
         "estimate_type": "group_kfold_cv_mcc",
         "interval_type": "point_estimate_vs_control",
         "ci_lower": null,
         "ci_upper": null,
         "p_value": null,
-        "p_test": "Deterministic 3-fold StratifiedGroupKFold (random_state=42) comparing raw-zeros-only Voom vs. raw binary presence.",
-        "paired_split_summary": "SHOGUN-Voom raw-zeros-only MCC=0.7738 (78.65% ACC) vs. SHOGUN-Raw binary presence MCC=0.5584 (+0.2154).",
-        "notes": "CART leaf fingerprinting (2,026 leaves on SHOGUN-Voom vs. 2,748 on SHOGUN-Raw vs. 2,030 rules in Paper Table 3) confirms the authors analyzed SHOGUN-Voom-SNM-Quantile."
+        "p_test": "Unshuffled 3-fold StratifiedGroupKFold on case_uuid with RandomForestClassifier(n_estimators=100, random_state=42) comparing nonzero-masked Voom vs. raw binary presence (random_state=42 applies to the random forest, not the unshuffled splitter or deterministic 5-NN).",
+        "paired_split_summary": "Nonzero-masked SHOGUN-Voom (nonzeros replaced by training-fold medians; Voom kept at raw zeros) MCC=0.7727 (78.55% ACC) vs. SHOGUN-Raw binary presence MCC=0.5584 (+0.2143).",
+        "notes": "CART leaf counts (2,026 leaves on SHOGUN-Voom vs. 2,748 on SHOGUN-Raw vs. 2,030 rules in Paper Table 3) provide matrix-identification evidence with uncertainty."
       },
-      "limitations": "Column medians for masking non-zero cells are computed across the top-277 matrix.",
+      "limitations": "Replacing nonzero positions with training-fold medians retains Voom values at raw-zero positions and preserves the binary detection pattern, so this contrast cannot attribute all predictive performance solely to leaked labels; raw binary presence/absence (MCC 0.5584) is presented as the direct comparator.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "Exact raw-zero cells in SHOGUN-Voom alone classify 32 cancers at MCC 0.7738, proving supervised Voom-SNM label leakage.",
+      "verdict_rationale": "Nonzero-masked SHOGUN-Voom (replacing nonzero positions with training-fold medians while retaining Voom values at raw-zero positions) scores MCC 0.7727, exceeding raw binary presence by +0.2143 without attributing all predictive signal solely to leakage.",
       "brief_anchors": [
-        "0.7738",
+        "0.7727",
         "0.5584"
       ]
     },
@@ -286,7 +286,7 @@
       "claim_id": "C3_WGS_LOCO_CROSS_CENTER_COLLAPSE",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "Under assay-matched WGS-only Leave-One-Center-Out validation on exact Table S1/S2 features, RF collapses to MCC 0.0679 (12.67% ACC) on SHOGUN-Voom (N=3,426) and MCC 0.0065 (5.95% ACC) on Kraken-Raw (N=4,638).",
+      "headline_statement": "Under patient-disjoint assay-matched WGS-only Leave-One-Center-Out validation across 24 WGS cancer types on exact Table S1/S2 features, RF collapses to MCC 0.0155 (7.71% ACC) on SHOGUN-Voom (N=3,426) and MCC 0.0095 (6.17% ACC) on Kraken-Raw (N=4,638).",
       "paper_claim": "Cross-workflow agreement between Kraken and SHOGUN establishes robust, generalizable cancer-subtype microbiota signatures.",
       "paper_or_code_location": "Results / Robustness of Kraken and SHOGUN cancer-subtype microbiota signatures",
       "input_version": {
@@ -315,48 +315,48 @@
       "metric": {
         "name": "mcc",
         "metric_key": "shogun_voom_wgs_loco_rf_mcc",
-        "value": 0.0679,
+        "value": 0.0155,
         "direction": "higher_is_better",
-        "unit_or_scale": "WGS-only Leave-One-Center-Out RF MCC [-1, 1]",
+        "unit_or_scale": "Patient-disjoint WGS-only Leave-One-Center-Out RF MCC [-1, 1]",
         "paper_reported_value": null,
         "direction_check": {
           "operator": "<",
           "comparator_metric_key": "shogun_voom_rf_mcc",
-          "rationale": "SHOGUN-Voom WGS LOCO RF MCC (0.0679) collapses from in-distribution GroupCase CV (0.7837)."
+          "rationale": "Patient-disjoint SHOGUN-Voom WGS LOCO RF MCC (0.0155) collapses from pooled GroupCase CV (0.7837)."
         }
       },
       "denominator": {
-        "cohort": "SHOGUN WGS-only samples from centers with >=50 WGS samples (N=3,426 of 13,517)",
+        "cohort": "SHOGUN WGS-only samples from centers with >=50 WGS samples across 24 WGS cancer types (N=3,426 of 13,517; held-out case_uuids excluded from training)",
         "cohort_accounting_key": "shogun_wgs_loco",
         "eligible_n": 13517,
         "evaluated_n": 3426,
         "events": null,
-        "exclusions_or_missing": "Restricted to WGS samples from sequencing centers with >=50 WGS samples; Kraken-Raw WGS LOCO evaluates N=4,638."
+        "exclusions_or_missing": "Restricted to WGS samples from sequencing centers with >=50 WGS samples; all held-out case_uuids excluded from training; 479 Kraken / 255 SHOGUN test rows have labels absent from their training fold."
       },
       "uncertainty": {
-        "estimand": "Assay-matched WGS-only Leave-One-Center-Out RF MCC on SHOGUN-Voom exact Table S2 top-146 features",
+        "estimand": "Patient-disjoint assay-matched WGS-only Leave-One-Center-Out RF MCC on SHOGUN-Voom exact Table S2 top-146 features",
         "estimate_type": "leave_one_center_out_mcc",
         "interval_type": "cross_matrix_comparison",
         "ci_lower": null,
         "ci_upper": null,
         "p_value": null,
-        "p_test": "Deterministic Random Forest (n_estimators=100, random_state=42) and 5-NN across WGS centers >=50 samples.",
-        "paired_split_summary": "WGS LOCO RF: SHOGUN-Voom=0.0679, Kraken-Raw=0.0065, SHOGUN-Raw=0.0705; kNN: SHOGUN-Voom=0.0184, Kraken-Raw=-0.0170.",
+        "p_test": "Deterministic Random Forest (n_estimators=100, random_state=42) and 5-NN across WGS centers >=50 samples with zero patient overlap asserted per fold.",
+        "paired_split_summary": "Patient-disjoint WGS LOCO RF: SHOGUN-Voom=0.0155 (7.71% ACC), Kraken-Raw=0.0095 (6.17% ACC), SHOGUN-Raw=0.0554 (10.30% ACC); kNN: SHOGUN-Voom=-0.0011 (5.72% ACC), Kraken-Raw=-0.0182 (3.02% ACC), SHOGUN-Raw=0.0573 (11.21% ACC).",
         "notes": "Neither Kraken nor SHOGUN transfers across unseen WGS sequencing centers."
       },
-      "limitations": "Paper did not perform cross-center validation.",
+      "limitations": "Paper did not perform cross-center validation; 479 Kraken and 255 SHOGUN test rows belong to cancer types absent from their training fold.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "Both Kraken-Raw (MCC 0.0065) and SHOGUN-Voom (MCC 0.0679) collapse to near-random guessing across held-out WGS sequencing centers.",
+      "verdict_rationale": "Both Kraken-Raw (MCC 0.0095) and SHOGUN-Voom (MCC 0.0155) collapse to near-chance across patient-disjoint held-out WGS sequencing centers.",
       "brief_anchors": [
-        "0.0679",
-        "0.0065"
+        "0.0155",
+        "0.0095"
       ]
     },
     {
       "claim_id": "C4_CROSS_ASSAY_SAME_PATIENT_COLLAPSE",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "When trained on RNA-Seq and tested on WGS from the exact same TCGA patients, RF collapses to MCC 0.0327 (9.21% ACC) on SHOGUN-Voom (N=2,976) and MCC 0.0160 (6.93% ACC) on Kraken-Raw (N=4,473).",
+      "headline_statement": "When trained on RNA-Seq and tested on WGS samples from the same TCGA patients (2,976 samples from 1,381 people on SHOGUN; 4,473 samples from 1,979 people on Kraken), RF collapses to MCC 0.0327 (9.21% ACC) on SHOGUN-Voom and MCC 0.0160 (6.93% ACC) on Kraken-Raw.",
       "paper_claim": "Published Kraken and SHOGUN signatures capture assay-invariant tumor-microbiota biology across TCGA patients.",
       "paper_or_code_location": "Results / Biological robustness of pan-cancer microbial signatures across TCGA",
       "input_version": {
@@ -428,58 +428,58 @@
       "challenge_id": "CH1_KRAKEN_KNN_SMOTE_DROP",
       "title": "Kraken-Raw Exact Table S1 Top-682 kNN Without Pre-CV SMOTE (N=17,625)",
       "kind": "sensitivity_challenge",
-      "selection_rationale": "Tests whether the paper's Kraken top-682 kNN score (Table 2 MCC 0.804) survives removal of pre-CV SMOTE oversampling under patient-grouped CV.",
+      "selection_rationale": "Tests whether the paper's Kraken top-682 kNN score (Table 2 MCC 0.804) survives an independent patient-grouped 3-fold 5-NN fit without oversampling.",
       "analysis_type": "alternative_specification",
       "execution_mode": "alternative_specification",
       "analysis_function": "audit_groupcase_cv_and_leakage",
       "metric_key": "kraken_raw_knn_mcc",
       "observed_value": 0.363,
-      "expected_benchmark": "MCC near 0.804 if Table 2 kNN accuracy is not driven by pre-CV SMOTE leakage",
+      "expected_benchmark": "MCC near 0.804 if Table 2 kNN accuracy is robust to independent patient-grouped CV without oversampling",
       "supports_authors": false,
-      "material_effect_on_interpretation": "Kraken-Raw kNN drops by -0.4410 MCC (0.804 -> 0.3630), confirming severe pre-CV SMOTE inflation.",
+      "material_effect_on_interpretation": "Independent Kraken-Raw 5-NN drops by -0.4410 MCC (-55% relative: 0.804 -> 0.3630).",
       "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_01'); import reproduce_audit as ra; print(ra.audit_groupcase_cv_and_leakage()['kraken_raw_knn_mcc'])\""
     },
     {
       "challenge_id": "CH2_KRAKEN_WGS_LOCO_COLLAPSE",
-      "title": "Kraken-Raw Exact Table S1 Top-582 RF WGS-Only Leave-One-Center-Out (N=4,638)",
+      "title": "Kraken-Raw Exact Table S1 Top-582 RF Patient-Disjoint WGS-Only LOCO (N=4,638)",
       "kind": "negative_control",
-      "selection_rationale": "Tests whether the paper's #1 Kraken RF model (top-582 Table S1 features) generalizes across independent WGS sequencing centers.",
+      "selection_rationale": "Tests whether the paper's #1 Kraken RF model (top-582 Table S1 features) generalizes across independent WGS sequencing centers with held-out patients excluded from training.",
       "analysis_type": "alternative_specification",
       "execution_mode": "alternative_specification",
       "analysis_function": "audit_transfer_collapse",
       "metric_key": "kraken_raw_wgs_loco_rf_mcc",
-      "observed_value": 0.0065,
+      "observed_value": 0.0095,
       "expected_benchmark": "MCC substantially above 0.00 if Kraken-Raw signatures reflect sequencing-center-invariant tumor biology",
       "supports_authors": false,
-      "material_effect_on_interpretation": "Kraken-Raw RF collapses from in-distribution MCC 0.8226 to 0.0065 (5.95% ACC) across held-out WGS centers.",
+      "material_effect_on_interpretation": "Kraken-Raw RF collapses from pooled MCC 0.8226 to 0.0095 (6.17% ACC) across patient-disjoint held-out WGS centers.",
       "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_01'); import reproduce_audit as ra; print(ra.audit_transfer_collapse()['kraken_raw_wgs_loco_rf_mcc'])\""
     },
     {
       "challenge_id": "CH3_SHOGUN_CART_LEAF_FINGERPRINT",
-      "title": "SHOGUN Matrix Provenance Check via Unpruned CART Leaf Fingerprinting (Top-1,481 S2)",
+      "title": "SHOGUN Matrix Identification Check via Unpruned CART Leaf Counts (Top-1,481 S2)",
       "kind": "provenance_check",
-      "selection_rationale": "Distinguishes whether Chen et al. analyzed SHOGUN-Voom-SNM-Quantile or SHOGUN-Raw by matching unpruned CART leaf counts against Paper Table 3 (2,030 rules).",
+      "selection_rationale": "Compares unpruned sklearn CART leaf counts on SHOGUN-Voom vs. SHOGUN-Raw against Paper Table 3 (2,030 rules) as matrix-identification evidence.",
       "analysis_type": "original_model_reexecution",
       "execution_mode": "original_model_refit",
       "analysis_function": "audit_matrix_verification",
       "metric_key": "shogun_cart_leaves_voom",
       "observed_value": 2026,
-      "expected_benchmark": "Close match to Paper Table 3 (2,030 rules) identifies the exact published SHOGUN matrix",
+      "expected_benchmark": "Close match to Paper Table 3 (2,030 rules) provides matrix-identification evidence with uncertainty",
       "supports_authors": false,
-      "material_effect_on_interpretation": "SHOGUN-Voom produces 2,026 leaves (matching 2,030) vs. 2,748 on SHOGUN-Raw, proving the authors used the Voom-SNM-leaked SHOGUN matrix.",
+      "material_effect_on_interpretation": "SHOGUN-Voom produces 2,026 leaves vs. 2,748 on SHOGUN-Raw (compared with 2,030 published rules), providing matrix-identification evidence pointing to SHOGUN-Voom-SNM-Quantile.",
       "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_01'); import reproduce_audit as ra; print(ra.audit_matrix_verification()['shogun_cart_leaves_voom'])\""
     }
   ],
   "counterevidence_retained": [
     {
       "counterevidence_id": "CE1_INDIST_RF_ABOVE_LIBSIZE",
-      "summary": "Without pre-CV SMOTE, leak-free 3-fold patient-grouped Random Forest still achieves in-distribution MCC 0.8226 on Kraken-Raw and 0.7837 on SHOGUN-Voom, well above the within-UNC total read-count baseline (MCC 0.0137).",
+      "summary": "Under independent 3-fold patient-grouped CV without oversampling, pooled Random Forest retains MCC 0.8226 on Kraken-Raw (N=17,625) and 0.7837 on SHOGUN-Voom (N=13,517), while a separate UNC-only total read-count baseline (N=10,835) scores MCC 0.0137.",
       "analysis_type": "alternative_specification",
       "execution_mode": "alternative_specification",
       "analysis_function": "audit_groupcase_cv_and_leakage",
       "metric_key": "kraken_raw_rf_mcc",
       "observed_value": 0.8226,
-      "how_it_supports_authors_or_temp_criticism": "Confirms that within-distribution Random Forest signal is not explained by library size alone, though WGS LOCO (0.0065) and RNA->WGS (0.0160) show it reflects center/assay batch structure rather than portable biology."
+      "how_it_supports_authors_or_temp_criticism": "Shows substantial pooled within-dataset RF signal (distinct from the UNC-only read-count cohort), though patient-disjoint WGS LOCO (0.0095) and same-patient RNA->WGS (0.0160) show it does not transfer across sequencing centers or assays."
     }
   ],
   "allowed_metric_keys": [

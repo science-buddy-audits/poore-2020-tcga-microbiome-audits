@@ -607,7 +607,13 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value": None,
                 "n_evaluated": m1["table_s1_n_reported"],
                 "direction_preserved": False,
-                "note": "Across 50,000 correlated null replicates at N=533, searching all 15 merges yields P=0.060520 (Bonferroni 0.100500), exceeding 0.05.",
+                "note": (
+                    f"Across 50,000 correlated null replicates at N={m1['table_s1_n_reported']}, "
+                    f"the 8 documented Table S1 merges yield P={m1['table_s1_p_min_le_00067_given_8_merges']:.6f} "
+                    f"while the expanded 15-bipartition sensitivity yields "
+                    f"P={m1['table_s1_p_min_le_00067_given_15_merges']:.6f} "
+                    f"(Bonferroni {m1['table_s1_bonferroni_15_merges']:.6f}), exceeding 0.05."
+                ),
             },
             {
                 "check_id": "S2_PAM2_RNA575_UNADJ_VS_FULL_ADJ",

@@ -19,7 +19,7 @@
       "uncertainty": "DFI-3yr (N=105): leaky 0.835263, 20-perm random labels leaky 0.855888, strict nested 0.586970, pub19 0.375491; PFI-3yr (N=182): leaky 0.716455, random leaky 0.785629, nested 0.566049, pub19 0.536062",
       "limitation": "15 of 27 published 34RMSig genes (1 miRNA + 14 GENCODE lncRNAs/pseudogenes) are absent from legacy UCSC Xena LUSC_HiSeqV2, so pub19 evaluates the 12 available genes + all 7 taxa.",
       "verdict": "INVALIDATED",
-      "rationale": "Author script RM_classification.py loads pre-filtered gene/microbe tables prior to StratifiedKFold; reproducing that pre-CV leakage gives random labels AUC=0.8559, whereas strict nested CV drops to 0.5870 (pub19: 0.3755)."
+      "rationale": "Author script RM_classification.py merges pre-existing feature tables prior to StratifiedKFold; in our Python reconstruction, global pre-CV selection gives 20 random-label shuffles AUC=0.8559, whereas training-fold selection drops to 0.5870 (pub19: 0.3755)."
     },
     {
       "claim_id": "C2_COX_SURVIVAL_OVERFIT",
@@ -38,7 +38,7 @@
       "uncertainty": "DFI-3yr OS: pub19 in-sample 0.761778 -> OOF 0.527758 (C=0.512931, log-rank p=0.639295); 34-noise in-sample 0.857492 (median opt p=6.82e-13) -> OOF 0.444934; DSS noise 0.972670 -> 0.517935",
       "limitation": "Only 19 of 34 published features (12 genes + 7 taxa) are present in legacy Xena LUSC_HiSeqV2; the 34-variable Gaussian noise benchmark directly reproduces the full 34-feature dimensionality.",
       "verdict": "INVALIDATED",
-      "rationale": "Fitting 34 predictors on 14-36 events (EPV 0.41-1.06) and scoring in-sample with survivalROC allows 34 pure Gaussian noise columns to reach 4-year AUCs of 0.819-0.973 (p<1e-10), while leak-free OOF collapses to chance (0.381-0.528)."
+      "rationale": "Fitting 34 predictors on 14-36 events (EPV 0.41-1.06) in our Python penalized Cox reconstruction and scoring in-sample lets 34 Gaussian noise columns reach fitted 4-year AUCs of 0.819-0.973 (exploratory opt log-rank p<1e-10), falling to 0.445-0.518 held-out, while pub19 held-out scores 0.381-0.528."
     },
     {
       "claim_id": "C3_MANTEL_COUPLING_AND_RM_TAXA",
@@ -57,7 +57,7 @@
       "uncertainty": "DFI-3yr Mantel: Raw r=0.0461 (p=0.231), Voom r=0.0147 (p=0.413), Clean r=-0.0119 (p=0.587); unrarefied richness p=0.5039, rarefied-5000 p=0.8263; 0 BH-FDR<0.05 taxa across all 3 matrices and both DFI/PFI",
       "limitation": "Audit uses Mantel tests on Poore matrices and UCSC Xena LUSC_HiSeqV2 rather than the authors' exact R vegan Procrustes ordination on GDC FPKM.",
       "verdict": "INVALIDATED",
-      "rationale": "Host-microbe Mantel coupling is null across Raw, Voom-Full, and Clean matrices (p=0.164-0.587), RM richness does not differ before or after rarefaction (p=0.383-0.831), and zero taxa pass BH-FDR < 0.05."
+      "rationale": "No significant host-microbe Mantel coupling was detected across Raw, Voom-Full, or Clean matrices (999 perms, p=0.164-0.587), RM richness showed no significant difference before or after 5,000-read multinomial sampling (p=0.383-0.831), and 0 discoveries passed BH-FDR < 0.05."
     }
   ]
 }

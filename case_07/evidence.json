@@ -13,8 +13,8 @@
     "final_verdict": "INVALIDATED",
     "badge_label": "INVALIDATED",
     "mixed_evidence": false,
-    "combination_rule": "Study-level verdict is INVALIDATED because all three primary LUSC recurrence/prognosis claims fail independent audit across both DFI-3yr (N=105) and PFI-3yr (N=182) definitions: pre-CV feature leakage lets random labels reach AUC=0.8559 while strict nested CV collapses to 0.5870 and pub19 to 0.3755 (C1: INVALIDATED), 34 pure Gaussian noise variables reproduce the 0.857-0.973 in-sample 4-year KM AUCs while OOF collapses to 0.381-0.528 (C2: INVALIDATED), and RM richness, host-microbe Mantel coupling, and FDR-corrected taxa are all null (C3: INVALIDATED). Only the baseline ecological observation that overall LUSC genus richness exceeds LUAD (p=1.64e-15, N=985) reproduces.",
-    "rationale": "Direct inspection of the authors' published GitHub scripts (RM_classification.py, Survival_analysis.R) combined with empirical re-execution on 429 linked TCGA-LUSC primary tumors (DFI-3yr N=105: 36 RM, 69 non-RM; PFI-3yr N=182: 92 RM, 90 non-RM) demonstrates that (1) RM_classification.py loads pre-filtered feature tables prior to StratifiedKFold, allowing 20 random-label shuffles to achieve AUC=0.8559 (DFI-3yr) and 0.7856 (PFI-3yr) while strict nested CV collapses to 0.5870 / 0.5660 and the 19 available 34RMSig features score 0.3755 / 0.5361; (2) fitting a 34-variable Cox model on 14-36 events (EPV 0.41-1.06) and evaluating in-sample via survivalROC(method='KM') lets 34 pure Gaussian noise variables reach 4-year AUCs of 0.857 (OS), 0.973 (DSS), and 0.819 (DFI) with p<1e-10, collapsing to 0.445-0.518 OOF (pub19 OOF OS AUC=0.5278, p=0.6393); and (3) RM richness (p=0.504 unrarefied, 0.826 rarefied-5000), Mantel host-microbe coupling across Raw/Voom/Clean (p=0.231-0.587), and BH-FDR<0.05 taxa (0 across all matrices) are all null."
+    "combination_rule": "Study-level verdict is INVALIDATED because all three primary LUSC recurrence/prognosis claims fail independent audit across both DFI-3yr (N=105) and PFI-3yr (N=182) definitions: in our Python reconstruction, global pre-CV feature selection lets 20 random-label shuffles reach AUC=0.8559 while training-fold selection drops to 0.5870 and available pub19 to 0.3755 (C1: INVALIDATED), 34 Gaussian noise variables reach 0.819-0.973 fitted 4-year KM AUCs before falling to 0.445-0.518 held-out while pub19 held-out scores 0.381-0.528 (C2: INVALIDATED), and no significant RM richness difference, host-microbe Mantel coupling, or BH-FDR < 0.05 taxa were detected (C3: INVALIDATED). Only the baseline ecological observation that overall LUSC genus richness exceeds LUAD (p=1.64e-15, N=985) reproduces.",
+    "rationale": "Inspection of the authors' deposited GitHub scripts (RM_classification.py merges pre-existing feature tables before StratifiedKFold; Survival_analysis.R fits in-sample coxph and survivalROC) combined with Python reconstructions on 429 linked TCGA-LUSC primary tumors (DFI-3yr N=105: 36 RM, 69 non-RM; PFI-3yr N=182: 92 RM, 90 non-RM) shows that (1) global pre-CV selection lets 20 random-label shuffles achieve AUC=0.8559 (DFI-3yr) and 0.7856 (PFI-3yr) vs real-label global 0.8353 / 0.7165, whereas training-fold selection drops to 0.5870 / 0.5660 and the 19 available 34RMSig features score 0.3755 / 0.5361; (2) fitting a 34-variable penalized Cox reconstruction on 14-36 events (EPV 0.41-1.06) lets 34 Gaussian noise variables reach fitted 4-year KM AUCs of 0.857 (OS), 0.973 (DSS), and 0.819 (DFI) with exploratory optimized log-rank p<1e-10, falling to 0.445-0.518 held-out (pub19 held-out OS AUC=0.5278, p=0.6393; DSS 0.4060; DFI 0.3808); and (3) no significant RM richness difference (p=0.504 unrarefied, 0.826 after 5,000-read multinomial sampling), Mantel host-microbe coupling across Raw/Voom/Clean (999 perms, p=0.231-0.587), or BH-FDR<0.05 taxa (0 across all matrices) was detected."
   },
   "inputs": [
     {
@@ -280,7 +280,7 @@
       },
       "limitations": "15 of 27 published 34RMSig genes (1 miRNA + 14 GENCODE lncRNAs/pseudogenes) are absent from legacy UCSC Xena LUSC_HiSeqV2, so pub19 evaluates the 12 available genes + all 7 taxa.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "Author script RM_classification.py loads pre-filtered gene/microbe tables prior to StratifiedKFold; reproducing that pre-CV leakage gives random labels AUC=0.8559, whereas strict nested CV drops to 0.5870 (pub19: 0.3755).",
+      "verdict_rationale": "Author script RM_classification.py merges pre-existing feature tables prior to StratifiedKFold; in our Python reconstruction, global pre-CV selection lets 20 random-label shuffles reach AUC=0.8559, whereas training-fold selection drops to 0.5870 (pub19: 0.3755).",
       "brief_anchors": [
         "0.587",
         "0.835",
@@ -348,7 +348,7 @@
       },
       "limitations": "Only 19 of 34 published features (12 genes + 7 taxa) are present in legacy Xena LUSC_HiSeqV2; the 34-variable Gaussian noise benchmark directly reproduces the full 34-feature dimensionality.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "Fitting 34 predictors on 14-36 events (EPV 0.41-1.06) and scoring in-sample with survivalROC allows 34 pure Gaussian noise columns to reach 4-year AUCs of 0.819-0.973 (p<1e-10), while leak-free OOF collapses to chance (0.381-0.528).",
+      "verdict_rationale": "Fitting 34 predictors on 14-36 events (EPV 0.41-1.06) in our Python penalized Cox reconstruction and scoring in-sample lets 34 Gaussian noise columns reach fitted 4-year AUCs of 0.819-0.973 (exploratory opt log-rank p<1e-10), falling to 0.445-0.518 held-out, while pub19 held-out scores 0.381-0.528.",
       "brief_anchors": [
         "0.528",
         "0.857",
@@ -360,7 +360,7 @@
       "claim_id": "C3_MANTEL_COUPLING_AND_RM_TAXA",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "LUSC host-transcriptome to microbiome Mantel coupling is null across Voom-Full (r=0.014738, p=0.413), Raw (r=0.046145, p=0.231), and Clean (r=-0.011941, p=0.587), alongside null RM richness (p=0.5039 unrarefied, 0.8263 rarefied-5000) and 0 BH-FDR < 0.05 taxa.",
+      "headline_statement": "No significant LUSC host-transcriptome to microbiome Mantel coupling was detected across Voom-Full (r=0.014738, p=0.413), Raw (r=0.046145, p=0.231), or Clean (r=-0.011941, p=0.587), alongside non-significant RM richness (p=0.5039 unrarefied, 0.8263 rarefied-5000) and 0 BH-FDR < 0.05 discoveries.",
       "paper_claim": "LUSC recurrence/metastasis tumors exhibit lower bacterial richness, differentially abundant taxa, and significant global host-transcriptome to tissue-microbiome coupling (Procrustes P=0.004, verified by Mantel).",
       "paper_or_code_location": "Results / Fig. 2-3 (LUSC RM richness, differential taxa, and host-microbe Procrustes/Mantel coupling)",
       "input_version": {
@@ -419,7 +419,7 @@
       },
       "limitations": "Audit uses Mantel tests on Poore matrices and UCSC Xena LUSC_HiSeqV2 rather than the authors' exact R vegan Procrustes ordination on GDC FPKM.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "Host-microbe Mantel coupling is null across Raw, Voom-Full, and Clean matrices (p=0.164-0.587), RM richness does not differ before or after rarefaction (p=0.383-0.831), and zero taxa pass BH-FDR < 0.05.",
+      "verdict_rationale": "No significant host-microbe Mantel coupling was detected across Raw, Voom-Full, or Clean matrices (999 perms, p=0.164-0.587), RM richness showed no significant difference before or after 5,000-read multinomial sampling (p=0.383-0.831), and 0 discoveries passed BH-FDR < 0.05.",
       "brief_anchors": [
         "0.015",
         "0.413",
@@ -439,9 +439,9 @@
       "analysis_function": "audit_lusc_dfi_3yr",
       "metric_key": "dfi3y_ml_random_label_20perm_leaky_auc",
       "observed_value": 0.855888,
-      "expected_benchmark": "ROC AUC near 0.50 on randomly permuted labels if CV is leak-free",
+      "expected_benchmark": "ROC AUC near 0.50 on randomly permuted labels when feature selection is confined to training folds",
       "supports_authors": false,
-      "material_effect_on_interpretation": "Random labels achieve mean AUC=0.855888 (higher than real labels at 0.835263), proving the 0.81 headline AUC is a pre-CV selection leakage artifact.",
+      "material_effect_on_interpretation": "Random labels achieve mean AUC=0.855888 (higher than real-label global selection at 0.835263), showing that pre-CV feature selection can generate ~0.8+ AUC from noise alone.",
       "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_07'); import reproduce_audit as ra; print(ra.audit_lusc_dfi_3yr()['dfi3y_ml_random_label_20perm_leaky_auc'])\""
     },
     {

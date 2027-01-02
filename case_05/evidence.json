@@ -4649,8 +4649,8 @@
       "verdict": "INVALIDATED",
       "verdict_rationale": "Adjusting for either the tier-matched absent-genus baseline (zb_PR/zb_CR) or the established host C1A transcriptomic subtype alongside clinical stage eliminates statistical significance for both MS1_PC and MS1_Putative.",
       "brief_anchors": [
-        "2.939234",
-        "0.248304",
+        "2.939",
+        "0.248",
         "0.101305"
       ]
     }

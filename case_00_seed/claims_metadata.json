@@ -19,7 +19,7 @@
       "uncertainty": "All samples 3-spike-in MCC=0.5526 (57.44% ACC); within-UNC MCC=0.4684 (50.10% ACC) vs. UNC read-count MCC=0.0109; SHOGUN raw-zeros-only MCC=0.7637 vs. raw binary 0.5533; Kraken-Full raw-zeros-only MCC=0.5478 vs. raw binary 0.4449",
       "limitation": "Audit evaluates 3-fold patient-grouped Random Forest rather than the paper's gradient-boosted trees with 70/30 stratified splits.",
       "verdict": "INVALIDATED",
-      "rationale": "Three synthetic spike-in columns alone classify 32 cancers at MCC 0.5526 (0.4684 inside UNC), and Voom values at exact raw-zero cells beat true binary microbial presence in both SHOGUN (+0.2104) and Kraken (+0.1029)."
+      "rationale": "Three adjusted synthetic spike-in columns alone classify 32 cancers at MCC 0.5526 (57.44% accuracy; 0.4684 inside UNC), and median-masked Voom values at raw-zero cells exceed the raw binary detection comparator in both SHOGUN (+0.2104) and Kraken (+0.1029)."
     },
     {
       "claim_id": "C2_TECHNICAL_BATCH_VARIANCE_DOMINANCE",
@@ -28,17 +28,17 @@
       "paper_location": "Results / Technical batch confounding across TCGA sequencing centers",
       "exact_claim": "Microbial read variation in TCGA predominantly reflects cancer-type biology rather than sequencing-center or assay batch effects.",
       "analysis_type": "alternative_specification",
-      "dataset": "Poore et al. (2020) Kraken-Raw log1p matrix (WGS N=4,649 across 6 centers & 24 cancers; Full N=17,625 across 18 batch combos & 32 cancers)",
+      "dataset": "Poore et al. (2020) Kraken-Raw log1p matrix (WGS N=4,649 across 6 center levels / 5 df & 24 cancer levels / 23 df; Full N=17,625 across 18 center-assay-platform batch levels / 17 df & 32 cancer levels / 31 df)",
       "eligible_n": 4649,
       "events": null,
-      "endpoint": "Percentage of active WGS genera where sequencing center one-way ANOVA R^2 exceeds cancer-type R^2",
-      "estimator": "Vectorized one-way ANOVA R^2 and df-adjusted R^2 across 1,958 active WGS genera",
-      "reference_group": "WGS sequencing center (6 centers, median adj. R^2=0.2792) vs. cancer type (24 cancers, median adj. R^2=0.1590)",
+      "endpoint": "Percentage of active WGS genera where sequencing center ordinary one-way ANOVA R^2 exceeds cancer-type R^2",
+      "estimator": "Vectorized one-way ANOVA ordinary R^2 and df-adjusted R^2 across 1,958 active WGS genera",
+      "reference_group": "WGS sequencing center (6 levels / 5 df, median adj. R^2=0.2792) vs. cancer type (24 levels / 23 df, median adj. R^2=0.1590)",
       "executed_metric_key": "wgs_pct_genera_center_gt_cancer",
-      "uncertainty": "WGS: 78.80% of genera have center R^2 > cancer R^2 (median adj. R^2 0.2792 vs. 0.1590); Full cohort: 92.17% have batch-combo R^2 > cancer R^2 (0.3512 vs. 0.1008); 0/32 RNA-Seq cancers span >=2 centers.",
-      "limitation": "One-way ANOVA compares marginal variance explained on Kraken-Raw log1p counts.",
+      "uncertainty": "WGS: 78.80% (1,543/1,958) ordinary R^2 wins and 84.83% (1,661/1,958) adjusted R^2 wins (median adj. R^2 0.2792 vs. 0.1590); Full cohort: 92.17% (1,837/1,993) ordinary R^2 wins and 94.43% (1,882/1,993) adjusted R^2 wins for 18 center-assay-platform batch levels (17 df) vs. 32 cancer levels (31 df; median adj. R^2 0.3512 vs. 0.1008); 0/32 RNA-Seq cancers span >=2 centers.",
+      "limitation": "Separate marginal one-way ANOVA R^2 comparisons on Kraken-Raw log1p counts cannot causally apportion variance between batch and biology.",
       "verdict": "INVALIDATED",
-      "rationale": "Sequencing center explains more variance than cancer type for 78.80% of WGS genera (despite 4x fewer degrees of freedom) and 92.17% of genera across the full cohort."
+      "rationale": "Sequencing center exceeds cancer type on ordinary one-way R^2 for 78.80% of active WGS genera (adjusted R^2 wins 84.83%; 5 vs. 23 between-group df) and joint center-assay-platform batch exceeds cancer type for 92.17% of genera overall (adjusted R^2 wins 94.43%; 17 vs. 31 df)."
     },
     {
       "claim_id": "C3_CROSS_CENTER_AND_CROSS_ASSAY_COLLAPSE",
@@ -47,14 +47,14 @@
       "paper_location": "Results / Pan-cancer microbiome diagnostic generalization across centers and assays",
       "exact_claim": "TCGA microbial cancer-type classifiers generalize robustly across independent sequencing centers and across RNA-Seq vs. WGS assays of the same tumors.",
       "analysis_type": "alternative_specification",
-      "dataset": "Poore et al. (2020) Kraken-Voom All-Putative (WGS LOCO N=4,069 across 18 multi-center cancers; same-specimen RNA->WGS N=2,382)",
+      "dataset": "Poore et al. (2020) Kraken-Voom All-Putative (grouped WGS N=4,649 / 24 types; WGS LOCO N=4,069 / 18 multi-center types; same-specimen RNA->WGS N=2,382 rows from 2,143 shared specimen IDs)",
       "eligible_n": 4649,
       "events": null,
       "endpoint": "Pooled patient-disjoint WGS Leave-One-Center-Out (LOCO) MCC on Kraken-Voom All-Putative",
-      "estimator": "RandomForestClassifier (n_estimators=100, random_state=42) trained on held-in WGS centers excluding held-out patients",
-      "reference_group": "Patient-disjoint WGS LOCO MCC (0.0231) vs. in-distribution WGS GroupCase CV MCC (0.6721)",
+      "estimator": "Independent RandomForestClassifier (n_estimators=100, random_state=42) trained on held-in WGS centers excluding held-out patients and restricting test labels to training support",
+      "reference_group": "Patient-disjoint WGS LOCO MCC (0.0231, 7.82% ACC on 4,069 rows / 18 types) vs. grouped WGS refit MCC (0.6721, 68.96% ACC on 4,649 rows / 24 types)",
       "executed_metric_key": "kraken_allput_wgs_loco_mcc",
-      "uncertainty": "WGS LOCO MCC: Kraken-Raw=0.0077, Kraken-All-Putative=0.0231, SHOGUN-Voom=0.0922 (vs. in-dist 0.6886, 0.6721, 0.7642); same-specimen RNA->WGS MCC: -0.0115, 0.0224, 0.0760.",
+      "uncertainty": "WGS LOCO MCC: Kraken-Raw=0.0077, Kraken-All-Putative=0.0231 (7.82% ACC, N=4,069 / 18 types), SHOGUN-Voom=0.0922 (vs. grouped WGS refit 0.6886, 0.6721 [68.96% ACC, N=4,649 / 24 types], 0.7642); same-specimen RNA->WGS MCC: -0.0115, 0.0224 (6.72% ACC, N=2,382 rows / 2,143 specimen IDs), 0.0760.",
       "limitation": "WGS LOCO restricts evaluation to the 18 cancer types sequenced at >=2 WGS centers (excluding 580 single-center WGS samples).",
       "verdict": "INVALIDATED",
       "rationale": "In-distribution WGS classification (MCC 0.67-0.76) collapses to near-chance across held-out sequencing centers (MCC 0.008-0.092) and across same-specimen RNA-to-WGS transfer (MCC -0.012 to 0.076)."

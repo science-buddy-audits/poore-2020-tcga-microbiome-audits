@@ -2,23 +2,23 @@
   {
     "layer": 1,
     "filename": "fig1_layer1_plain_english.png",
-    "title": "Figure 1 \u00b7 Plain-English Summary: Highlighted Basal Gradient Vanishes in DNA",
-    "caption": "In 157 head-and-neck tumors with both RNA and DNA sequencing, HPV replicates cleanly in both assays (\u22120.40 RNA, \u22120.35 DNA), whereas Lactobacillus, Wolbachia, and Mannheimia vanish in paired DNA (+0.02 to +0.12).",
+    "title": "Figure 1 \u00b7 Plain-English Summary: Highlighted Basal Gradients Do Not Reproduce in DNA",
+    "caption": "Across 157 paired head-and-neck tumor samples (157/157 same sample UUID; 0/157 same aliquot or center), positive-control HPV tracks the basal score in both assays (\u22120.40 RNA, \u22120.35 DNA), whereas Lactobacillus, Wolbachia, and Mannheimia do not reproduce their positive RNA gradients in paired DNA (+0.02 to +0.12, p \u2265 0.1253; raw DNA \u22120.13 to \u22120.09, minimum p = 0.1159).",
     "func": "plot_layer1_plain_english",
     "table_func": "",
-    "sha256": "3996194c433a5de368860a7df24fcc0e1788343d2a3aff53b10f26d9129605cd",
-    "width": 2434,
-    "height": 1024
+    "sha256": "35966a0060884b22386c37882f5f039ab1f59f7a8b516f965d40390b6072ea49",
+    "width": 2254,
+    "height": 1144
   },
   {
     "layer": 2,
     "filename": "fig2_layer2_basal_and_concordance.png",
-    "title": "Figure 2 \u00b7 Paired RNA-vs-WGS Basal Gradient & Direct Taxon Concordance",
-    "caption": "Positive controls Fusobacterium (+0.815) and HPV (+0.505) replicate strongly between paired RNA-Seq and WGS, whereas all 5 highlighted genera have median concordance \u03c1=\u22120.071.",
+    "title": "Figure 2 \u00b7 Paired RNA-vs-WGS Basal Gradients & Direct Taxon Concordance",
+    "caption": "A: Voom-1406 Spearman \u03c1 vs. Basal Composite Score across 157 paired tumors (157/157 same sample UUID; 0/157 same aliquot or submitting center); raw WGS correlations are \u22120.1260 to \u22120.0935 (minimum p = 0.1159). B: Direct RNA-vs-WGS log2-CPM concordance: positive controls Fusobacterium (+0.8153) and HPV (+0.5052) replicate strongly, whereas the 5 highlighted genera show weak/negative concordance (median \u03c1 = \u22120.0709; Wolbachia \u22120.1583, nominal p = 0.04767).",
     "func": "plot_layer2_basal_and_concordance",
     "table_func": "table_tss_and_concordance",
-    "sha256": "d18e863977ed297e8657c1de9ea5830340a24939cfd80c0d1fa98da9e719cea1",
-    "width": 2854,
-    "height": 1174
+    "sha256": "999aa4300e32e3303d5c273457fa8592665a914a65071178c2d2541ca2f219b0",
+    "width": 2314,
+    "height": 1264
   }
 ]

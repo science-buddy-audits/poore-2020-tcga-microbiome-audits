@@ -27,52 +27,78 @@ def _apply_style() -> None:
             "axes.grid": True,
             "grid.alpha": 0.25,
             "grid.linestyle": "--",
-            "font.size": 9.8,
-            "axes.titlesize": 10.2,
-            "axes.labelsize": 9.4,
-            "xtick.labelsize": 8.8,
-            "ytick.labelsize": 8.8,
+            "font.size": 10.0,
+            "axes.titlesize": 10.4,
+            "axes.labelsize": 9.6,
+            "xtick.labelsize": 9.4,
+            "ytick.labelsize": 9.4,
         }
     )
 
 
 def plot_layer1_plain_english(metrics: dict[str, Any]) -> plt.Figure:
-    """Layer 1 (Plain-English): Cross-hospital diagnostic drop & pure-noise leakage."""
+    """Layer 1 (Plain-English): Visually separate observed genus models from shuffled-label simulations."""
     _apply_style()
-    fig, ax = plt.subplots(figsize=(8.0, 3.2), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.6, 3.55), constrained_layout=True)
 
-    labels = [
-        f"Same-Hospital Test (Stratified CV)\nN={metrics['n_total']} ({metrics['n_pt']} tumor, {metrics['n_nt']} normal)",
-        "New-Hospital Test (Hospital-Grouped CV)\nHeld-out tissue source sites",
-        "Pure Random Noise With Pre-Split Leakage\nDemonstrates pipeline inflation",
-        "Pure Random Noise (Clean CV)\nExpected chance floor (0.50)",
+    # Panel A: Observed genus-level RF models on real labels
+    obs_labels = [
+        "Stratified 5-Fold\n(Sites Overlap)",
+        "Site-Grouped\n5-Fold (6 Normal Sites)",
     ]
-    vals = [
+    obs_vals = [
         metrics["auc_stratified5f_rf"],
         metrics["auc_tss_groupkfold_rf"],
+    ]
+    x1 = np.arange(len(obs_labels))
+    bars1 = ax1.bar(x1, obs_vals, color=["#0f766e", "#b91c1c"], edgecolor="#1e293b", linewidth=0.7, width=0.52)
+    ax1.axhline(0.5, color="#475569", linestyle=":", linewidth=1.0, label="Chance (0.50)")
+    for b, v in zip(bars1, obs_vals):
+        ax1.text(b.get_x() + b.get_width() / 2.0, v + 0.025, f"{v:.3f}", ha="center", va="bottom",
+                 fontweight="bold", fontsize=9.5, color="#0f172a")
+    ax1.set_xticks(x1)
+    ax1.set_xticklabels(obs_labels, fontsize=9.2)
+    ax1.set_ylim(0, 1.00)
+    ax1.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax1.set_ylabel("Pooled Out-of-Fold AUROC (0–1)")
+    ax1.set_title("A. Observed Genus Models\n(Real Labels, N=448)", fontweight="bold", pad=8)
+    ax1.legend(frameon=True, facecolor="white", edgecolor="#cbd5e1", loc="upper right", fontsize=9.0)
+
+    # Panel B: Separate shuffled-label permutation experiment (10 permutations on real features)
+    sim_labels = [
+        "Pre-Split Top-16\n(Shuffled Labels)",
+        "Within-Fold Top-16\n(Shuffled Labels)",
+    ]
+    sim_vals = [
         metrics["noise_sim_presplit_leaked_auc"],
         metrics["noise_sim_clean_auc"],
     ]
-    y = np.arange(len(labels))[::-1]
-    ax.barh(y, vals, color=["#64748b", "#b91c1c", "#d97706", "#0f766e"], height=0.56)
-    ax.axvline(0.5, color="#475569", linestyle=":", linewidth=1.0)
-    for yi, v in zip(y, vals):
-        ax.text(v + 0.015, yi, f"AUC {v:.3f}", va="center", fontweight="bold", fontsize=9.2, color="#0f172a")
-    ax.set_yticks(y)
-    ax.set_yticklabels(labels, fontsize=8.5)
-    ax.set_xlim(0, 0.98)
-    ax.set_xlabel("Tumor vs. Normal Classification AUC (0.50 = Coin Flip, 1.00 = Perfect)")
+    x2 = np.arange(len(sim_labels))
+    bars2 = ax2.bar(x2, sim_vals, color=["#d97706", "#64748b"], edgecolor="#1e293b", linewidth=0.7, width=0.52)
+    for b, h in zip(bars2, ["///", "..."]):
+        b.set_hatch(h)
+    ax2.axhline(0.5, color="#475569", linestyle=":", linewidth=1.0, label="Chance (0.50)")
+    for b, v in zip(bars2, sim_vals):
+        ax2.text(b.get_x() + b.get_width() / 2.0, v + 0.025, f"{v:.3f}", ha="center", va="bottom",
+                 fontweight="bold", fontsize=9.5, color="#0f172a")
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels(sim_labels, fontsize=9.2)
+    ax2.set_ylim(0, 1.00)
+    ax2.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax2.set_ylabel("Mean AUROC Across 10 Permutations")
+    ax2.set_title("B. Simulated Label-Shuffle Experiment\n(Hatched = Permuted Labels)", fontweight="bold", pad=8)
+    ax2.legend(frameon=True, facecolor="white", edgecolor="#cbd5e1", loc="upper right", fontsize=9.0)
     return fig
 
 
 def plot_layer2_tss_and_auc(metrics: dict[str, Any]) -> plt.Figure:
-    """Layer 2 (Methodological): Hospital batch variance (24.2x) & cross-hospital AUC."""
+    """Layer 2 (Methodological): Separate-model adjusted R² ratio (24.2×) & observed vs. simulated CV."""
     _apply_style()
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.7), constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.6, 4.1), constrained_layout=True)
 
     labels_a = [
-        "Tissue Source Site\n(Mean R²)",
-        "Tissue Source Site\n(Mean Adj. R²)",
+        "Collection Site\n(Mean R²)",
+        "Collection Site\n(Mean Adj. R²)",
         "Tumor vs. Normal\n(Mean R²)",
         "Tumor vs. Normal\n(Mean Adj. R²)",
     ]
@@ -83,21 +109,23 @@ def plot_layer2_tss_and_auc(metrics: dict[str, Any]) -> plt.Figure:
         metrics["ptnt_mean_adj_r2"],
     ]
     y_a = np.arange(len(labels_a))[::-1]
-    ax1.barh(y_a, vals_a, color=["#b91c1c", "#dc2626", "#0f766e", "#0d9488"], height=0.55)
+    ax1.barh(y_a, vals_a, color=["#b91c1c", "#dc2626", "#0f766e", "#0d9488"], edgecolor="#1e293b", linewidth=0.6, height=0.54)
     for y, v in zip(y_a, vals_a):
-        ax1.text(v + 0.005, y, f"{v:.4f}", va="center", fontweight="bold", fontsize=8.6, color="#0f172a")
+        ax1.text(v + 0.005, y, f"{v:.4f}", va="center", fontweight="bold", fontsize=9.3, color="#0f172a")
     ax1.set_yticks(y_a)
-    ax1.set_yticklabels(labels_a, fontsize=8.4)
-    ax1.set_xlim(0, 0.225)
+    ax1.set_yticklabels(labels_a, fontsize=9.2)
+    ax1.set_xlim(0, 0.255)
     ax1.set_xticks([0.0, 0.05, 0.10, 0.15, 0.20])
-    ax1.set_xlabel("Mean Variance Across 1,524 Genera")
-    ax1.set_title(f"A. TSS Exceeds Tumor/Normal by {metrics['tss_to_ptnt_adj_r2_ratio']:.1f}×", fontweight="bold", pad=8)
+    ax1.set_xlabel("Mean One-Way R² (1,524 Genera)")
+    ax1.set_title(f"A. Separate-Model R² Ratio ({metrics['tss_to_ptnt_adj_r2_ratio']:.1f}×)", fontweight="bold", pad=8)
 
+    # Panel B: Visually separated observed models (top) vs shuffled-label permutations (bottom)
+    y_pos = np.array([3.3, 2.3, 1.0, 0.0])
     labels_b = [
-        "Stratified 5-Fold\n(Leaks Hospital)",
-        "TSS-Grouped\n5-Fold CV",
-        "Pure Noise\n(Pre-Split Leak)",
-        "Pure Noise\n(Clean CV)",
+        "Stratified 5-Fold RF\n(Observed)",
+        "Site-Grouped RF\n(Observed)",
+        "Pre-Split Top-16\n(Shuffled Labels)",
+        "Within-Fold Top-16\n(Shuffled Labels)",
     ]
     vals_b = [
         metrics["auc_stratified5f_rf"],
@@ -105,16 +133,28 @@ def plot_layer2_tss_and_auc(metrics: dict[str, Any]) -> plt.Figure:
         metrics["noise_sim_presplit_leaked_auc"],
         metrics["noise_sim_clean_auc"],
     ]
-    y_b = np.arange(len(labels_b))[::-1]
-    ax2.barh(y_b, vals_b, color=["#64748b", "#b91c1c", "#d97706", "#0f766e"], height=0.55)
+    colors_b = ["#0f766e", "#b91c1c", "#d97706", "#64748b"]
+    hatches_b = ["", "", "///", "..."]
+    bars_b = ax2.barh(y_pos, vals_b, color=colors_b, edgecolor="#1e293b", linewidth=0.6, height=0.58)
+    for bar, h in zip(bars_b, hatches_b):
+        if h:
+            bar.set_hatch(h)
     ax2.axvline(0.5, color="#475569", linestyle=":", linewidth=1.0)
-    for y, v in zip(y_b, vals_b):
-        ax2.text(v + 0.015, y, f"{v:.3f}", va="center", fontweight="bold", fontsize=8.6, color="#0f172a")
-    ax2.set_yticks(y_b)
-    ax2.set_yticklabels(labels_b, fontsize=8.4)
-    ax2.set_xlim(0, 0.98)
-    ax2.set_xlabel("ROC AUC (0.50 = Coin Flip)")
-    ax2.set_title("B. Cross-Hospital & Leakage Audit", fontweight="bold", pad=8)
+    ax2.axhline(1.65, color="#334155", linestyle="--", linewidth=1.0)
+    ax2.text(0.03, 3.82, "OBSERVED (Real Labels, N=448)", fontsize=8.9, fontweight="bold", color="#0f172a")
+    ax2.text(0.03, 1.44, "SIMULATED (10 Label Permutations)", fontsize=8.9, fontweight="bold", color="#92400e")
+    for y, v in zip(y_pos, vals_b):
+        if v >= 0.75:
+            ax2.text(v - 0.025, y, f"{v:.3f}", va="center", ha="right", fontweight="bold", fontsize=9.3, color="white")
+        else:
+            ax2.text(v + 0.018, y, f"{v:.3f}", va="center", ha="left", fontweight="bold", fontsize=9.3, color="#0f172a")
+    ax2.set_yticks(y_pos)
+    ax2.set_yticklabels(labels_b, fontsize=9.1)
+    ax2.set_xlim(0, 1.00)
+    ax2.set_ylim(-0.55, 4.15)
+    ax2.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax2.set_xlabel("AUROC (0–1; 0.50 = Chance)")
+    ax2.set_title("B. Observed Models vs. Simulation", fontweight="bold", pad=8)
     return fig
 
 
@@ -172,15 +212,15 @@ FIGURES: list[dict[str, Any]] = [
     {
         "layer": 1,
         "filename": "fig1_layer1_plain_english.png",
-        "title": "Figure 1 · Plain-English Summary: Hospital Confounding & Leakage Drop",
-        "caption": "Tumor-vs-normal accuracy drops from AUC 0.802 when hospitals overlap across splits to 0.625 on held-out hospitals, barely above the 0.608 AUC produced by pre-split leakage on pure random noise.",
+        "title": "Figure 1 · Plain-English Summary: Observed Cross-Site Drop vs. Separate Label-Shuffle Experiment",
+        "caption": "Left (observed genus-level random forests on 448 specimens): pooled out-of-fold AUROC is 0.802 with stratified splits vs. 0.625 when holding out collection sites (only 6 sites had normal tissue; 1 fold had 0 normals). Right (separate simulation with 10 shuffled-label permutations on real features): pre-split top-16 selection averages 0.608 vs. 0.504 for within-fold selection.",
         "func": "plot_layer1_plain_english",
     },
     {
         "layer": 2,
         "filename": "fig2_layer2_tss_and_auc.png",
-        "title": "Figure 2 · Tissue Source Site Variance Dominance (24.2×) & Cross-Hospital AUC",
-        "caption": "Across 1,524 TCGA-STAD bacterial genera, Tissue Source Site explains 24.2× more adjusted variance (0.1290) than Tumor vs. Normal (0.0053), driving diagnostic collapse across held-out hospitals.",
+        "title": "Figure 2 · Collection-Site Association Ratio (24.2×) & Observed vs. Shuffled-Label CV",
+        "caption": "Left: Across 1,524 TCGA-STAD bacterial genera from separate one-way analyses, mean adjusted R² is 0.1290 for collection site vs. 0.0053 for tumor status (unrounded ratio 24.2×). Right: Solid bars show observed genus-level random forests (stratified 0.802; site-grouped 0.625); hatched bars below the divider show a separate 10-permutation shuffled-label experiment (pre-split 0.608; within-fold 0.504).",
         "func": "plot_layer2_tss_and_auc",
         "table_func": "table_code_defects",
     },

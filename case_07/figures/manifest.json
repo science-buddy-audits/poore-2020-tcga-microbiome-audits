@@ -2,23 +2,23 @@
   {
     "layer": 1,
     "filename": "fig1_layer1_plain_english.png",
-    "title": "Figure 1 \u00b7 Plain-English Summary: Random Labels Beat Leak-Free Models",
-    "caption": "Because the authors' ML pipeline selects features before cross-validation, 20 random-label shuffles achieve AUC 0.856\u2014higher than real labels (0.835)\u2014while leak-free nested CV drops to 0.587 (published 19 features: 0.375).",
+    "title": "Figure 1 \u00b7 Plain-English Summary: Shuffled Labels Score 0.856 Under Global Pre-Selection",
+    "caption": "In our Python reconstruction on the 105-patient DFI-3yr cohort, picking features across all patients before splitting lets 20 shuffled-label stress runs (hatched) average AUROC 0.856 (vs. real-label global selection 0.835). Restricting selection to training folds drops AUROC to 0.587, and the 19 available published features score 0.375.",
     "func": "plot_layer1_plain_english",
     "table_func": "",
-    "sha256": "78005e7c18ae31b54a2bab717da9058150455811f2485a3a75da77daa34ab271",
-    "width": 2434,
-    "height": 994
+    "sha256": "2d5a6450679fa93f147eeed04b8127683299611b227c1e7a496414260b18e6a4",
+    "width": 2269,
+    "height": 1175
   },
   {
     "layer": 2,
     "filename": "fig2_layer2_preselection_and_cox_overfit.png",
-    "title": "Figure 2 \u00b7 Pre-Selection Leakage Across DFI/PFI & Overparameterized Cox Survival",
-    "caption": "Left: Leaky pre-selection inflates random labels to 0.856 (DFI) and 0.786 (PFI). Right: 34 Gaussian noise features hit 4-year in-sample KM AUCs of 0.82\u20130.97 while leak-free OOF collapses to 0.38\u20130.53.",
+    "title": "Figure 2 \u00b7 Feature-Selection Audit (DFI/PFI) & Penalized Cox 4-Year Survival (DFI-3yr)",
+    "caption": "Left: Global pre-selection inflates 20 shuffled-label runs (hatched) to 0.856 (DFI-3yr) and 0.786 (PFI-3yr), whereas training-fold selection drops to 0.587 / 0.566 and available Pub-19 scores 0.375 / 0.536. Right: On DFI-3yr (OS 104/25, DSS 98/14, DFI 105/36), 34 Gaussian noise variables average 0.86 / 0.97 / 0.82 fitted but 0.44 / 0.52 / 0.46 held-out; separately, available Pub-19 held-out scores are 0.53 / 0.41 / 0.38.",
     "func": "plot_layer2_preselection_and_cox_overfit",
     "table_func": "",
-    "sha256": "74bff007d657ce08a68c7bf50aac1419af29ce15d79d65048878ac073513f416",
-    "width": 2854,
-    "height": 1174
+    "sha256": "0dc676ae46621b147448b081479141a3f0007b18ad7c9ce5cd3e8dd4defe2380",
+    "width": 2323,
+    "height": 1354
   }
 ]

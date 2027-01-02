@@ -552,7 +552,7 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
             {
                 "check_id": "S1_AFT_INSAMPLE_VS_RAW_CV",
                 "label": "15-genus LogNormal AFT ROC-AUC: Voom-PR in-sample vs 10x5-CV on raw log1pCPM",
-                "assumption_changed": "Replace in-sample Voom-PR fit with leak-free 10x5-fold CV on raw Kraken log1pCPM for the exact 15 genera",
+                "assumption_changed": "Replace in-sample Voom-PR fit with 10x5-fold CV on raw Kraken log1pCPM for the fixed 15 genera",
                 "baseline_value": m_sig["insample_aft_voom_pr_auc"],
                 "perturbed_value": m_sig["cv_10x5_aft_raw_lcpm_auc"],
                 "delta": round(m_sig["cv_10x5_aft_raw_lcpm_auc"] - m_sig["insample_aft_voom_pr_auc"], 6),

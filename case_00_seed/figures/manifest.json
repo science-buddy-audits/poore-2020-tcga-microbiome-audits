@@ -2,24 +2,24 @@
   {
     "layer": 1,
     "filename": "fig1_layer1_plain_english.png",
-    "title": "Figure 1 \u00b7 Plain-English Summary: Normalized Kraken-Voom Model vs. Fake Controls",
-    "caption": "All bars show skill above random chance (MCC, 0 = random guess, 1 = perfect) on Poore et al.'s normalized Voom-SNM tables. Same-hospital testing scores 0.67, yet 3 fake synthetic control columns alone score 0.55. Testing on held-out hospitals (0.02) or on DNA from the exact same physical tissue specimen (0.02) collapses to the total read-count floor (0.01).",
+    "title": "Figure 1 \u00b7 Plain-English Summary: Independent Refit vs. Adjusted Fake Controls",
+    "caption": "Chance-corrected classification scores (MCC: 0 = chance, <0 possible, 1 = perfect) from our independent Random Forest refit on Poore et al.'s Voom-SNM tables. Grouped WGS testing (4,649 rows, 24 cancers) scores 0.67 (68.96% accuracy), yet 3 adjusted fake control columns alone score 0.55 (57.44% accuracy). Held-out sequencing centers (4,069 eligible rows, 18 multi-center cancers: MCC 0.02, 7.82% accuracy) and same-specimen RNA \u2192 DNA (2,382 rows from 2,143 shared specimen IDs: MCC 0.02, 6.72% accuracy) fall to the total read-count floor (0.01).",
     "func": "plot_layer1_plain_english",
     "table_func": "",
-    "sha256": "9acbb76f46acb77b81e345e85a0b22f0c47f14f9cc6297e80ceaef8847908760",
-    "width": 2556,
-    "height": 1054
+    "sha256": "188f714961f2a09ebc30a1a99d19830d3a191cd7eb3f9eb872238114a1fa9308",
+    "width": 2344,
+    "height": 1144
   },
   {
     "layer": 2,
     "filename": "fig2_layer2_leakage_and_batch.png",
-    "title": "Figure 2 \u00b7 Supervised Voom-SNM Target Leakage & Technical Batch Dominance",
-    "caption": "Left: In-fold Voom values at exact raw-zero cells alone beat true binary presence/absence, and 3 synthetic spike-ins score MCC 0.468 even within a single center (UNC). Right: Technical batch Adjusted R\u00b2 exceeds cancer type for 78.8% of genera in WGS (6 centers vs. 24 cancers) and 92.2% overall (18 batches vs. 32 cancers).",
+    "title": "Figure 2 \u00b7 Supervised Voom-SNM Leakage & Marginal Technical Batch Variance",
+    "caption": "Left: Median-masked Voom values at raw-zero cells (which still retain where detections occurred) exceed raw binary presence/absence (+0.210 on SHOGUN, +0.103 on Kraken-Full), and 3 synthetic spike-ins score MCC 0.468 even within a single sequencing center (UNC). Right: Median one-way ANOVA adjusted R\u00b2 for marginal batch vs. cancer type (0.279 vs. 0.159 in WGS across 6 center levels / 5 df vs. 24 cancer levels / 23 df; 0.351 vs. 0.101 overall across 18 center-assay-platform levels / 17 df vs. 32 cancer levels / 31 df). Ordinary one-way R\u00b2 is higher for batch in 78.8% (1,543/1,958) of WGS genera and 92.2% (1,837/1,993) overall (adjusted R\u00b2 wins: 84.8% and 94.4%).",
     "func": "plot_layer2_leakage_and_batch",
     "table_func": "",
-    "sha256": "c2b5e9bc678de291b946ac0c7cc9a2d2caa99271092d849d7292a0122c8fa98f",
-    "width": 2854,
-    "height": 1174
+    "sha256": "9c81be77fb4ea0f381aa052ffb8e069df90dcdfb9fa5b3d60d209041f199af1d",
+    "width": 2340,
+    "height": 1234
   },
   {
     "layer": 2,
@@ -28,9 +28,9 @@
     "caption": "In-distribution WGS CV (MCC 0.67\u20130.76) collapses to near-zero under patient-disjoint WGS LOCO and same-patient/same-specimen RNA \u2192 WGS across Kraken-Raw, Kraken-Voom All-Putative, and SHOGUN-Voom.",
     "func": "plot_layer2_transfer_collapse",
     "table_func": "",
-    "sha256": "ed4c4ed8184251945f6dc99f159413e2c3e1a6f1da4a890567f650254ce74d58",
-    "width": 2554,
-    "height": 1054
+    "sha256": "8cbcc4d2463bf88c8657096ba3279c5e4c226eaa4ebae160dc26890398e205a5",
+    "width": 2284,
+    "height": 1174
   },
   {
     "layer": 3,
@@ -39,8 +39,8 @@
     "caption": "Left: Held-out center MCC collapses across every major TCGA WGS center (Harvard, Broad, WashU, MD Anderson IACS, Baylor); note that MD Anderson RPPA (marked *) is a tiny 11-sample, 5-cancer subset. Right: Known pathogens (Fusobacterium \u03c1=+0.811, HPV \u03c1=+0.506) replicate across paired RNA-Seq & WGS while the 1,351 non-zero raw genera have a median of +0.0033 (55 genera are all-zero in HNSC).",
     "func": "plot_layer3_technical_diagnostics",
     "table_func": "table_decontamination_tiers",
-    "sha256": "8f84343a3e554f51bf41fb0075710318d5e815c89151466b40de8290ba7c77f0",
-    "width": 2856,
-    "height": 1174
+    "sha256": "3ea87b7d7d559716e65b213e72f9a9140ec86c90d3c50545cc2ae114fbd55499",
+    "width": 2381,
+    "height": 1264
   }
 ]

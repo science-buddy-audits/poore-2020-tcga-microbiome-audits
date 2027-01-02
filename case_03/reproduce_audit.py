@@ -339,7 +339,7 @@ def audit_luad_cox_survival(
     data_dir: Path | None = None,
     _tables: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Audit TCGA-LUAD 297-immune-gene Cox survival model in-sample vs 5-fold OOF cross-validation."""
+    """Audit independently constructed TCGA-LUAD 297-immune-gene proxy Cox survival model (in-sample vs 5-fold OOF CV)."""
     t = _tables if _tables is not None else _load_core_tables(data_dir)
     metrics, _ = _compute_cox_survival_internal(t)
     return metrics
@@ -350,7 +350,7 @@ def audit_beta_diversity_and_shannon(
     _tables: dict[str, Any] | None = None,
     _oof_map: dict[str, bool] | None = None,
 ) -> dict[str, Any]:
-    """Audit N=491 Bray-Curtis PERMANOVA (TSS vs OS) and OOF risk-group Shannon alpha diversity."""
+    """Audit N=491 Bray-Curtis PERMANOVA (TSS vs binary OS status) and N=490 scored OOF risk-group Shannon diversity."""
     t = _tables if _tables is not None else _load_core_tables(data_dir)
     common = t["common"]
     luad_rna_c = t["luad_rna_c"]
@@ -363,9 +363,6 @@ def audit_beta_diversity_and_shannon(
 
     n_c = len(common)
     rng = np.random.default_rng(42)
-    # Advance rng identically or use dedicated seed? Note: original script ran 1000 half-split perms first on rng(42),
-    # then PERMANOVA on the same rng! Wait: let's check if seed=42 directly gives exact same rounded p-values or if
-    # we should use seed=42 directly and verify exact values.
     D_bc = squareform(pdist(rel.values, metric="braycurtis"))
     D_bc = np.nan_to_num(D_bc, nan=0.0)
     H_c = np.eye(n_c) - np.ones((n_c, n_c)) / n_c
@@ -389,18 +386,40 @@ def audit_beta_diversity_and_shannon(
     tss_bc_r2, tss_bc_p = _permanova_r2_p(luad_rna_c["tissue_source_site_label"].values)
     os_bc_r2, os_bc_p = _permanova_r2_p(surv.loc[common, "OS"].astype(int).values)
 
-    shannon_vals = np.array([float(-(row[row > 0] * np.log(row[row > 0])).sum()) for row in rel.values])
-    risk_flags = np.array([bool(oof_map.get(p, False)) for p in common])
-    _, p_sh = mannwhitneyu(shannon_vals[risk_flags], shannon_vals[~risk_flags], alternative="two-sided")
+    shannon_by_patient = {
+        p: float(-(row[row > 0] * np.log(row[row > 0])).sum())
+        for p, row in zip(common, rel.values)
+    }
+    scored_patients = [p for p in common if p in oof_map]
+    missing_oof_patients = [p for p in common if p not in oof_map]
+    if len(missing_oof_patients) != 1:
+        raise AssertionError(f"Expected 1 diversity patient missing OOF risk score, found {len(missing_oof_patients)}")
+
+    shannon_vals = np.array([shannon_by_patient[p] for p in scored_patients], dtype=float)
+    risk_flags = np.array([bool(oof_map[p]) for p in scored_patients], dtype=bool)
+    shannon_high_n = int(risk_flags.sum())
+    shannon_low_n = int((~risk_flags).sum())
+    if len(scored_patients) != 490 or shannon_high_n != 242 or shannon_low_n != 248:
+        raise AssertionError(
+            f"Unexpected scored Shannon group counts: scored={len(scored_patients)}, "
+            f"high={shannon_high_n}, low={shannon_low_n}"
+        )
+
+    u_sh, p_sh = mannwhitneyu(shannon_vals[risk_flags], shannon_vals[~risk_flags], alternative="two-sided")
 
     return {
         "permanova_tss_r2": tss_bc_r2,
         "permanova_tss_p": tss_bc_p,
         "permanova_os_r2": os_bc_r2,
         "permanova_os_p": os_bc_p,
+        "shannon_scored_n": int(len(scored_patients)),
+        "shannon_missing_oof_n": int(len(missing_oof_patients)),
+        "shannon_high_n": shannon_high_n,
+        "shannon_low_n": shannon_low_n,
+        "shannon_mwu_u": round(float(u_sh), 1),
         "high_risk_median_shannon": round(float(np.median(shannon_vals[risk_flags])), 4),
         "low_risk_median_shannon": round(float(np.median(shannon_vals[~risk_flags])), 4),
-        "shannon_mwu_p": round(float(p_sh), 4),
+        "shannon_mwu_p": round(float(p_sh), 6),
     }
 
 
@@ -438,14 +457,19 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
             "luad_paired_rna_wgs_cibersort": {
                 "eligible_n": int(m_cib["paired_luad_rna_wgs_cibersort_n"]),
                 "evaluated_n": int(m_cib["paired_luad_rna_wgs_cibersort_n"]),
-                "note": "Same-patient TCGA-LUAD primary tumors with both RNA-Seq and WGS DNA Kraken profiles plus CIBERSORT immune fractions.",
+                "note": "TCGA-LUAD primary tumors joined across RNA-Seq, WGS DNA, and CIBERSORT via GDC case_uuid (distinct RNA/WGS aliquots; 136 of these 138 patients overlap the 491-patient RNA+CIBERSORT+OS cohort).",
             },
             "luad_rnaseq_cox_survival": {
                 "eligible_n": cox_n,
                 "evaluated_n": cox_n,
                 "events": cox_events,
                 "non_events": cox_n - cox_events,
-                "note": "TCGA-LUAD primary tumor patients with UCSC Xena HiSeqV2 RNA-Seq expression and OS.time > 0 evaluated in 297-immune-gene Cox survival model.",
+                "note": "TCGA-LUAD primary tumor patients with UCSC Xena HiSeqV2 RNA-Seq expression and OS.time > 0 evaluated in an independently constructed 297-gene immune-prefix proxy Cox model (gene-name prefix + SD > 0.1 + top 297 variances, standardized before splitting; outcome screening and Cox fitting inside 5-fold CV; published study used CellMarker 2.0 on 478 patients).",
+            },
+            "luad_shannon_scored": {
+                "eligible_n": cib_n,
+                "evaluated_n": int(m_div["shannon_scored_n"]),
+                "note": f"Explicit intersection of the {cib_n} diversity records with scored patients from the 502-patient proxy Cox model ({int(m_div['shannon_missing_oof_n'])} patient lacked expression-based risk assignment and is excluded; high_risk={int(m_div['shannon_high_n'])}, low_risk={int(m_div['shannon_low_n'])}; PERMANOVA retains N={cib_n}).",
             },
             "poore_headline_genera_tiers": {
                 "eligible_n": 9,
@@ -458,14 +482,14 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
             "n_splits": 5,
             "n_permutations": 1000,
             "alpha": 0.05,
-            "estimator": "Spearman rank correlation + BH-FDR, OLS rank-residualized partial Spearman (TSS + log1p reads), CoxPHFitter (univariate pen=0.01, multivariate pen=0.1, 5-fold KFold CV), Bray-Curtis PERMANOVA (499 perms), Mann-Whitney U",
-            "notes": "All random number generators seeded at 42 (KFold random_state=42, numpy default_rng(42) for 1,000 half-split network permutations and 499 PERMANOVA permutations).",
+            "estimator": "Spearman rank correlation + BH-FDR (1,100 pairs), approximate OLS rank-residualized partial Spearman (31 sites as 30 dummy columns + intercept + log1p bacterial reads, unadjusted correlation df before BH), proxy CoxPHFitter (pre-split prefix/SD>0.1/top-297 variance + standardization; within-fold univariate pen=0.01 + multivariate pen=0.1, 5-fold KFold CV), Bray-Curtis PERMANOVA (499 perms, TSS and binary OS status), Mann-Whitney U (N=490 scored)",
+            "notes": "All random number generators seeded at 42 (KFold random_state=42, numpy default_rng(42) for 1,000 random 245-vs-245 half-split permutations and 499 PERMANOVA permutations).",
         },
         "sensitivity_checks": [
             {
                 "check_id": "S1_LACHNO_M1_RNA_VS_WGS",
                 "label": "Lachnoclostridium x M1 macrophages: Paired RNA-Seq vs matched WGS DNA (n=138)",
-                "assumption_changed": "Evaluate the exact same 138 TCGA-LUAD tumors using WGS DNA Kraken relative abundance instead of RNA-Seq Kraken",
+                "assumption_changed": "Evaluate the 138 matched TCGA-LUAD patients (distinct RNA/WGS aliquots) using WGS DNA Kraken relative abundance instead of RNA-Seq Kraken",
                 "baseline_value": m_cib["lachnoclostridium_m1_paired_rna_rho"],
                 "perturbed_value": m_cib["lachnoclostridium_m1_paired_wgs_rho"],
                 "delta": round(m_cib["lachnoclostridium_m1_paired_wgs_rho"] - m_cib["lachnoclostridium_m1_paired_rna_rho"], 6),
@@ -475,12 +499,12 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value_metric_key": "lachnoclostridium_m1_paired_wgs_p",
                 "n_evaluated": int(m_cib["paired_luad_rna_wgs_cibersort_n"]),
                 "direction_preserved": False,
-                "note": "Flagship RNA-Seq correlation (+0.3065, p=2.56e-4) collapses to null (+0.0012, p=0.9891) in paired WGS DNA of the exact same tumors.",
+                "note": "Flagship RNA-Seq correlation (+0.3065, p=2.56e-4) is near zero (+0.0012, p=0.9891) in paired WGS DNA of the 138 matched patients (no direct assay-difference test performed; does not prove bacterial absence).",
             },
             {
                 "check_id": "S2_CIBERSORT_EDGES_TSS_DEPTH_CONTROL",
-                "label": "CIBERSORT microbe-immune edges (BH-FDR < 0.05): Raw vs TSS + depth partial Spearman",
-                "assumption_changed": "Rank-residualize both microbial relative abundances and CIBERSORT fractions on 31 Tissue Source Sites and log1p(total bacterial reads)",
+                "label": "CIBERSORT microbe-immune edges (BH-FDR < 0.05): Raw vs approximate TSS + depth partial Spearman",
+                "assumption_changed": "Rank-residualize microbial relative abundances and CIBERSORT fractions on 31 Tissue Source Sites (30 dummy columns + intercept) and log1p(total bacterial reads), then apply Spearman with approximate unadjusted df before BH across 1,100 pairs",
                 "baseline_value": float(m_cib["raw_fdr_lt_005_edges"]),
                 "perturbed_value": float(m_cib["partial_tss_reads_fdr_lt_005_edges"]),
                 "delta": round(float(m_cib["partial_tss_reads_fdr_lt_005_edges"]) - float(m_cib["raw_fdr_lt_005_edges"]), 6),
@@ -489,7 +513,7 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value": None,
                 "n_evaluated": cib_n,
                 "direction_preserved": True,
-                "note": "Significant FDR < 0.05 edges drop by 59.6% (from 57 to 23) after adjusting for Tissue Source Site and bacterial read depth.",
+                "note": "Approximate BH-FDR < 0.05 discoveries drop from 57 to 23 (59.6% reduction) after rank-residual adjustment for 31 Tissue Source Sites (30 dummies + intercept) and log1p bacterial read depth.",
             },
             {
                 "check_id": "S3_DECONTAMINATION_HEADLINE_ATTRITION",
@@ -503,12 +527,12 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value": None,
                 "n_evaluated": 9,
                 "direction_preserved": False,
-                "note": "5 of 9 headline genera (Pseudomonas, Acinetobacter, Paenibacillus, Streptococcus, Escherichia) are removed by All-Putative and Plate-Center filters; 0/9 survive Most-Stringent.",
+                "note": "5 of 9 headline genera (Pseudomonas, Acinetobacter, Paenibacillus, Streptococcus, Escherichia) are flagged as candidate contaminants and removed by All-Putative and Plate-Center filters (9/9, 9/9, 8/9, 4/9, 4/9, 0/9 across tiers).",
             },
             {
                 "check_id": "S4_COX_INSAMPLE_VS_OOF_CV",
-                "label": "TCGA-LUAD 297-immune-gene Cox C-index: In-sample vs leak-free 5-fold OOF CV",
-                "assumption_changed": "Perform univariate gene screening and multivariate Cox fitting strictly inside 5-fold CV training splits",
+                "label": "Independently constructed 297-immune-gene proxy Cox C-index: In-sample vs within-fold 5-fold OOF CV",
+                "assumption_changed": "Perform univariate gene screening and multivariate Cox fitting inside 5-fold CV training splits (gene-name prefix/SD>0.1/top-297 variance selection and standardization occur before splitting)",
                 "baseline_value": m_cox["in_sample_c_index"],
                 "perturbed_value": m_cox["oof_5fold_cv_c_index"],
                 "delta": round(m_cox["oof_5fold_cv_c_index"] - m_cox["in_sample_c_index"], 6),
@@ -517,12 +541,12 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value": None,
                 "n_evaluated": cox_n,
                 "direction_preserved": True,
-                "note": "In-sample C-index (0.7853) is inflated by +0.1275 relative to leak-free 5-fold OOF CV (0.6578), though genuine out-of-sample host-immune survival separation remains (log-rank p=1.85e-7).",
+                "note": "For this independently constructed proxy model (502 patients, 182 deaths), in-sample C-index (0.7853) exceeds internal 5-fold OOF CV (0.6578) by +0.1275; median-split OOF risk-group separation gives log-rank p=1.85e-7.",
             },
             {
                 "check_id": "S5_PERMANOVA_TSS_VS_OS",
-                "label": "Bray-Curtis beta-diversity PERMANOVA R2: Hospital TSS vs Overall Survival (n=491)",
-                "assumption_changed": "Compare variance explained by patient overall survival status against Tissue Source Site batch",
+                "label": "Bray-Curtis beta-diversity PERMANOVA R2: Hospital TSS vs binary death status (n=491)",
+                "assumption_changed": "Compare Bray-Curtis variance associated with binary overall survival status (without follow-up time adjustment) against Tissue Source Site (499 permutations)",
                 "baseline_value": m_div["permanova_tss_r2"],
                 "perturbed_value": m_div["permanova_os_r2"],
                 "delta": round(m_div["permanova_os_r2"] - m_div["permanova_tss_r2"], 6),
@@ -532,7 +556,7 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value_metric_key": "permanova_os_p",
                 "n_evaluated": cib_n,
                 "direction_preserved": False,
-                "note": "Hospital Tissue Source Site explains 12.59% of Bray-Curtis variance (p=0.002) versus 0.25% for overall survival (non-significant).",
+                "note": "Hospital Tissue Source Site accounts for 12.59% of Bray-Curtis variance (p=0.002) versus 0.25% for binary death status (p=0.250, 499 permutations; observational association without causal site attribution or survival-effect exclusion).",
             },
         ],
         "paired_trials": {},

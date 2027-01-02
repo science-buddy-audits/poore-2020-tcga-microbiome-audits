@@ -2,23 +2,23 @@
   {
     "layer": 1,
     "filename": "fig1_layer1_plain_english.png",
-    "title": "Figure 1 \u00b7 Plain-English Summary: Oral Signals Hold; Non-Oral Pathways Collapse",
-    "caption": "All 12 oral-tumor host gene correlations survive HPV and lab-center adjustment (100%), while 95%\u201397% of highlighted non-oral pathway genes disappear once HPV and lab batch are controlled.",
+    "title": "Figure 1 \u00b7 Plain-English Summary: Oral Host Gene Hits Hold; Non-Oral Hits Drop",
+    "caption": "Across 314 oral and 205 non-oral RNA-sequenced tumors, all 12/12 oral-tumor host gene hits pass BH q < 0.05 and expected-direction |r| > 0.15 after CLR transformation and adjustment for HPV load, molecular HPV status, total bacterial burden, and hospital site (no explicit sequencing-center term), whereas non-oral gene hits drop from 55/56 to 3/56 (positive) and from 95/97 to 3/97 under CLR (10/97 under Voom).",
     "func": "plot_layer1_plain_english",
     "table_func": "",
-    "sha256": "cd21e9ed09955a41e333455dbeff31215df2f148bff65f7ace5aab81caa8d8f5",
-    "width": 2434,
-    "height": 1085
+    "sha256": "da7261a768f242f3dea9e57fedceef7d80c50b03a5856b3861645adacd8eac66",
+    "width": 2254,
+    "height": 1115
   },
   {
     "layer": 2,
     "filename": "fig2_layer2_oral_vs_nonoral_collapse.png",
-    "title": "Figure 2 \u00b7 Adjusted Oral vs. Non-Oral Microbial Effects & Pathway FDR Collapse",
-    "caption": "Four oral anaerobes replicate across RNA-Seq and deduplicated WGS after CLR+HPV+center adjustment, while Clostridium (HPV r=0.775) and Pseudoalteromonas (center R\u00b2=0.426) collapse alongside non-oral host pathways.",
+    "title": "Figure 2 \u00b7 Adjusted Microbial CLR Contrasts (N=519 / 172) & Host Gene Hits (N=314 / 205)",
+    "caption": "Panel A plots patient-clustered CLR+HPV+Center+TSS contrasts for RNA-Seq (N=519) and full WGS (N=172; deduplicated WGS N=157 similarly retains 4/4 oral genera, max p=0.0368, and Pseudoalteromonas \u03b2=\u22120.105, p=0.022). WGS Clostridium attenuates (p=0.156), while Pseudoalteromonas retains a modest negative CLR contrast (RNA p=0.0063, WGS p=0.0116) but disappears on WGS log-relative abundance (p=0.838) and Voom (p=0.234). Panel B shows host gene hits (q < 0.05, |r| > 0.15) adjusted for HPV load, molecular HPV status, bacterial burden, and TSS (no explicit center term).",
     "func": "plot_layer2_oral_vs_nonoral_collapse",
     "table_func": "",
-    "sha256": "659f9d1825ac9c35fdf8812c8777fdbb7c3da976ec7bf5bd0ea8b61bf56feb17",
-    "width": 2854,
-    "height": 1174
+    "sha256": "faf0dc664b1757d99e22d1665c3596596476868bdfe6f404e26e99c29793d05a",
+    "width": 2335,
+    "height": 1264
   }
 ]

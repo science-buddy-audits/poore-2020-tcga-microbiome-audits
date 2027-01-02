@@ -2,34 +2,34 @@
   {
     "layer": 1,
     "filename": "fig1_layer1_plain_english.png",
-    "title": "Figure 1 \u00b7 Plain-English Summary: Leakage Inflation & Real-World Collapse",
-    "caption": "Chen et al.'s #1 SHOGUN model drops from 0.89 to 0.56 once pre-CV oversampling is removed; empty raw-zero cells alone score 0.77, while held-out hospitals (0.07) and same-patient RNA \u2192 DNA (0.03) collapse near the read-count floor (0.01).",
+    "title": "Figure 1 \u00b7 Plain-English Summary: Independent Refit, Nonzero-Masked Voom & Collapse",
+    "caption": "Chance-corrected classification scores (MCC: 0 = chance, <0 possible, 1 = perfect). Chen et al.'s #1 SHOGUN model drops from 0.89 to 0.56 (\u221237% relative MCC) under our independent patient-grouped 5-NN fit without oversampling; replacing nonzero positions with training-fold medians while retaining SHOGUN-Voom values at the 85.9% raw-zero positions in top-277 scores 0.77 (vs. 0.56 raw binary presence, which preserves the detection pattern), while patient-disjoint held-out WGS centers (0.02) and same-patient RNA \u2192 DNA (0.03) fall near the UNC read-count floor (0.01).",
     "func": "plot_layer1_plain_english",
     "table_func": "",
-    "sha256": "aaf3b7ab85dc167013bbc09dc9dab5c29e6035c8dc6a68ffe790c3dbfbf0cb6c",
-    "width": 2453,
-    "height": 1024
+    "sha256": "4f7777fc16853b7d18bb1e0875245fda52d28d0ef389c8f57eda44f13fb1f551",
+    "width": 2376,
+    "height": 1174
   },
   {
     "layer": 2,
     "filename": "fig2_layer2_smote_and_zero_leakage.png",
-    "title": "Figure 2 \u00b7 Pre-CV SMOTE Inflation & SHOGUN-Voom Raw-Zero Leakage",
-    "caption": "Left: Leak-free 3-fold GroupCase CV drops Table 2 kNN by \u22120.441 (Kraken-Raw) and \u22120.327 (SHOGUN-Voom), reversing SHOGUN's winning algorithm. Right: Voom values at exact raw-zero cells (85.9% of cells) score MCC 0.774 vs. 0.558 for raw binary presence.",
+    "title": "Figure 2 \u00b7 Independent Alternative Fit & Nonzero-Masked Voom vs. Binary Presence",
+    "caption": "Left: Independent unshuffled 3-fold patient-grouped CV without oversampling lowers Table 2 kNN MCC by \u22120.441 (Kraken-Raw) and \u22120.327 (SHOGUN-Voom, trailing RF). Right: Replacing nonzero positions with training-fold medians in both partitions while retaining SHOGUN-Voom values at raw-zero positions (85.9% of top-277; 97.3% full table; detection pattern preserved) scores MCC 0.773 (78.6% ACC) vs. 0.558 for raw binary presence (+0.214).",
     "func": "plot_layer2_smote_and_zero_leakage",
     "table_func": "",
-    "sha256": "0545aa5ac4db4e74c2ba8a0535e4ba62b37e168284ca34841593c4341225d703",
-    "width": 2854,
-    "height": 1174
+    "sha256": "643475f25936d19fe13cc47aa7ba7ecdd8e55f4ec73f86dc6f2c14e07810425a",
+    "width": 2354,
+    "height": 1234
   },
   {
     "layer": 3,
     "filename": "fig3_layer3_transfer_collapse.png",
-    "title": "Figure 3 \u00b7 Cross-Center (WGS LOCO) & Cross-Assay Transfer Across All 3 Matrices",
-    "caption": "Both Kraken-Raw (Table S1) and SHOGUN-Voom / SHOGUN-Raw (Table S2) collapse from in-distribution MCC 0.74\u20130.82 to near-chance across held-out WGS centers and across RNA-Seq vs. WGS of the exact same patients.",
+    "title": "Figure 3 \u00b7 Patient-Disjoint Cross-Center (WGS LOCO) & Cross-Assay Transfer",
+    "caption": "Both Kraken-Raw (Table S1) and SHOGUN-Voom / SHOGUN-Raw (Table S2) collapse from pooled GroupCase CV (MCC 0.74\u20130.82) to near-chance across patient-disjoint held-out WGS centers (24 WGS cancer types; RF MCC 0.010, 0.016, 0.055) and across RNA-Seq vs. WGS of the same patients (4,473 rows / 1,979 people Kraken; 2,976 rows / 1,381 people SHOGUN).",
     "func": "plot_layer3_transfer_collapse",
     "table_func": "",
-    "sha256": "6645540cf0a00fb452d476cd81ab3e86504f382f26c94f386b7b6f87ccdf3f9e",
-    "width": 2494,
-    "height": 1054
+    "sha256": "dae1a52d8078198db1a3b6dc5ba6b71b6349bebaf48e3d9b67f8f4355e6bfa69",
+    "width": 2284,
+    "height": 1174
   }
 ]

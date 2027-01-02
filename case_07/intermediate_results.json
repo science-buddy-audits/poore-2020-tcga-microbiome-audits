@@ -70,7 +70,7 @@
     },
     {
       "check_id": "S3_DFI3Y_OS_PUB19_INSAMPLE_VS_OOF",
-      "label": "LUSC DFI-3yr OS 4-year KM AUC (pub19): In-sample vs leak-free 5-fold OOF",
+      "label": "LUSC DFI-3yr OS 4-year KM AUC (pub19): In-sample vs 5-fold OOF",
       "assumption_changed": "Evaluate 19 available 34RMSig features out-of-fold with in-fold standardization",
       "baseline_value": 0.761778,
       "perturbed_value": 0.527758,
@@ -95,7 +95,7 @@
       "p_value": null,
       "n_evaluated": 104,
       "direction_preserved": false,
-      "note": "34 pure Gaussian noise variables achieve 0.857492 in-sample (median optimal log-rank p=6.82e-13) and collapse to 0.444934 OOF."
+      "note": "34 pure Gaussian noise variables achieve 0.857492 in-sample (median exploratory optimal log-rank p=6.82e-13) and fall to 0.444934 OOF."
     },
     {
       "check_id": "S5_DFI3Y_MANTEL_RAW_VS_CLEAN",
@@ -110,7 +110,7 @@
       "p_value_metric_key": "dfi3y_mantel_clean_p",
       "n_evaluated": 105,
       "direction_preserved": false,
-      "note": "Host-microbe Mantel coupling is null in Raw (r=0.0461, p=0.231), Voom-Full (r=0.0147, p=0.413), and Clean (r=-0.0119, p=0.587)."
+      "note": "No significant host-microbe Mantel coupling detected in Raw (r=0.0461, p=0.231), Voom-Full (r=0.0147, p=0.413), or Clean (r=-0.0119, p=0.587)."
     }
   ],
   "paired_trials": {}

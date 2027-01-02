@@ -776,7 +776,7 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
             },
             {
                 "check_id": "S3_DFI3Y_OS_PUB19_INSAMPLE_VS_OOF",
-                "label": "LUSC DFI-3yr OS 4-year KM AUC (pub19): In-sample vs leak-free 5-fold OOF",
+                "label": "LUSC DFI-3yr OS 4-year KM AUC (pub19): In-sample vs 5-fold OOF",
                 "assumption_changed": "Evaluate 19 available 34RMSig features out-of-fold with in-fold standardization",
                 "baseline_value": m2["dfi3y_cox_os_pub19_insample_4yr_km_auc"],
                 "perturbed_value": m2["dfi3y_cox_os_pub19_oof_4yr_km_auc"],
@@ -801,7 +801,7 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value": None,
                 "n_evaluated": m2["dfi3y_cox_os_n"],
                 "direction_preserved": False,
-                "note": "34 pure Gaussian noise variables achieve 0.857492 in-sample (median optimal log-rank p=6.82e-13) and collapse to 0.444934 OOF.",
+                "note": "34 pure Gaussian noise variables achieve 0.857492 in-sample (median exploratory optimal log-rank p=6.82e-13) and fall to 0.444934 OOF.",
             },
             {
                 "check_id": "S5_DFI3Y_MANTEL_RAW_VS_CLEAN",
@@ -816,7 +816,7 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value_metric_key": "dfi3y_mantel_clean_p",
                 "n_evaluated": m2["dfi3y_n"],
                 "direction_preserved": False,
-                "note": "Host-microbe Mantel coupling is null in Raw (r=0.0461, p=0.231), Voom-Full (r=0.0147, p=0.413), and Clean (r=-0.0119, p=0.587).",
+                "note": "No significant host-microbe Mantel coupling detected in Raw (r=0.0461, p=0.231), Voom-Full (r=0.0147, p=0.413), or Clean (r=-0.0119, p=0.587).",
             },
         ],
         "paired_trials": {},

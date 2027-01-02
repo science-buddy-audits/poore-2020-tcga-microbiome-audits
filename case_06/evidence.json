@@ -13,8 +13,8 @@
     "final_verdict": "INVALIDATED",
     "badge_label": "INVALIDATED",
     "mixed_evidence": false,
-    "combination_rule": "Study-level verdict is INVALIDATED because all four primary claims fail independent audit on the exact 109-sample NSCLC cohort (98 unique patients, 32 deaths): leak-free 5x5 patient-grouped nested CV collapses below chance (C1: INVALIDATED, OOF C=0.472827), 0/1,553 genera pass BH-FDR < 0.05 and a 100-permutation random survival null outperforms the real data (C2: INVALIDATED, median null C=0.886354 vs observed 0.877622, p=0.603960), the 14 MAPS genera are enriched for sparse/contaminant taxa (C3: INVALIDATED, 5/14 Plate-Center retention, p=0.000125), and matched tumor RNA-Seq/CIBERSORT checks yield 0 DEGs (C4: INVALIDATED).",
-    "rationale": "On the exact 109/109 Table S4 NSCLC blood cohort (98 unique patients, 32 OS events), all 14 published MAPS coefficients reproduce to machine precision (max abs diff 1.42e-14) from a single unpenalized 36-genus Cox fit (0.89 events per variable). However, 0/1,553 genera pass BH-FDR < 0.05 (min FDR=0.668901; 36 nominal hits vs 77.65 expected under null), 100 random patient-level survival shuffles through the same pipeline beat the real data (median C=0.886354 vs 0.877622, empirical p=0.603960; 100% hit log-rank p<0.001), and strict 5x5 patient-grouped nested CV collapses below chance across all three leak-free protocols (author C=0.472827, exact p<0.05 C=0.461638, Ridge top-50 C=0.409391; Clinical+OOF C=0.762837 vs Clinical-only 0.754246, p=0.438906). In addition, 5/11 duplicated patients receive opposite risk calls, 6/14 MAPS genera are >=50% exact zeros in raw Kraken counts, only 5/14 survive Plate-Center filtering (p=0.000125), and matched tumor RNA-Seq (N=97) yields 0 DEGs at FDR < 0.05."
+    "combination_rule": "Study-level verdict is INVALIDATED because all four primary claims fail independent audit on the 109-aliquot NSCLC cohort (98 unique patients: 80 LUAD, 18 LUSC; 28 unique patient deaths / 32 OS event rows): leak-free 5x5 patient-grouped nested CV refits drop to below-0.50 point estimates (C1: INVALIDATED, audit <=36->14 OOF C=0.472827), 0/1,553 microbial groups pass BH-FDR < 0.05 and 60/100 shuffled stress-test runs match or exceed the observed in-sample C (C2: INVALIDATED, stress-test median C=0.886354 vs observed 0.877622), only 5/14 MAPS microbial groups survive Plate-Center filtering alongside 6/14 >=50% raw zeros and 5/11 discordant duplicate patients (C3: INVALIDATED, p=0.000125), and matched tumor RNA-Seq/CIBERSORT proxy checks yield 0 BH-FDR discoveries (C4: INVALIDATED).",
+    "rationale": "On the 109 Table S4 NSCLC blood aliquots (98 unique patients: 80 LUAD, 18 LUSC; 32 OS event rows and 77 censored rows corresponding to 28 unique patient deaths, 70 unique censored patients, and 4 deaths counted twice), all 14 published MAPS coefficients are recovered from an unpenalized 36-variable Cox fit (max score diff 1.42e-14; row EPV 32/36=0.888889, unique-event ratio 28/36=0.777778). However, 0/1,553 microbial groups pass BH-FDR < 0.05 (min q=0.668901; 36 nominal hits vs 77.65 expected under null), a 100-permutation modified stress test (patient-level survival shuffles, score-test screen <=36, penalties 0.1/0.05, top-14 refit) reaches median in-sample C=0.886354 with 60/100 >= observed 0.877622 (plus-one tail fraction 61/101=0.603960; 100/100 optimized maxstat log-rank p<0.001), and 5x5 patient-grouped nested CV refits drop to below-0.50 point estimates across all three leak-free protocols (audit <=36->14 C=0.472827, p<0.05 refit C=0.461638, Ridge top-50 C=0.409391; pooled-row Clinical+OOF C=0.762837 vs Clinical-only 0.754246, median p=0.438906). In addition, 5/11 duplicated patients disagree at the optimized threshold (first-aliquot descriptive C=0.896835), 6/14 MAPS microbial groups are >=50% exact zeros in raw Kraken counts, only 5/14 survive Plate-Center filtering (p=0.000125; 1/14 Most-Stringent), and matched tumor RNA-Seq/CIBERSORT proxy checks (N=97) yield 0 BH-FDR discoveries (min q=0.241435)."
   },
   "inputs": [
     {
@@ -165,7 +165,7 @@
       "claim_id": "C1_MAPS_PROGNOSIS_OVERFIT",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "Under strict 5x5 patient-grouped nested cross-validation on the exact 109 NSCLC blood aliquots (98 unique patients, 32 deaths), the author MAPS pipeline collapses from in-sample C=0.877622 to out-of-fold C=0.472827 (exact p<0.05 C=0.461638, Ridge top-50 C=0.409391), below chance.",
+      "headline_statement": "Under 5x5 patient-grouped nested cross-validation on the 109 NSCLC blood aliquots (98 unique patients: 80 LUAD, 18 LUSC; 28 unique deaths / 32 event rows), leak-free audit refits drop from in-sample C=0.877622 (first-aliquot C=0.896835) to below-0.50 out-of-fold point estimates: audit <=36->14 C=0.472827, p<0.05 refit C=0.461638, and Ridge top-50 C=0.409391.",
       "paper_claim": "A 14-genus circulating microbiome risk score (MAPS) derived from 109 TCGA NSCLC blood samples predicts 1-, 3-, and 5-year overall survival (AUCs 0.890, 0.920, 0.878) and adds independent prognostic value to clinical covariates.",
       "paper_or_code_location": "Results / Fig. 2E-F & Fig. 3D-E and Table S4 (2_12967_2023_4582_MOESM2_ESM.xlsx)",
       "input_version": {
@@ -205,12 +205,12 @@
         }
       },
       "denominator": {
-        "cohort": "109 TCGA NSCLC blood aliquots (98 unique patients: 80 LUAD + 18 LUSC; 32 OS deaths)",
+        "cohort": "109 TCGA NSCLC blood aliquots (32 OS event rows, 77 censored rows) from 98 unique patients (80 LUAD + 18 LUSC; 28 unique patient deaths, 70 unique censored, 4 deaths duplicated)",
         "cohort_accounting_key": "nsclc_blood_aliquots",
         "eligible_n": 109,
         "evaluated_n": 109,
         "events": 32,
-        "exclusions_or_missing": "100% of Table S4 blood aliquots mapped to UCSC Xena LUAD/LUSC OS via GDC UUID and Poore filename barcode."
+        "exclusions_or_missing": "100% of Table S4 blood aliquots mapped to UCSC Xena LUAD/LUSC OS via GDC UUID and Poore filename barcode; 11 LUAD patients appear twice."
       },
       "uncertainty": {
         "estimand": "Mean out-of-fold Harrell C-index across 5 repeats of 5-fold patient-grouped nested CV",
@@ -219,25 +219,26 @@
         "ci_lower": null,
         "ci_upper": null,
         "p_value": null,
-        "p_test": "No formal p-value attached directly to mean OOF C-index; auxiliary median OOF maxstat log-rank p=0.455781 and Clinical+OOF MAPS median Cox p=0.438906.",
-        "paired_split_summary": "Author nested CV C=0.472827 (SD=0.050515; 1y/3y/5y AUC=0.4619/0.4753/0.4886); exact p<0.05 C=0.461638 (SD=0.030087); Ridge top-50 C=0.409391 (SD=0.064938); leaked fixed-14 CV C=0.862637.",
-        "notes": "Clinical-only Cox C=0.754246 vs Clinical+OOF MAPS C=0.762837 (median p=0.438906), confirming zero out-of-sample prognostic gain."
+        "p_test": "No formal p-value attached directly to mean OOF C-index; auxiliary median OOF maxstat log-rank p=0.455781 (does not test C vs 0.50) and pooled-row Clinical+OOF MAPS median Cox p=0.438906.",
+        "paired_split_summary": "Audit <=36->14 nested CV C=0.472827 (SD=0.050515; 1y/3y/5y AUC=0.4619/0.4753/0.4886); p<0.05 refit (penalty 0.0001 with fallbacks) C=0.461638 (SD=0.030087); Ridge top-50 C=0.409391 (SD=0.064938); pre-selected fixed-14 CV C=0.862637.",
+        "notes": "Pooled-row Clinical-only Cox C=0.754246 vs Clinical+OOF MAPS C=0.762837 (median p=0.438906), showing no statistically significant incremental improvement without proving zero gain."
       },
-      "limitations": "Only 98 unique patients (32 OS events) are available across the 109 blood aliquots, yielding 0.89 events per variable in the 36-genus stage-2 fit.",
+      "limitations": "The 109 blood aliquots come from 98 unique patients with 28 unique deaths (32 event rows; 4 deaths duplicated), yielding row-level EPV 0.889 (32/36) / 2.286 (32/14) and unique-event ratios 0.778 (28/36) / 2.000 (28/14). Patient-grouped folds prevent cross-fold duplication, while repeated aliquots still affect within-fold fitting and pooled evaluation.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "While in-sample Table S4 coefficients reproduce to machine precision (max diff 1.42e-14), strict leak-free patient-grouped nested CV collapses below chance (C=0.4616-0.4728) and adds zero clinical gain (p=0.4389).",
+      "verdict_rationale": "While the 14 Table S4 coefficients are recovered from an unpenalized 36-variable fit (max score diff 1.42e-14), leak-free 5x5 patient-grouped nested CV refits drop to below-0.50 point estimates (C=0.4094-0.4728) and show no statistically significant incremental improvement over pooled-row clinical covariates (p=0.4389).",
       "brief_anchors": [
         "0.4728",
         "0.4616",
         "0.8776",
-        "0.8864"
+        "0.8864",
+        "28 unique"
       ]
     },
     {
       "claim_id": "C2_UNIVARIATE_FDR_AND_NULL_PERM",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "Across all 1,553 circulating genera in the Poore Likely-Contaminants-Removed matrix, 0 genera pass BH-FDR < 0.05 (min FDR=0.668901; 36 nominal hits vs 77.65 expected under null), and 100 random survival permutations beat the real data (median C=0.886354 vs 0.877622, empirical p=0.603960).",
+      "headline_statement": "Across all 1,553 circulating microbial groups in the Poore Likely-Contaminants-Removed matrix, 0 pass BH-FDR < 0.05 (min q=0.668901; 36 nominal hits vs 77.65 expected under null), and in a 100-permutation modified stress test 60/100 shuffled runs match or exceed the observed in-sample C (median C=0.886354 vs 0.877622; plus-one tail fraction 61/101=0.603960).",
       "paper_claim": "Univariate and multivariate Cox screening across 1,553 circulating genera identifies genuine prognostic circulating microbial taxa for NSCLC overall survival.",
       "paper_or_code_location": "Results / Fig. 2A-D (1,553-genus univariate Cox screening and two-stage selection)",
       "input_version": {
@@ -283,19 +284,19 @@
         "exclusions_or_missing": "All 1,553 genus-level columns (.g__) evaluated without filtering."
       },
       "uncertainty": {
-        "estimand": "Count of genera surviving BH-FDR < 0.05 across 1,553 univariate Cox regressions",
+        "estimand": "Count of microbial groups surviving BH-FDR < 0.05 across 1,553 univariate Cox regressions",
         "estimate_type": "multiple_testing_screen",
         "interval_type": "bh_fdr_threshold",
         "ci_lower": null,
         "ci_upper": null,
         "p_value": null,
-        "p_test": "Minimum BH-FDR across 1,553 genera is 0.668901; auxiliary 100-permutation patient-level survival null gives empirical p=0.603960 vs observed in-sample C=0.877622.",
-        "paired_split_summary": "36 nominal p<0.05 hits vs 77.65 expected under null; 100-perm null median C=0.886354 (95th pct 0.937187), 100.0% achieve maxstat log-rank p<0.001.",
-        "notes": "Confirms that univariate screening selects noise and two-stage in-sample fitting produces C~0.89 from purely random survival labels."
+        "p_test": "Minimum BH-FDR across 1,553 microbial groups is 0.668901; auxiliary 100-permutation modified stress test gives 60/100 >= observed C=0.877622 (plus-one tail fraction 61/101=0.603960).",
+        "paired_split_summary": "36 nominal p<0.05 hits vs 77.65 expected under null; 100-perm modified stress test median C=0.886354 (95th pct 0.937187), 100/100 achieve optimized maxstat log-rank p<0.001.",
+        "notes": "Modified permutation stress test uses score-test screening (<=36 candidates; 20/100 have <36 eligible, min 18) and penalized refits (0.1/0.05), so 0.603960 is a stress-test tail fraction rather than a calibrated permutation p-value for the exact published procedure."
       },
-      "limitations": "Permutation null uses 100 patient-level survival shuffles with penalized stage-1/stage-2 Cox fits to ensure numerical convergence across random splits.",
+      "limitations": "The 100-permutation stress test uses score-test screening and penalized stage-1/stage-2 Cox refits to ensure numerical convergence, distinguishing it from the exact unpenalized published fit.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "Zero of 1,553 genera survive BH-FDR correction (min FDR=0.6689), fewer nominal hits occur than expected by chance (36 vs 77.65), and random survival permutations outperform the real data (median C=0.8864 vs 0.8776, p=0.604).",
+      "verdict_rationale": "Zero of 1,553 microbial groups survive BH-FDR correction (min q=0.6689), fewer nominal hits occur than expected under the null (36 vs 77.65), and 60/100 shuffled stress-test runs match or exceed the observed in-sample C=0.8776 (median 0.8864).",
       "brief_anchors": [
         "0.6689",
         "1,553",
@@ -363,9 +364,9 @@
         "paired_split_summary": "Most-Stringent retains 1/14 (base rate 0.112965, p=0.5196); 6/14 genera >=50% exact zero raw reads (Andromedalikevirus 93.58%, Kozakia 90.83%); only 3/14 reach p<0.05 in raw log1p Cox.",
         "notes": "5/11 duplicated patients receive opposite high- vs low-risk calls at the optimal cutpoint (4/11 at median)."
       },
-      "limitations": "Decontamination retention depends on Poore et al.'s published contaminant-filtering tiers; raw count sparsity reflects unnormalized Kraken read counts.",
+      "limitations": "Filter retention depends on Poore et al.'s published filtering tiers and raw count sparsity reflects unnormalized Kraken read counts; neither directly establishes laboratory contamination.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "The 14 MAPS genera are significantly depleted under Plate-Center decontamination (5/14 vs 82.6% base rate, p=1.25e-4), 6/14 are >=50% exact zeros in raw Kraken counts, and 5/11 duplicated patients receive opposite risk classifications across their two aliquots.",
+      "verdict_rationale": "Only 5/14 MAPS microbial groups are retained under Plate-Center filtering (vs 82.6% base rate, p=1.25e-4) and 1/14 under Most-Stringent, 6/14 are >=50% exact zeros in raw Kraken counts, and 5/11 duplicated patients receive opposite risk calls across their two aliquots.",
       "brief_anchors": [
         "5 / 14",
         "82.61%",
@@ -430,9 +431,9 @@
         "paired_split_summary": "All transcriptomic and immune-infiltration proxy checks are null at N=97 unique NSCLC tumors.",
         "notes": "Proxy check uses UCSC Xena HiSeqV2 (Welch t-test) and Thorsson 2018 CIBERSORT rather than raw count DESeq2 and xCell."
       },
-      "limitations": "Proxy check uses UCSC Xena HiSeqV2 normalized expression (Welch t-test) and Thorsson 2018 CIBERSORT rather than raw count DESeq2 and xCell.",
+      "limitations": "Proxy check uses UCSC Xena HiSeqV2 normalized expression (Welch t-test) and Thorsson 2018 CIBERSORT rather than raw count DESeq2 and xCell; null proxy tests do not establish absence of immune effects.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "Across 97 matched unique NSCLC primary tumors, high- vs low-MAPS stratification yields zero FDR-significant DEGs (min FDR=0.2414) and null immune-checkpoint and plasma-cell tests.",
+      "verdict_rationale": "Across 97 matched unique NSCLC primary tumors, proxy high- vs low-MAPS comparisons yield zero BH-FDR discoveries (min q=0.2414) and no statistically significant checkpoint or plasma-cell differences.",
       "brief_anchors": [
         "0.2414",
         "0.222",
@@ -443,24 +444,24 @@
   "challenges_and_negative_controls": [
     {
       "challenge_id": "CH1_NULL_PERMUTATION_CEILING",
-      "title": "100-Permutation Cardinality-Matched Random Survival Null (N=109, 98 Patients)",
+      "title": "100-Permutation Modified Stress Test (109 Aliquots, 98 Patients, 28 Unique Deaths)",
       "kind": "negative_control",
-      "selection_rationale": "Tests whether passing purely random patient-level survival permutations through the authors' two-stage screening pipeline reproduces the reported in-sample discrimination.",
+      "selection_rationale": "Stress-tests how much apparent in-sample discrimination arises when patient-level shuffled survival outcomes are passed through a modified two-stage screening and penalized refit pipeline.",
       "analysis_type": "simulation",
       "execution_mode": "simulation",
       "analysis_function": "audit_null_permutation_and_nested_cv",
       "metric_key": "null_perm_median_c_index",
       "observed_value": 0.886354,
-      "expected_benchmark": "Null C-index near 0.50 if pipeline is free of selection-induced overfitting",
+      "expected_benchmark": "In-sample C-index near 0.50 if two-stage in-sample selection were free of overfitting",
       "supports_authors": false,
-      "material_effect_on_interpretation": "100 random survival permutations achieve median C=0.886354 (higher than observed 0.877622, empirical p=0.603960), proving the headline accuracy is a pure overfitting ceiling.",
+      "material_effect_on_interpretation": "In 100 patient-level shuffled runs (score-test screen <=36, penalties 0.1/0.05, top-14 refit), median in-sample C is 0.886354 and 60/100 match or exceed the published 0.877622 (plus-one fraction 61/101=0.603960), demonstrating high in-sample optimism under random labels.",
       "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_06'); import reproduce_audit as ra; print(ra.audit_null_permutation_and_nested_cv()['null_perm_median_c_index'])\""
     },
     {
       "challenge_id": "CH2_EXACT_P05_NESTED_CV",
-      "title": "Leak-Free 5x5 Patient-Grouped Nested CV (Exact p<0.05 Protocol)",
+      "title": "Leak-Free 5x5 Patient-Grouped Nested CV (p<0.05 Refit Protocol)",
       "kind": "sensitivity_challenge",
-      "selection_rationale": "Mirrors the authors' exact unpenalized p<0.05 univariate -> p<0.05 multivariate selection inside 5x5 patient-grouped CV folds.",
+      "selection_rationale": "Confines two-stage p<0.05 univariate -> multivariate selection (starting penalty 0.0001 with fallbacks) inside 5x5 patient-grouped CV folds.",
       "analysis_type": "original_model_reexecution",
       "execution_mode": "original_model_refit",
       "analysis_function": "audit_null_permutation_and_nested_cv",
@@ -468,7 +469,7 @@
       "observed_value": 0.461638,
       "expected_benchmark": "C-index substantially above 0.50 if the signature generalizes out-of-sample",
       "supports_authors": false,
-      "material_effect_on_interpretation": "Out-of-fold C-index falls to 0.461638 (SD=0.030087; median log-rank p=0.487299), confirming zero out-of-sample prognostic signal.",
+      "material_effect_on_interpretation": "Out-of-fold C-index drops to a below-0.50 point estimate of 0.461638 (SD=0.030087; auxiliary median OOF log-rank p=0.487299), showing no evidence of out-of-sample prognostic discrimination.",
       "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_06'); import reproduce_audit as ra; print(ra.audit_null_permutation_and_nested_cv()['cv_exact_p05_c_mean'])\""
     },
     {
@@ -483,20 +484,20 @@
       "observed_value": 0.762837,
       "expected_benchmark": "Statistically significant concordance gain over clinical-only C=0.754246 (p < 0.05)",
       "supports_authors": false,
-      "material_effect_on_interpretation": "Out-of-fold MAPS is non-significant when added to clinical covariates (C=0.762837 vs 0.754246, median p=0.438906).",
+      "material_effect_on_interpretation": "Adding out-of-fold MAPS to the pooled-row clinical model is not statistically significant (C=0.762837 vs 0.754246, median p=0.438906), without establishing zero true gain.",
       "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_06'); import reproduce_audit as ra; print(ra.audit_null_permutation_and_nested_cv()['cv_author_clin_plus_oof_c'])\""
     }
   ],
   "counterevidence_retained": [
     {
       "counterevidence_id": "CE1_EXACT_INSAMPLE_REPRODUCTION",
-      "summary": "All 14 published Table S4 MAPS coefficients reproduce to machine precision (max coef diff = 0.0; MAPS max abs diff = 1.42e-14) from a single unpenalized 36-genus Cox fit on the 109 blood aliquots, matching the paper's reported 1-, 3-, and 5-year AUCs (0.890, 0.920, 0.878).",
+      "summary": "All 14 published Table S4 MAPS coefficients are recovered from an unpenalized 36-variable Cox fit on the 109 blood aliquots (max coef diff = 0.0; MAPS max abs diff = 1.42e-14), matching the paper's reported 1-, 3-, and 5-year AUCs (0.890, 0.920, 0.878).",
       "analysis_type": "original_model_reexecution",
       "execution_mode": "original_model_refit",
       "analysis_function": "audit_insample_reproduction_and_fdr",
       "metric_key": "insample_auc_3y",
       "observed_value": 0.920384,
-      "how_it_supports_authors_or_temp_criticism": "Confirms that the authors' reported in-sample numbers are computationally authentic and rules out data-linkage or transcription errors, isolating in-sample overfitting as the exact cause of invalidation."
+      "how_it_supports_authors_or_temp_criticism": "Confirms that the published Table S4 coefficients and in-sample AUCs are computationally authentic on the 109-aliquot cohort rather than transcription errors, pointing to in-sample selection optimism rather than arithmetic mistakes."
     }
   ],
   "allowed_metric_keys": [
@@ -505,6 +506,9 @@
     "clin_plus_insample_maps_c_index",
     "clin_plus_insample_maps_hr",
     "clin_plus_insample_maps_p",
+    "cohort_duplicated_deaths",
+    "cohort_unique_censored",
+    "cohort_unique_deaths",
     "cv_author_auc_1y",
     "cv_author_auc_3y",
     "cv_author_auc_5y",
@@ -535,6 +539,8 @@
     "dup_discordant_opt_cutpoint",
     "epv_14_genera",
     "epv_36_genera_stage2_fit",
+    "epv_unique_14",
+    "epv_unique_36",
     "exact_36_genus_fit_matched_14_count",
     "exact_36_genus_fit_max_coef_diff",
     "exact_36_genus_fit_penalizer",

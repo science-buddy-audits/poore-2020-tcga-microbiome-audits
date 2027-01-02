@@ -41,7 +41,7 @@
     {
       "check_id": "S1_AFT_INSAMPLE_VS_RAW_CV",
       "label": "15-genus LogNormal AFT ROC-AUC: Voom-PR in-sample vs 10x5-CV on raw log1pCPM",
-      "assumption_changed": "Replace in-sample Voom-PR fit with leak-free 10x5-fold CV on raw Kraken log1pCPM for the exact 15 genera",
+      "assumption_changed": "Replace in-sample Voom-PR fit with 10x5-fold CV on raw Kraken log1pCPM for the fixed 15 genera",
       "baseline_value": 0.832593,
       "perturbed_value": 0.528963,
       "delta": -0.30363,

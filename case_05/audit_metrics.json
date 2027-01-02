@@ -9,7 +9,7 @@
   "cv_10x5_aft_voom_pr_auc": 0.70963,
   "cv_10x5_aft_voom_pr_c_index": 0.685745,
   "cv_10x5_logreg_raw_lcpm_auc": 0.530074,
-  "cv_10x5_logreg_voom_pr_auc": 0.718741,
+  "cv_10x5_logreg_voom_pr_auc": 0.718593,
   "insample_aft_voom_pr_auc": 0.832593,
   "median_spearman_voom_vs_raw_lcpm": 0.55723,
   "median_spearman_voom_vs_zb_pr": 0.731006,

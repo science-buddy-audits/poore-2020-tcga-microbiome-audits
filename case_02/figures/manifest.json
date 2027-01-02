@@ -2,23 +2,23 @@
   {
     "layer": 1,
     "filename": "fig1_layer1_plain_english.png",
-    "title": "Figure 1 \u00b7 Plain-English Summary: Hospital Confounding & Leakage Drop",
-    "caption": "Tumor-vs-normal accuracy drops from AUC 0.802 when hospitals overlap across splits to 0.625 on held-out hospitals, barely above the 0.608 AUC produced by pre-split leakage on pure random noise.",
+    "title": "Figure 1 \u00b7 Plain-English Summary: Observed Cross-Site Drop vs. Separate Label-Shuffle Experiment",
+    "caption": "Left (observed genus-level random forests on 448 specimens): pooled out-of-fold AUROC is 0.802 with stratified splits vs. 0.625 when holding out collection sites (only 6 sites had normal tissue; 1 fold had 0 normals). Right (separate simulation with 10 shuffled-label permutations on real features): pre-split top-16 selection averages 0.608 vs. 0.504 for within-fold selection.",
     "func": "plot_layer1_plain_english",
     "table_func": "",
-    "sha256": "b570bb7402940d4ee4c9ad191e38bbe4feffbf83360911b747521f7beb7c38c2",
-    "width": 2434,
-    "height": 994
+    "sha256": "42bd5f8d991c314024e441ca8c63ed2d867ed71e8c80117079d82c259b333782",
+    "width": 2314,
+    "height": 1099
   },
   {
     "layer": 2,
     "filename": "fig2_layer2_tss_and_auc.png",
-    "title": "Figure 2 \u00b7 Tissue Source Site Variance Dominance (24.2\u00d7) & Cross-Hospital AUC",
-    "caption": "Across 1,524 TCGA-STAD bacterial genera, Tissue Source Site explains 24.2\u00d7 more adjusted variance (0.1290) than Tumor vs. Normal (0.0053), driving diagnostic collapse across held-out hospitals.",
+    "title": "Figure 2 \u00b7 Collection-Site Association Ratio (24.2\u00d7) & Observed vs. Shuffled-Label CV",
+    "caption": "Left: Across 1,524 TCGA-STAD bacterial genera from separate one-way analyses, mean adjusted R\u00b2 is 0.1290 for collection site vs. 0.0053 for tumor status (unrounded ratio 24.2\u00d7). Right: Solid bars show observed genus-level random forests (stratified 0.802; site-grouped 0.625); hatched bars below the divider show a separate 10-permutation shuffled-label experiment (pre-split 0.608; within-fold 0.504).",
     "func": "plot_layer2_tss_and_auc",
     "table_func": "table_code_defects",
-    "sha256": "2ccb559a3a55349640ff738c6b6b7989160fee66ac052b57a5b3045ed9cd70eb",
-    "width": 2854,
-    "height": 1144
+    "sha256": "a2cb710298da8a2cfa581793747f1e9b529a050063c74d902fe3cfb8663312ae",
+    "width": 2328,
+    "height": 1264
   }
 ]

@@ -49,15 +49,15 @@
       "check_id": "S1_TABLE_S1_8MERGES_VS_15MERGES",
       "label": "Table S1 correlated null P(min p <= 0.0067): 8 reported merges vs all 15 bipartitions",
       "assumption_changed": "Account for all 15 possible 5->2 cluster bipartitions instead of only the 8 listed in Table S1",
-      "baseline_value": 0.0368,
-      "perturbed_value": 0.06052,
-      "delta": 0.02372,
+      "baseline_value": 0.03692,
+      "perturbed_value": 0.06086,
+      "delta": 0.02394,
       "baseline_metric_key": "table_s1_p_min_le_00067_given_8_merges",
       "perturbed_metric_key": "table_s1_p_min_le_00067_given_15_merges",
       "p_value": null,
       "n_evaluated": 533,
       "direction_preserved": false,
-      "note": "Across 50,000 correlated null replicates at N=533, searching all 15 merges yields P=0.060520 (Bonferroni 0.100500), exceeding 0.05."
+      "note": "Across 50,000 correlated null replicates at N=533, the 8 documented Table S1 merges yield P=0.036920 while the expanded 15-bipartition sensitivity yields P=0.060860 (Bonferroni 0.100500), exceeding 0.05."
     },
     {
       "check_id": "S2_PAM2_RNA575_UNADJ_VS_FULL_ADJ",

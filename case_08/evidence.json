@@ -13,8 +13,8 @@
     "final_verdict": "INVALIDATED",
     "badge_label": "INVALIDATED",
     "mixed_evidence": false,
-    "combination_rule": "Study-level verdict is INVALIDATED because all four primary claims fail independent audit across three unified TCGA-COAD/READ cohorts (RNA-Seq N=575, All-PT N=577, Filename-Only N=267): the reported p=0.0067 survival split fails multiplicity correction for post-hoc 5->2 cluster merging (50k null P=0.0605, Bonferroni 0.1005) and unsupervised PAM k=2 is completely null (C1: INVALIDATED, full-adj HR=0.984752, p=0.949899), PAM k=2 clusters overwhelmingly track sequencing assay and platform batch effects (C2: INVALIDATED, chi2=451.53, p=3.35e-100), none of the three claimed prognostic phyla replicate (C3: INVALIDATED, Proteobacteria full-adj p=0.164956), and within-cluster 33-bacterial-phyla networks are 86%-91% positive rather than 87%-88% negative (C4: INVALIDATED).",
-    "rationale": "Linking 600 of 617 TCGA-COAD/READ patients (99.64% benchmark precision on 276 filename-barcoded cases) and auditing three unified OS.time > 0 cohorts (RNA-Seq N=575, All-PT N=577, Filename-Only N=267) demonstrates that (1) Table S1's post-hoc 5->2 merge fails multiplicity correction across 50,000 correlated null replicates at N=533 (P(min p<=0.0067 | 15 merges)=0.060520, Bonferroni=0.100500), while unsupervised PAM k=2 is null unadjusted (p=0.572-0.654), adjusted (p=0.228-0.950), under 300-perm 15-merge snooping (p=0.817-0.940), and across all 5 linearized Poore Voom-SNM decontamination tiers (p=0.176-0.843); (2) PAM k=2 clusters track sequencing strategy across all 1,050 primary tumor aliquots (chi2=451.53, p=3.35e-100) and sequencing platform even within RNA-Seq alone (chi2=75.45, p=3.75e-18); (3) 0/3 headline phyla predict survival in any cohort; and (4) within-cluster 33-bacterial-phyla networks are 86%-91% positive (9.36%-14.04% negative), opposite the reported 88.4% / 87.0% negative share."
+    "combination_rule": "Study-level verdict is INVALIDATED because all four primary claims fail independent audit across overlapping linked TCGA-COAD/READ cohorts (RNA-Seq N=575, All-PT N=577, Filename-Only N=267): the reported p=0.0067 (326 vs 207) survival split relies on survival-informed 5->2 cluster merging (50k correlated null 0.03692 for 8 documented merges, rising to 0.06086 across all 15 bipartitions, Bonferroni 0.1005) while unsupervised PAM k=2 detects no survival difference (C1: INVALIDATED, full-adj HR=0.984752, p=0.949899), PAM k=2 clusters strongly track sequencing assay and platform batch effects (C2: INVALIDATED, descriptive chi2=451.53 on 1,050 rows; 75.45 on 575 RNA), none of the three claimed prognostic phyla replicate (C3: INVALIDATED, Proteobacteria full-adj p=0.164956), and within-cluster 33-bacterial-phyla networks in the 575-patient RNA cohort are 86%-91% positive rather than 87%-88% negative (C4: INVALIDATED).",
+    "rationale": "Linking 600 of 617 TCGA-COAD/READ patients (275/276 = 99.64% precision among matches from 289 known filename-barcoded cases) and auditing three overlapping OS.time > 0 cohorts (RNA-Seq N=575, All-PT N=577, Filename-Only N=267) demonstrates that (1) Table S1's survival-informed 5->2 merge (240, 71, 96, 86, 40; split 326 vs 207, p=0.0067) yields 50,000-replicate correlated null P=0.036920 across the 8 documented merges and P=0.060860 across the expanded 15-bipartition sensitivity (Bonferroni=0.100500), while unsupervised PAM k=2 detects no survival difference unadjusted (p=0.572-0.654), adjusted (p=0.228-0.950; N=561/563/265), under 300-perm 15-merge snooping (p=0.817-0.940), or across all 5 linearized Poore Voom-SNM decontamination tiers on the 575-patient RNA cohort (p=0.176-0.843); (2) PAM k=2 clusters strongly associate with sequencing strategy across 1,050 repeated primary tumor rows (descriptive chi2=451.53, p=3.35e-100; deduplicated N=577 chi2=316.13) and sequencing platform within RNA-Seq alone (N=575, chi2=75.45, p=3.75e-18); (3) 0/3 headline phyla replicate in any cohort; and (4) within-cluster 33-bacterial-phyla networks in the 575-patient RNA cohort are 86%-91% positive across Pearson and Spearman (16/171 = 9.36% to 14.04% negative), opposite the reported 88.4% / 87.0% negative share, with CLR changing both retained edge sets and signs."
   },
   "inputs": [
     {
@@ -149,7 +149,7 @@
       "claim_id": "C1_CLUSTER_SURVIVAL_SNOOPING_AND_NULL",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "Unsupervised PAM k=2 clustering on TCGA-COAD/READ RNA-Seq primary tumors (N=575, 122 deaths) is completely null for overall survival (full-adjusted HR=0.984752, p=0.949899; unadjusted log-rank p=0.653645), and the paper's post-hoc 5->2 merge fails 50,000-rep multiplicity correction (P=0.060520, Bonferroni 0.100500).",
+      "headline_statement": "Unsupervised PAM k=2 clustering on TCGA-COAD/READ RNA-Seq primary tumors (N=575, 122 deaths) detects no overall survival difference (full-adjusted HR=0.984752, p=0.949899; unadjusted log-rank p=0.653645), and the paper's survival-informed 5->2 merge yields 50,000-rep correlated null P=0.036920 across 8 documented merges and P=0.060860 across all 15 bipartitions (Bonferroni 0.100500).",
       "paper_claim": "Colorectal tumor microbiome profiles partition into two prognostic enterotype clusters (Cluster 1 vs Cluster 2) with significantly different overall survival (log-rank p = 0.0067, N=533).",
       "paper_or_code_location": "Results / Fig. 2 & Table S1 (1_Data_Sheet_1.docx)",
       "input_version": {
@@ -207,17 +207,18 @@
         "p_value": 0.949899,
         "p_value_metric_key": "rna575_pam2_full_adj_p",
         "p_test": "Two-sided Wald test from CoxPHFitter adjusted for age, stage, READ vs COAD, sex, and platform (p=0.949899; unadj log-rank p=0.653645).",
-        "paired_split_summary": "All-PT (N=577): LR p=0.641932, full-adj p=0.227515; Filename-Only (N=267): LR p=0.572492, full-adj p=0.396683; Table S1 50k null P(min p<=0.0067 | 15 merges)=0.060520.",
-        "notes": "PAM k=2 survival is also null across all 5 linearized Poore Voom-SNM decontamination tiers (log-rank p=0.176-0.843)."
+        "paired_split_summary": "All-PT (N=577, N=563 adj): LR p=0.641932, full-adj HR=0.665555 (p=0.227515); Filename-Only (N=267, N=265 adj): LR p=0.572492, full-adj HR=1.502297 (p=0.396683); Table S1 50k null P(min p<=0.0067): 8 documented merges=0.036920, 15-merge sensitivity=0.060860.",
+        "notes": "PAM k=2 survival detects no difference across all 5 linearized Poore Voom-SNM decontamination tiers on the 575-patient RNA cohort (log-rank p=0.176-0.843)."
       },
-      "limitations": "Exact 533-sample patient list was not published, so audit evaluates three deterministic linked CRC cohorts (RNA-Seq N=575, All-PT N=577, Filename-Only N=267) plus exact Table S1 cluster counts (N=533).",
+      "limitations": "Exact 533-sample patient list was not published, so audit evaluates three overlapping deterministic linked CRC cohorts (RNA-Seq N=575, All-PT N=577, Filename-Only N=267) plus exact Table S1 cluster counts (N=533).",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "The reported p=0.0067 comes from post-hoc merging of 5 clusters into 2 (50k null P=0.0605 across 15 merges, Bonferroni 0.1005), and unsupervised PAM k=2 is completely null across all three cohorts (p=0.57-0.65; full-adj p=0.23-0.95) and all 5 Voom-SNM tiers (p=0.18-0.84).",
+      "verdict_rationale": "The reported p=0.0067 (326 vs 207) comes from survival-informed merging of 5 clusters into 2 (50k correlated null 0.03692 across 8 documented merges, rising to 0.06086 across all 15 bipartitions, Bonferroni 0.1005), and unsupervised PAM k=2 detects no survival difference across overlapping linked cohorts (p=0.57-0.65; full-adj p=0.23-0.95) or all 5 Voom-SNM tiers (p=0.18-0.84).",
       "brief_anchors": [
         "0.984752",
         "0.949899",
         "0.653645",
-        "0.060520"
+        "0.036920",
+        "0.060860"
       ]
     },
     {
@@ -279,9 +280,9 @@
         "paired_split_summary": "All-PT dedup (N=577) strategy chi2=316.129367 (p=1.009e-70); RNA-Seq unique (N=575) platform chi2=75.447817 (p=3.752e-18); Filename-Only (N=267) strategy chi2=194.760753 (p=2.906e-44).",
         "notes": "Demonstrates severe batch confounding in unnormalized Poore raw Kraken counts."
       },
-      "limitations": "Contingency tests reflect batch structure present in the unnormalized Poore raw Kraken counts used by the study.",
+      "limitations": "All 1,050 primary tumor rows include repeated aliquots per patient (chi2=451.53 is descriptive); strong batch associations demonstrate confounding in unnormalized Poore raw Kraken counts without excluding biological contributions.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "PAM k=2 clusters map overwhelmingly onto sequencing assay (WGS vs RNA-Seq, chi2=451.53, p=3.35e-100) and sequencing platform even within RNA-Seq alone (HiSeq vs GA, chi2=75.45, p=3.75e-18).",
+      "verdict_rationale": "PAM k=2 clusters associate overwhelmingly with sequencing assay (WGS vs RNA-Seq, descriptive chi2=451.53 across 1,050 rows; 316.13 in 577 deduplicated patients) and sequencing platform even within the 575-patient RNA-Seq cohort (HiSeq vs GA, chi2=75.45, p=3.75e-18).",
       "brief_anchors": [
         "451.5",
         "75.4"
@@ -413,14 +414,14 @@
         "paired_split_summary": "Cluster 0: 16/171 (9.36%) raw Pearson, 25/178 (14.04%) raw Spearman, 100/159 (62.89%) CLR Pearson; Cluster 1: 15/122 (12.30%) raw Pearson, 15/137 (10.95%) raw Spearman, 67/126 (53.17%) CLR Pearson.",
         "notes": "Both raw Pearson and raw Spearman give 86%-91% positive edges, demonstrating a direct sign inversion relative to the paper."
       },
-      "limitations": "Correlation networks depend on compositional closure; raw relative abundance yields overwhelmingly positive edges while CLR yields 53%-63% negative edges.",
+      "limitations": "Scoped to the 575-patient RNA-Seq cohort; correlation networks depend on compositional closure, and switching from raw relative abundance to CLR changes both retained edge sets (171->159 in Cluster 0; 122->126 in Cluster 1) and edge signs.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "On raw relative abundances, within-cluster 33-bacterial-phyla networks are 86%-91% positive (only 9.36%-14.04% negative), directly opposite the paper's 88.4% / 87.0% negative claim, and compositional CLR correction reverses edge signs.",
+      "verdict_rationale": "On raw relative abundances in the 575-patient RNA-Seq cohort, within-cluster 33-bacterial-phyla networks are 86%-91% positive across Pearson and Spearman (only 9.36%-14.04% negative), directly opposite the paper's 88.4% / 87.0% negative claim, and compositional CLR correction alters both retained edge sets and edge signs.",
       "brief_anchors": [
         "9.36%",
         "14.04%",
         "12.30%",
-        "60.80%"
+        "sign swap"
       ]
     }
   ],
@@ -434,10 +435,10 @@
       "execution_mode": "simulation",
       "analysis_function": "audit_table_s1_null_and_linkage",
       "metric_key": "table_s1_p_min_le_00067_given_15_merges",
-      "observed_value": 0.06052,
-      "expected_benchmark": "Multiplicity-adjusted p < 0.05 if the 5->2 merge survives snooping correction",
+      "observed_value": 0.06086,
+      "expected_benchmark": "Multiplicity-adjusted p < 0.05 if the 5->2 merge survives expanded 15-bipartition sensitivity",
       "supports_authors": false,
-      "material_effect_on_interpretation": "Searching all 15 bipartitions yields a null false-positive rate of 6.05% (Bonferroni=0.1005), showing p=0.0067 fails multiplicity correction.",
+      "material_effect_on_interpretation": "Expanded 15-bipartition sensitivity yields a null false-positive rate of 6.09% (0.06086, Bonferroni=0.1005), compared with 0.03692 across the 8 documented Table S1 merges.",
       "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_08'); import reproduce_audit as ra; print(ra.audit_table_s1_null_and_linkage()['table_s1_p_min_le_00067_given_15_merges'])\""
     },
     {
@@ -474,13 +475,13 @@
   "counterevidence_retained": [
     {
       "counterevidence_id": "CE1_TABLE_S1_8MERGE_NOMINAL",
-      "summary": "If restricted solely to the 8 merges printed in Supplementary Table S1 (rather than all 15 possible 5->2 bipartitions), the 50,000-replicate correlated null probability of observing min p <= 0.0067 at N=533 is 0.036800.",
+      "summary": "If restricted solely to the 8 merges documented in Supplementary Table S1 (rather than the expanded 15-bipartition sensitivity), the 50,000-replicate correlated null probability of observing min p <= 0.0067 at N=533 (326 vs 207) is 0.036920.",
       "analysis_type": "simulation",
       "execution_mode": "simulation",
       "analysis_function": "audit_table_s1_null_and_linkage",
       "metric_key": "table_s1_p_min_le_00067_given_8_merges",
-      "observed_value": 0.0368,
-      "how_it_supports_authors_or_temp_criticism": "Documents that under a narrower 8-merge search space the Table S1 p=0.0067 would remain marginally below 0.05, though searching all 15 bipartitions (P=0.0605) and direct PAM k=2 / 15-merge tests on the linked TCGA-CRC cohorts (p=0.57-0.95) are completely null."
+      "observed_value": 0.03692,
+      "how_it_supports_authors_or_temp_criticism": "Documents that under the narrower 8-merge documented scope the Table S1 p=0.0067 remains below 0.05 (0.03692), whereas the expanded 15-bipartition sensitivity yields 0.06086 (Bonferroni 0.1005) and direct PAM k=2 / 15-merge tests on the overlapping linked TCGA-CRC cohorts detect no survival difference (p=0.57-0.95)."
     }
   ],
   "allowed_metric_keys": [

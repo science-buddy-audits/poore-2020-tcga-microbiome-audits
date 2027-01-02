@@ -13,8 +13,8 @@
     "final_verdict": "FRAGILE",
     "badge_label": "FRAGILE",
     "mixed_evidence": true,
-    "combination_rule": "Study-level verdict is FRAGILE because the host immune-gene survival model retains genuine out-of-sample prognostic discrimination under leak-free 5-fold CV (C3: HOLDS_WITH_CAVEATS, OOF C-index=0.6578), whereas the paper's novel intratumoral microbiome-immune crosstalk and microbial diversity claims fail orthogonal paired WGS DNA validation (C1: INVALIDATED, Lachnoclostridium x M1 rho=+0.0012, p=0.9891), lose 5 of 9 headline genera under Poore decontamination (C2: FRAGILE), and show hospital-driven beta diversity with null OS and risk-group Shannon associations (C4: INVALIDATED).",
-    "rationale": "Auditing Shi et al. (Microbial Cell 2024, PMC10876218) on matched TCGA-LUAD primary tumors (N=491 RNA-Seq+CIBERSORT+OS; N=138 paired same-tumor RNA-Seq+WGS; N=502 HiSeqV2+OS) separates real host immune prognosis (5-fold OOF Cox C-index=0.6578 vs in-sample 0.7853, log-rank p=1.85e-7) from fragile/unreplicated microbiome claims: flagship Lachnoclostridium x M1 macrophage correlation (+0.3065 in paired RNA-Seq) drops to +0.0012 (p=0.9891) in paired WGS DNA of the exact same 138 tumors; 5 of 9 headline genera fail Poore All-Putative and Plate-Center decontamination (0/9 survive Most-Stringent); Bray-Curtis beta diversity is dominated by Tissue Source Site (R2=0.1259, p=0.002) rather than OS (R2=0.0025, p=0.25); OOF risk-group Shannon diversity is null (p=0.8181); and the reported 161-vs-134 network edge gap falls inside random half-split noise (1,000-perm p=0.508)."
+    "combination_rule": "Study-level verdict is FRAGILE because an independently constructed 297-gene host immune proxy Cox model retains above-chance internal 5-fold CV discrimination (C3: HOLDS_WITH_CAVEATS, OOF C-index=0.6578, risk-group log-rank p=1.85e-7), whereas the paper's novel intratumoral microbiome-immune crosstalk and microbial diversity claims attenuate in paired WGS DNA (C1: INVALIDATED, Lachnoclostridium x M1 rho=+0.0012, p=0.9891), show strong filter sensitivity across Poore decontamination tiers (C2: FRAGILE, 4/9 retained in All-Putative), and show strong Tissue Source Site beta-diversity association alongside null binary death-status PERMANOVA and scored risk-group Shannon checks (C4: INVALIDATED).",
+    "rationale": "Auditing Shi et al. (Microbial Cell 2024, PMC10876218) on TCGA-LUAD primary tumors (N=491 RNA-Seq+CIBERSORT+OS; N=138 paired RNA-Seq+WGS+CIBERSORT with distinct aliquots, 136 overlapping the 491 cohort; N=502 HiSeqV2+OS) separates host-immune prognostic signal in an independently constructed 297-gene proxy Cox model (internal 5-fold OOF C-index=0.6578 vs in-sample 0.7853; risk-group log-rank p=1.85e-7; published study used CellMarker 2.0 on 478 patients) from fragile/unreplicated microbiome claims: Lachnoclostridium x M1 (+0.3065 in paired RNA-Seq) is +0.0012 (p=0.9891) in paired WGS DNA; 5 of 9 headline genera are removed by Poore All-Putative and Plate-Center filters (0/9 survive Most-Stringent); Bray-Curtis PERMANOVA (N=491, 499 perms) associates Tissue Source Site (R2=0.1259, p=0.002) much more strongly than binary death status (R2=0.0025, p=0.250); scored OOF risk-group Shannon diversity (N=490: 242 high vs 248 low, 1 unscored excluded) yields medians 3.5332 vs 3.5183 (MWU U=30318, p=0.843433); and 1,000 random 245-vs-245 half-splits yield tail p=0.508 for |delta| >= 27."
   },
   "inputs": [
     {
@@ -118,7 +118,7 @@
     {
       "item": "Exact 297 CellMarker 2.0 gene symbols and exact 478 TCGA-LUAD patient IDs from Shi et al. (2024)",
       "status": "not_released_by_authors",
-      "impact_on_audit": "Microbiome decontamination, CIBERSORT correlations, paired RNA-vs-WGS DNA validation, and PERMANOVA run directly on the exact TCGA-LUAD Poore/Xena/Thorsson datasets (N=491; N=138 paired), while the 297-gene host immune Cox model uses the top-297 variance canonical immune genes (N=502).",
+      "impact_on_audit": "Microbiome decontamination, CIBERSORT correlations, paired RNA-vs-WGS DNA comparisons, and PERMANOVA run directly on the TCGA-LUAD Poore/Xena/Thorsson datasets (N=491; N=138 paired with 136 overlapping the 491 cohort), while the 297-gene Cox survival check evaluates an independently constructed proxy (N=502, gene-name prefix + SD > 0.1 + top-297 variance + pre-split standardization, with within-fold screening and Cox fitting).",
       "manual_review_or_reopening_path": "Obtain the authors' exact 297 CellMarker 2.0 gene list and 478-patient ID table to re-run the exact host Cox risk split."
     }
   ],
@@ -133,7 +133,7 @@
       "claim_id": "C1_PAIRED_RNA_WGS_MICROBE_IMMUNE",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "In 138 matched TCGA-LUAD tumors sequenced by both RNA-Seq and WGS DNA, the flagship Lachnoclostridium x M1 macrophage correlation drops from +0.3065 in RNA-Seq (p=2.56e-4) to +0.0012 in paired WGS DNA (p=0.9891), and Acinetobacter (+0.1192, p=0.1636) and Paenibacillus (+0.0904, p=0.2917) also fail to replicate in DNA.",
+      "headline_statement": "In 138 matched TCGA-LUAD patients (distinct RNA/WGS aliquots; 136 overlap the 491-patient cohort), Lachnoclostridium x M1 shifts from +0.3065 in RNA-Seq (p=2.56e-4) to +0.0012 in paired WGS DNA (p=0.9891), Acinetobacter shifts from +0.2379 to +0.1192 (p=0.1636), and Paenibacillus is non-significant in both assays (p=0.1295/0.2917; Vibrio-Treg WGS rho=-0.1678, nominal p=0.04922).",
       "paper_claim": "Intratumoral bacterial genera including Lachnoclostridium, Acinetobacter, and Paenibacillus are positively correlated with M1 macrophages in TCGA-LUAD primary tumors.",
       "paper_or_code_location": "Results / Fig. 5D-E (Microbe-immune crosstalk networks)",
       "input_version": {
@@ -188,9 +188,9 @@
         "paired_split_summary": "Paired RNA-Seq rho=+0.3065 (p=2.558e-4) vs paired WGS rho=+0.0012 (p=0.9891); RNA-vs-WGS self-concordance rho=+0.1103 (p=0.1978).",
         "notes": "Full-cohort RNA-Seq (n=491) reproduces Lachnoclostridium x M1 (+0.3315, FDR=5.08e-11), Acinetobacter (+0.2702), and Paenibacillus (+0.2072), but none replicate in paired WGS DNA."
       },
-      "limitations": "Exact 478-patient ID list from the manuscript was not published; GDC case_uuid mapping yields n=491 matched RNA-Seq+CIBERSORT+OS patients and n=138 paired RNA-Seq+WGS patients.",
+      "limitations": "Exact 478-patient ID list from the manuscript was not published; GDC case_uuid mapping yields n=491 matched RNA-Seq+CIBERSORT+OS patients and n=138 separately joined RNA-Seq+WGS+CIBERSORT patients (136 in the 491 cohort; distinct aliquots). No direct assay-difference test was run, and null DNA correlations do not prove bacterial absence.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "Flagship Lachnoclostridium x M1 correlation (+0.3065 in RNA-Seq) collapses to +0.0012 (p=0.9891) in paired WGS DNA of the exact same 138 tumors, and none of the three M1-linked genera replicate in DNA.",
+      "verdict_rationale": "In paired WGS DNA across 138 matched patients, Lachnoclostridium x M1 is near zero (+0.0012, p=0.9891 vs +0.3065 in RNA-Seq), Acinetobacter attenuates to +0.1192 (p=0.1636), and Paenibacillus is non-significant in both assays.",
       "brief_anchors": [
         "0.3065",
         "0.0012",
@@ -259,9 +259,9 @@
         "paired_split_summary": "Raw 9/9 (1,524), Voom-Full 9/9 (1,517), Likely 8/9 (1,296), All-Putative 4/9 (1,206), Plate-Center 4/9 (1,093), Most-Stringent 0/9 (96).",
         "notes": "Pseudomonas, Acinetobacter, Paenibacillus, Streptococcus, and Escherichia are removed by both All-Putative and Plate-Center tiers."
       },
-      "limitations": "Poore et al. decontamination tiers are global pan-cancer contaminant filters rather than LUAD-specific wet-lab negative controls.",
+      "limitations": "Poore et al. decontamination tiers are global pan-cancer candidate-contaminant filters rather than LUAD-specific wet-lab negative controls; retention counts (9/9, 9/9, 8/9, 4/9, 4/9, 0/9) demonstrate filter sensitivity rather than confirmed contamination.",
       "verdict": "FRAGILE",
-      "verdict_rationale": "5 of 9 headline genera (including Pseudomonas, Acinetobacter, Paenibacillus, Streptococcus, and Escherichia) are removed as putative contaminants by Poore's All-Putative and Plate-Center filters, and 0/9 survive Most-Stringent.",
+      "verdict_rationale": "5 of 9 headline genera (Pseudomonas, Acinetobacter, Paenibacillus, Streptococcus, Escherichia) are flagged as candidate contaminants and removed by Poore's All-Putative and Plate-Center filters (0/9 survive Most-Stringent).",
       "brief_anchors": [
         "4/9",
         "0/9",
@@ -272,7 +272,7 @@
       "claim_id": "C3_HOST_IMMUNE_COX_SURVIVAL",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "The TCGA-LUAD 297-immune-gene Cox survival model (N=502, 182 OS events) is inflated in-sample (C-index 0.7853) but retains genuine out-of-sample discrimination under leak-free 5-fold CV with C-index 0.6578.",
+      "headline_statement": "An independently constructed 297-gene immune-prefix proxy Cox survival model (N=502, 182 OS events; pre-split gene-name prefix/SD>0.1/top-297 variance selection and standardization, within-fold screening and Cox fitting) drops from in-sample C-index 0.7853 to internal 5-fold OOF CV C-index 0.6578.",
       "paper_claim": "Host immune-cell marker genes predict overall survival and stratify TCGA-LUAD patients into high- and low-risk survival groups.",
       "paper_or_code_location": "Results / Fig. 2-3 (297 immune-cell marker gene survival model)",
       "input_version": {
@@ -300,7 +300,7 @@
         "direction_check": {
           "operator": "<",
           "comparator_metric_key": "in_sample_c_index",
-          "rationale": "Leak-free 5-fold OOF C-index (0.6578) is 0.1275 lower than optimistic in-sample C-index (0.7853) while remaining well above chance (0.50)."
+          "rationale": "For this proxy procedure, internal 5-fold OOF C-index (0.6578) is 0.1275 lower than in-sample C-index (0.7853) while remaining above 0.50 chance."
         }
       },
       "denominator": {
@@ -312,19 +312,19 @@
         "exclusions_or_missing": "Restricted to primary tumors (-01) with non-missing OS and OS.time > 0 deduplicated to unique patients (N=502)."
       },
       "uncertainty": {
-        "estimand": "Out-of-fold 5-fold cross-validated Harrell C-index of 297-immune-gene Ridge Cox model (0.6578)",
+        "estimand": "Internal 5-fold cross-validated Harrell C-index of the independently constructed 297-gene proxy Ridge Cox model (0.6578)",
         "estimate_type": "5fold_cross_validated_c_index",
         "interval_type": "point_estimate_with_oof_logrank",
         "ci_lower": null,
         "ci_upper": null,
         "p_value": null,
-        "p_test": "No formal p-value directly attached to C-index; auxiliary median-split OOF log-rank test yields p=1.85e-7 (vs in-sample log-rank p=9.727e-23).",
-        "paired_split_summary": "In-sample C-index=0.7853 (124 univariate p<0.05 genes) vs leak-free 5-fold OOF C-index=0.6578 (median-split OOF log-rank p=1.85e-7).",
-        "notes": "Nested univariate screening (p<0.05, pen=0.01) + multivariate Cox (pen=0.1) inside 5-fold KFold(random_state=42)."
+        "p_test": "No formal p-value directly attached to C-index; median-split OOF risk-group separation yields log-rank p=1.85e-7 (vs in-sample log-rank p=9.727e-23).",
+        "paired_split_summary": "Proxy in-sample C-index=0.7853 (124 univariate p<0.05 genes) vs internal 5-fold OOF C-index=0.6578 (median-split OOF risk-group log-rank p=1.85e-7).",
+        "notes": "Pre-split gene-name prefix + SD > 0.1 + top-297 variance selection and full-cohort standardization; within-fold univariate screening (p<0.05, pen=0.01) + multivariate Cox (pen=0.1) in 5-fold KFold(random_state=42)."
       },
-      "limitations": "Because the authors did not release their exact 297 CellMarker 2.0 gene symbols, this check uses the top-297 variance canonical immune genes in TCGA-LUAD HiSeqV2.",
+      "limitations": "The published study used CellMarker 2.0 (297 markers, 478 patients) without releasing its exact gene list or patient IDs; this check evaluates an independently constructed proxy (N=502), not an exact validation of the published model.",
       "verdict": "HOLDS_WITH_CAVEATS",
-      "verdict_rationale": "In-sample screening inflates discrimination by +0.1275 C-index (0.7853 -> 0.6578), but genuine out-of-sample host-immune survival stratification holds under leak-free 5-fold CV.",
+      "verdict_rationale": "For this independently constructed proxy procedure, in-sample screening inflates C-index by +0.1275 (0.7853 -> 0.6578), while internal 5-fold OOF discrimination (0.6578) and risk-group separation (log-rank p=1.85e-7) remain above chance.",
       "brief_anchors": [
         "0.7853",
         "0.6578",
@@ -335,7 +335,7 @@
       "claim_id": "C4_MICROBIAL_BETA_DIVERSITY_AND_RISK_SHANNON",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "In N=491 TCGA-LUAD primary tumors, Bray-Curtis microbial beta diversity is driven by hospital Tissue Source Site (R2=0.1259, p=0.002) rather than overall survival (R2=0.0025, p=0.25), and OOF risk-group Shannon diversity is null (p=0.8181).",
+      "headline_statement": "In N=491 TCGA-LUAD primary tumors, Bray-Curtis PERMANOVA (499 perms) associates Tissue Source Site (R2=0.1259, p=0.002) much more strongly than binary death status (R2=0.0025, p=0.250), and scored proxy OOF risk-group Shannon diversity (N=490: 242 high vs 248 low, 1 unscored excluded) yields medians 3.5332 vs 3.5183 (U=30318, p=0.843433).",
       "paper_claim": "Intratumoral microbial community structure and alpha diversity significantly track survival risk groups and prognosis in TCGA-LUAD.",
       "paper_or_code_location": "Results / Fig. 4 (Microbial alpha and beta diversity across risk groups)",
       "input_version": {
@@ -376,27 +376,27 @@
         "eligible_n": 491,
         "evaluated_n": 491,
         "events": 177,
-        "exclusions_or_missing": "All 491 matched primary tumor patients evaluated for Bray-Curtis PERMANOVA and Shannon diversity."
+        "exclusions_or_missing": "All 491 matched primary tumor patients evaluated for Bray-Curtis PERMANOVA; Shannon diversity explicitly intersects scored proxy-model patients (N=490: 242 high, 248 low; 1 unscored patient excluded)."
       },
       "uncertainty": {
-        "estimand": "Bray-Curtis PERMANOVA R2 for overall survival status across 491 TCGA-LUAD tumors (0.0025)",
+        "estimand": "Bray-Curtis PERMANOVA R2 for binary death status across 491 TCGA-LUAD tumors (0.0025)",
         "estimate_type": "permutation_anova_r2",
         "interval_type": "permutation_p_value",
         "ci_lower": null,
         "ci_upper": null,
         "p_value": 0.25,
         "p_value_metric_key": "permanova_os_p",
-        "p_test": "499-permutation Bray-Curtis PERMANOVA test (seed=42, R2=0.0025, p=0.25).",
-        "paired_split_summary": "Hospital TSS PERMANOVA R2=0.1259 (p=0.002); OOF risk-group median Shannon 3.5332 vs 3.5152 (Mann-Whitney U p=0.8181).",
-        "notes": "Confirms microbial beta diversity reflects collection-site batch structure rather than survival."
+        "p_test": "499-permutation Bray-Curtis PERMANOVA test on binary death status (seed=42, R2=0.0025, p=0.250).",
+        "paired_split_summary": "Hospital TSS PERMANOVA R2=0.1259 (p=0.002, N=491); scored OOF risk-group Shannon (N=490: 242 high, 248 low; 1 unscored excluded) medians 3.5332 vs 3.5183 (Mann-Whitney U=30318, p=0.843433).",
+        "notes": "Observational association without causal site attribution or exclusion of time-to-event survival effects."
       },
-      "limitations": "PERMANOVA evaluates binary OS status on raw Bray-Curtis relative abundances; 499-permutation p-value has Monte Carlo granularity of 0.002.",
+      "limitations": "PERMANOVA evaluates binary death status without follow-up time adjustment on raw Bray-Curtis relative abundances; 499-permutation p-value has Monte Carlo granularity of 0.002.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "Microbial beta diversity is driven by hospital Tissue Source Site (R2=0.1259, p=0.002) rather than overall survival (R2=0.0025, p=0.25), and OOF risk-group Shannon diversity is null (p=0.8181).",
+      "verdict_rationale": "Microbial beta diversity associates strongly with Tissue Source Site (R2=0.1259, p=0.002) versus binary death status (R2=0.0025, p=0.250, N=491), and scored proxy OOF risk-group Shannon diversity shows no detectable difference (N=490, U=30318, p=0.843433).",
       "brief_anchors": [
         "0.1259",
         "0.0025",
-        "0.8181"
+        "0.843433"
       ]
     }
   ],
@@ -413,54 +413,54 @@
       "observed_value": 0.1259,
       "expected_benchmark": "Low batch variance relative to biological survival signal",
       "supports_authors": false,
-      "material_effect_on_interpretation": "Hospital Tissue Source Site explains 12.59% of Bray-Curtis variance (p=0.002), 50x larger than overall survival (0.25%, p=0.25).",
+      "material_effect_on_interpretation": "Hospital Tissue Source Site accounts for 12.59% of Bray-Curtis variance (p=0.002), compared with 0.25% for binary death status (p=0.250; observational association without causal attribution).",
       "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_03'); import reproduce_audit as ra; print(ra.audit_beta_diversity_and_shannon()['permanova_tss_r2'])\""
     },
     {
       "challenge_id": "CH2_NETWORK_EDGE_GAP_PERMUTATION",
-      "title": "1,000 Random Half-Split Permutation Null for 161-vs-134 Network Edge Asymmetry",
+      "title": "1,000 Random 245-vs-245 Half-Split Sensitivity for 161-vs-134 Network Edge Asymmetry",
       "kind": "negative_control",
-      "selection_rationale": "Tests whether the manuscript's reported 27-edge difference (161 low-risk vs 134 high-risk microbe-immune edges) exceeds random half-split sampling noise.",
+      "selection_rationale": "Evaluates how often random 245-vs-245 splits produce an edge-count gap at least as large as the paper's 27-edge difference (161 low-risk vs 134 high-risk; sensitivity check, not an exact test of the paper's fitted risk groups).",
       "analysis_type": "simulation",
       "execution_mode": "simulation",
       "analysis_function": "audit_cibersort_and_paired_wgs",
       "metric_key": "halfsplit_1000perm_p_abs_ge_27",
       "observed_value": 0.508,
-      "expected_benchmark": "Permutation p < 0.05 if the 27-edge low-vs-high risk gap reflects genuine network hyperactivity",
+      "expected_benchmark": "Small tail proportion if a 27-edge gap were rare under random 245-vs-245 splits",
       "supports_authors": false,
-      "material_effect_on_interpretation": "Random half-splits produce an edge-count difference SD of 38.52 and exceed |delta| >= 27 in 50.8% of permutations (p=0.508), showing the reported asymmetry is sampling noise.",
+      "material_effect_on_interpretation": "Random 245-vs-245 half-splits produce an edge-count difference SD of 38.52 and exceed |delta| >= 27 in 50.8% of splits (tail p=0.508).",
       "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_03'); import reproduce_audit as ra; print(ra.audit_cibersort_and_paired_wgs()['halfsplit_1000perm_p_abs_ge_27'])\""
     },
     {
       "challenge_id": "CH3_RISK_GROUP_SHANNON_NULL",
-      "title": "Leak-Free OOF Cox Risk-Group Shannon Alpha Diversity Test (N=491)",
+      "title": "Proxy OOF Cox Risk-Group Shannon Alpha Diversity Test (N=490 Scored)",
       "kind": "sensitivity_challenge",
-      "selection_rationale": "Tests whether the paper's higher high-risk Shannon alpha diversity holds when risk groups are defined using leak-free 5-fold OOF Cox scores.",
+      "selection_rationale": "Tests whether higher high-risk Shannon alpha diversity holds when risk groups are defined by the independently constructed 5-fold OOF proxy Cox scores (explicitly excluding 1 unscored patient from the 491 diversity records).",
       "analysis_type": "alternative_specification",
       "execution_mode": "alternative_specification",
       "analysis_function": "audit_beta_diversity_and_shannon",
       "metric_key": "shannon_mwu_p",
-      "observed_value": 0.8181,
-      "expected_benchmark": "Significant Mann-Whitney U difference (p < 0.05) between high- and low-risk groups",
+      "observed_value": 0.843433,
+      "expected_benchmark": "Significant two-sided Mann-Whitney U difference (p < 0.05) between scored high- and low-risk groups",
       "supports_authors": false,
-      "material_effect_on_interpretation": "Under leak-free OOF risk stratification, median Shannon diversity is nearly identical (3.5332 high-risk vs 3.5152 low-risk, p=0.8181).",
+      "material_effect_on_interpretation": "Across N=490 scored patients (242 high-risk vs 248 low-risk; 1 unscored patient excluded), median Shannon diversity is 3.5332 vs 3.5183 (two-sided Mann-Whitney U=30318, p=0.843433), showing no detectable difference.",
       "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_03'); import reproduce_audit as ra; print(ra.audit_beta_diversity_and_shannon()['shannon_mwu_p'])\""
     }
   ],
   "counterevidence_retained": [
     {
       "counterevidence_id": "CE1_OOF_HOST_IMMUNE_SURVIVAL",
-      "summary": "Under strict leak-free 5-fold cross-validation across 502 TCGA-LUAD patients (182 events), the 297-immune-gene Cox model retains genuine out-of-sample prognostic discrimination (C-index=0.6578, OOF median-split log-rank p=1.85e-7).",
+      "summary": "Across 502 TCGA-LUAD patients (182 deaths), an independently constructed 297-gene immune-prefix proxy Cox model retains above-chance internal 5-fold CV discrimination (C-index=0.6578; median-split OOF risk-group log-rank p=1.85e-7).",
       "analysis_type": "approximate_reimplementation",
       "execution_mode": "approximation",
       "analysis_function": "audit_luad_cox_survival",
       "metric_key": "oof_5fold_cv_c_index",
       "observed_value": 0.6578,
-      "how_it_supports_authors_or_temp_criticism": "Confirms that the host immune-gene survival component is genuinely prognostic out-of-sample, anchoring why the overall verdict is FRAGILE rather than INVALIDATED."
+      "how_it_supports_authors_or_temp_criticism": "Shows that a host immune-gene proxy survival axis retains above-chance internal CV discrimination, anchoring why the overall verdict is FRAGILE rather than INVALIDATED."
     },
     {
       "counterevidence_id": "CE2_RNASEQ_LACHNOCLOSTRIDIUM_M1_PARTIAL",
-      "summary": "Within RNA-Seq alone (N=491), the correlation between Lachnoclostridium and M1 macrophages survives rank-residualized adjustment for 31 Tissue Source Sites and bacterial read depth (partial rho=+0.3582, FDR=2.84e-13).",
+      "summary": "Within RNA-Seq alone (N=491), the correlation between Lachnoclostridium and M1 macrophages survives approximate rank-residualized adjustment for 31 Tissue Source Sites (30 dummy columns + intercept) and log1p bacterial read depth (partial rho=+0.3582, approximate BH-FDR=2.84e-13).",
       "analysis_type": "original_model_reexecution",
       "execution_mode": "original_model_refit",
       "analysis_function": "audit_cibersort_and_paired_wgs",
@@ -532,7 +532,12 @@
     "permanova_tss_r2",
     "raw_fdr_lt_005_edges",
     "raw_p_lt_005_edges",
+    "shannon_high_n",
+    "shannon_low_n",
+    "shannon_missing_oof_n",
     "shannon_mwu_p",
+    "shannon_mwu_u",
+    "shannon_scored_n",
     "tier_all_putative_headline_retained",
     "tier_all_putative_top50_retained",
     "tier_all_putative_total_genera",

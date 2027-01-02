@@ -270,6 +270,10 @@ def audit_insample_reproduction_and_fdr(
     pub_a5 = _td_auc_ipcw(maps_m, T_m, E_m, 5 * 365.25)
     du_first = coh_m.sort_values(["case_uuid", "kraken_id"], kind="mergesort").drop_duplicates("case_uuid", keep="first")
     uniq_c = float(concordance_index(du_first["OS.time"].values, -du_first["MAPS_score"].values, du_first["OS"].values))
+    pt_os = coh_m.groupby("case_uuid")["OS"].first()
+    cohort_unique_deaths = int(pt_os.sum())
+    cohort_unique_censored = int((pt_os == 0).sum())
+    cohort_duplicated_deaths = int(E_m.sum() - cohort_unique_deaths)
 
     cc = coh_m[["OS.time", "OS", "MAPS_low", "MAPS_score", "case_uuid"] + cov_c].dropna()
     c_clin, _ = _safe_cox(cc[["OS.time", "OS"] + cov_c], "OS.time", "OS")
@@ -284,8 +288,13 @@ def audit_insample_reproduction_and_fdr(
         "n_mapped_xena_os": int(len(coh_m)),
         "n_mapped_unique_patients": int(coh_m["case_uuid"].nunique()),
         "n_os_events": int(E_m.sum()),
+        "cohort_unique_deaths": cohort_unique_deaths,
+        "cohort_unique_censored": cohort_unique_censored,
+        "cohort_duplicated_deaths": cohort_duplicated_deaths,
         "epv_14_genera": _r6(E_m.sum() / 14.0),
         "epv_36_genera_stage2_fit": _r6(E_m.sum() / max(len(sel36_cols), 1)),
+        "epv_unique_14": _r6(cohort_unique_deaths / 14.0),
+        "epv_unique_36": _r6(cohort_unique_deaths / max(len(sel36_cols), 1)),
         "exact_36_genus_fit_penalizer": float(pen36),
         "exact_36_genus_fit_matched_14_count": int(len(matched14)),
         "exact_36_genus_fit_max_coef_diff": _r6(max_coef_diff_36),
@@ -613,7 +622,14 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "evaluated_n": m1["n_mapped_xena_os"],
                 "events": m1["n_os_events"],
                 "non_events": m1["n_mapped_xena_os"] - m1["n_os_events"],
-                "note": "109 TCGA NSCLC blood aliquots (98 unique patients: 80 LUAD + 18 LUSC; 11 duplicated LUAD patients; 32 OS events).",
+                "note": "109 TCGA NSCLC blood aliquots (32 OS event rows, 77 censored rows) from 98 unique patients (80 LUAD + 18 LUSC; 11 duplicated LUAD patients; 28 unique patient deaths, 70 unique censored patients, 4 deaths counted twice). Row-level EPV: 32/36 = 0.888889, 32/14 = 2.285714; unique-event ratios: 28/36 = 0.777778, 28/14 = 2.000000.",
+            },
+            "nsclc_unique_patients": {
+                "eligible_n": m1["n_mapped_unique_patients"],
+                "evaluated_n": m1["n_mapped_unique_patients"],
+                "events": m1["cohort_unique_deaths"],
+                "non_events": m1["cohort_unique_censored"],
+                "note": "98 unique TCGA NSCLC patients (80 LUAD + 18 LUSC): 28 unique patient deaths, 70 unique censored patients, 11 duplicated patients with 4 deaths counted twice across the 109 aliquot rows. Unique-event ratios: 28/36 = 0.777778, 28/14 = 2.000000.",
             },
             "univariate_genera_screen": {
                 "eligible_n": m1["univariate_n_genera"],
@@ -643,8 +659,8 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
         "sensitivity_checks": [
             {
                 "check_id": "S1_INSAMPLE_VS_LEAKFREE_AUTHOR_CV",
-                "label": "Published in-sample MAPS C-index vs leak-free 5x5 patient-grouped nested CV (author pipeline)",
-                "assumption_changed": "Confine univariate screening, multivariate selection, and maxstat cutpoint strictly inside training folds grouped by patient",
+                "label": "Published in-sample MAPS C-index vs leak-free 5x5 patient-grouped nested CV (audit <=36->14 refit)",
+                "assumption_changed": "Confine score-test screening (<=36 candidates), penalized stage-1/stage-2 Cox refit (penalties 0.1/0.05 -> top-14), and maxstat cutpoint strictly inside training folds grouped by patient",
                 "baseline_value": m1["insample_c_index"],
                 "perturbed_value": m2["cv_author_c_mean"],
                 "delta": round(m2["cv_author_c_mean"] - m1["insample_c_index"], 6),
@@ -653,12 +669,12 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value": None,
                 "n_evaluated": m1["n_mapped_xena_os"],
                 "direction_preserved": False,
-                "note": "Out-of-fold C-index collapses from 0.877622 to 0.472827 (below chance; median log-rank p=0.455781).",
+                "note": "Out-of-fold C-index drops from 0.877622 to a below-0.50 point estimate of 0.472827 (SD=0.050515; auxiliary median OOF log-rank p=0.455781, which does not test C against 0.50).",
             },
             {
                 "check_id": "S2_INSAMPLE_VS_EXACT_P05_CV",
-                "label": "Published in-sample MAPS C-index vs leak-free exact p<0.05 -> multivariate p<0.05 nested CV",
-                "assumption_changed": "Mirror the authors' exact unpenalized p<0.05 two-stage selection inside 5x5 patient-grouped CV",
+                "label": "Published in-sample MAPS C-index vs leak-free p<0.05 -> multivariate p<0.05 nested CV refit",
+                "assumption_changed": "Confine p<0.05 two-stage selection (starting penalty 0.0001 with fallbacks) inside 5x5 patient-grouped CV",
                 "baseline_value": m1["insample_c_index"],
                 "perturbed_value": m2["cv_exact_p05_c_mean"],
                 "delta": round(m2["cv_exact_p05_c_mean"] - m1["insample_c_index"], 6),
@@ -667,12 +683,12 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value": None,
                 "n_evaluated": m1["n_mapped_xena_os"],
                 "direction_preserved": False,
-                "note": "Exact-protocol leak-free nested CV yields OOF C=0.461638 (SD=0.030087, median log-rank p=0.487299).",
+                "note": "Leak-free p<0.05 grouped nested CV refit yields below-0.50 OOF C=0.461638 (SD=0.030087; auxiliary median OOF log-rank p=0.487299).",
             },
             {
                 "check_id": "S3_INSAMPLE_VS_RIDGE_TOP50_CV",
                 "label": "Published in-sample MAPS C-index vs leak-free Ridge top-50 Cox nested CV",
-                "assumption_changed": "Replace unpenalized two-stage selection with L2-penalized Ridge Cox (penalizer=5.0) on top-50 in-fold genera",
+                "assumption_changed": "Replace two-stage selection with L2-penalized Ridge Cox (penalizer=5.0) on top-50 in-fold microbial groups",
                 "baseline_value": m1["insample_c_index"],
                 "perturbed_value": m2["cv_ridge_top50_c_mean"],
                 "delta": round(m2["cv_ridge_top50_c_mean"] - m1["insample_c_index"], 6),
@@ -681,12 +697,12 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value": None,
                 "n_evaluated": m1["n_mapped_xena_os"],
                 "direction_preserved": False,
-                "note": "Regularized leak-free Ridge Cox also falls below chance (OOF C=0.409391, median log-rank p=0.487330).",
+                "note": "Regularized leak-free Ridge Cox also yields a below-0.50 OOF point estimate (C=0.409391, SD=0.064938; auxiliary median OOF log-rank p=0.487330).",
             },
             {
                 "check_id": "S4_LEAKED_FIXED14_VS_LEAKFREE_CV",
-                "label": "Leaked pre-selected 14-genus CV vs leak-free author nested CV",
-                "assumption_changed": "Remove pre-CV feature-selection leakage by re-selecting features inside each training fold",
+                "label": "Pre-selected 14-variable CV (leaked) vs leak-free audit nested CV",
+                "assumption_changed": "Remove full-cohort pre-CV feature selection by re-selecting features strictly inside each training fold",
                 "baseline_value": m2["cv_leaked_fixed14_c_mean"],
                 "perturbed_value": m2["cv_author_c_mean"],
                 "delta": round(m2["cv_author_c_mean"] - m2["cv_leaked_fixed14_c_mean"], 6),
@@ -695,12 +711,12 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value": None,
                 "n_evaluated": m1["n_mapped_xena_os"],
                 "direction_preserved": False,
-                "note": "Isolates pre-CV feature selection as the sole driver of the 0.862637 -> 0.472827 collapse.",
+                "note": "Removing prior full-cohort feature selection drops OOF C from 0.862637 to 0.472827, identifying pre-CV selection leakage as a primary driver of the apparent discrimination.",
             },
             {
                 "check_id": "S5_CLINICAL_ONLY_VS_CLINICAL_PLUS_OOF_MAPS",
-                "label": "Clinical-only Cox (age, sex, stage) vs Clinical + leak-free OOF MAPS",
-                "assumption_changed": "Add leak-free out-of-fold MAPS z-score to baseline clinical Cox model",
+                "label": "Clinical-only Cox (age, sex, stage; pooled rows) vs Clinical + leak-free OOF MAPS",
+                "assumption_changed": "Add leak-free out-of-fold MAPS z-score to baseline clinical Cox model fitted on pooled aliquot rows",
                 "baseline_value": m1["clin_only_c_index"],
                 "perturbed_value": m2["cv_author_clin_plus_oof_c"],
                 "delta": round(m2["cv_author_clin_plus_oof_c"] - m1["clin_only_c_index"], 6),
@@ -710,7 +726,7 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value_metric_key": "cv_author_clin_plus_oof_med_p",
                 "n_evaluated": m1["n_mapped_xena_os"],
                 "direction_preserved": False,
-                "note": "Out-of-fold MAPS adds negligible discrimination over clinical variables alone (0.762837 vs 0.754246, median p=0.438906).",
+                "note": "Adding out-of-fold MAPS to the pooled-row clinical model yields C=0.762837 vs 0.754246 (median p=0.438906), showing no statistically significant incremental improvement without proving zero gain.",
             },
         ],
         "paired_trials": {},

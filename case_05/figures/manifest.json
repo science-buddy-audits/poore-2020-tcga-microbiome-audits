@@ -2,23 +2,23 @@
   {
     "layer": 1,
     "filename": "fig1_layer1_plain_english.png",
-    "title": "Figure 1 \u00b7 Plain-English Summary: Absent Microbes Drive Clusters; Raw Counts Fail",
-    "caption": "105 genera with zero raw reads across all 77 TCGA-ACC patients reproduce MS1/MS2 at AUC 1.000, while leak-free cross-validation on raw counts collapses to AUC 0.529\u20130.530 (near a coin flip).",
+    "title": "Figure 1 \u00b7 Cluster-Label Artifact vs. Prognostic Ranking & Shuffled-Outcome Stress Tests",
+    "caption": "Left: 105 genera with zero raw detections in all 77 tumors rank MS1_Putative perfectly (AUC 1.000) and agree on 73/77 Putative (0.948) and 71/77 Plate-Center (0.922) labels under clipped Bray-Curtis PAM. Right: Binary death-status ROC AUC (27 deaths, 50 censored) for the fixed 15-genus signature drops from 0.833 (adjusted in-sample) to 0.710 (adjusted 10\u00d75 CV) and 0.529 (raw-derived 10\u00d75 CV), while hatched 50-permutation shuffled-outcome in-sample stress tests (reselecting top-15 features per draw) average 0.921 (full matrix) and 0.804 (top-35-variance pool).",
     "func": "plot_layer1_plain_english",
     "table_func": "",
-    "sha256": "c9a11d64dd7a4df4bb3225f46a14556945df64a0ddaf18130b9d46707e3b5150",
-    "width": 2437,
-    "height": 1024
+    "sha256": "5806d185e537e103cb008441622901b14489c7af51e7eef8c2a4546281179a66",
+    "width": 2254,
+    "height": 1174
   },
   {
     "layer": 2,
     "filename": "fig2_layer2_signature_and_cox.png",
-    "title": "Figure 2 \u00b7 15-Genus Signature Collapse & Multivariate Cox Attenuation",
-    "caption": "Left: 50 random permutations hit in-sample AUC 0.921 vs. leak-free raw CV 0.529. Right: MS1 survival attenuates to non-significance (p=0.09\u20130.25) once adjusted for the zero-read shift (zb_pr) or Stage + C1A.",
+    "title": "Figure 2 \u00b7 15-Genus Death-Status Ranking & Explicit-Tier MS1_PC Cox Attenuation",
+    "caption": "Left: Hatched 50-permutation shuffled-outcome in-sample stress tests (reselecting top-15 features per draw) average 0.921 (full matrix) and 0.804 (35-candidate pool), compared against fixed-15-feature AFT in-sample (0.833), Voom-PR 10\u00d75 CV (0.710, C=0.686), and raw log-CPM 10\u00d75 CV (0.529, C=0.538; LogReg 0.530). Right: MS1_PC Cox hazard ratios attenuate with wide uncertainty across explicit adjustment tiers (tier-matched zb_CR, zb_PR, Stage, and host C1A).",
     "func": "plot_layer2_signature_and_cox",
     "table_func": "table_zero_read_diagnostics",
-    "sha256": "47428cfcdf2fe09f86502a98c69567cf7e3e7c680a89a4a32d414d3b58d1b4b7",
-    "width": 2854,
-    "height": 1174
+    "sha256": "324dbda1a17a1c18e684dab73e5d304230b48009706b06422c3a73b9deca9813",
+    "width": 2260,
+    "height": 1264
   }
 ]

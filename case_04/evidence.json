@@ -13,8 +13,8 @@
     "final_verdict": "INVALIDATED",
     "badge_label": "INVALIDATED",
     "mixed_evidence": true,
-    "combination_rule": "Study-level verdict is INVALIDATED because the paper's central novel multimodal claim\u2014that intratumoral bacterial gradients (Mannheimia, Wolbachia, Lactobacillus) define biological structure across basal HNSC clusters\u2014fails orthogonal paired WGS DNA validation on the exact same 157 tumors (C1: INVALIDATED, Mannheimia Voom-1406 WGS rho=+0.0850, p=0.2901; C2: INVALIDATED, highlighted 5-genus median RNA-vs-WGS concordance=-0.0709 vs HPV +0.5052 and Fusobacterium +0.8153) and shows severe Raw-vs-Voom clustering instability (C3: FRAGILE, ARI=0.1703). Established host RNA/DEG findings (KRT14, HPV) are retained as context (C4: HOLDS_WITH_CAVEATS).",
-    "rationale": "Auditing Bard et al. (Frontiers in Oncology 2022, PMC9326399) on TCGA-HNSC (N=519 RNA-Seq, N=157 matched same-tumor RNA-Seq + WGS DNA pairs, exact 1,406-genus Voom-SNM matrix, UCSC Xena HNSC_HiSeqV2, and jebard/multimodal-tcga-hnsc) proves the basal microbiome gradient is an RNA-Seq-only artifact: Mannheimia (+0.6546 Voom RNA), Wolbachia (+0.5925), and Lactobacillus (+0.5571) all vanish in matched WGS DNA of the exact same 157 tumors (+0.0850 p=0.2901, +0.0191 p=0.8124, +0.1228 p=0.1253; raw WGS -0.0935 to -0.1260), whereas true viral pathogen Alphapapillomavirus (HPV) replicates strongly in both RNA-Seq (-0.4015) and WGS DNA (-0.3479, p=8.01e-6). Direct paired RNA-vs-WGS concordance is +0.8153 for Fusobacterium and +0.5052 for HPV, versus median -0.0709 across the 5 highlighted genera."
+    "combination_rule": "Study-level verdict is INVALIDATED because the paper's central novel multimodal claim\u2014that intratumoral bacterial gradients (Mannheimia, Wolbachia, Lactobacillus) define biological structure across basal HNSC clusters\u2014fails to reproduce in matched WGS DNA across 157 paired primary tumors (157/157 matching sample UUIDs, 0/157 matching aliquot UUIDs, 0/157 matching submitting centers; C1: INVALIDATED, Mannheimia Voom-1406 WGS rho=+0.0850, p=0.2901, minimum WGS p=0.1159; C2: INVALIDATED, highlighted 5-genus direct median RNA-vs-WGS concordance=-0.0709 vs HPV +0.5052 and Fusobacterium +0.8153) and shows severe Raw-vs-Voom clustering instability (C3: FRAGILE, ARI=0.1703). Established host RNA/DEG findings (KRT14, HPV) stand separately (C4: HOLDS_WITH_CAVEATS).",
+    "rationale": "Auditing Bard et al. (Frontiers in Oncology 2022, PMC9326399) on TCGA-HNSC (N=519 RNA-Seq, N=157 paired primary-tumor RNA-Seq + WGS DNA pairs with 157/157 matching sample UUIDs, 0/157 matching aliquot UUIDs, and 0/157 matching submitting centers, exact 1,406-genus Voom-SNM matrix, UCSC Xena HNSC_HiSeqV2, and jebard/multimodal-tcga-hnsc) shows that strong positive RNA basal gradients for Mannheimia (+0.5733 raw / +0.6546 Voom), Wolbachia (+0.5346 / +0.5925), and Lactobacillus (+0.5051 / +0.5571) fail to reproduce in matched WGS DNA (raw WGS -0.0935 p=0.2439, -0.1260 p=0.1159, -0.1050 p=0.1908; Voom WGS +0.0850 p=0.2901, +0.0191 p=0.8124, +0.1228 p=0.1253; minimum p=0.1159), whereas positive-control Alphapapillomavirus (HPV) replicates in both RNA-Seq (-0.4314 raw / -0.4015 Voom) and WGS DNA (-0.3543 raw / -0.3479 Voom, p=8.01e-6). Distinct from basal-score gradients, direct paired RNA-vs-WGS concordance is +0.8153 for Fusobacterium and +0.5052 for HPV, versus weak/negative concordance across the 5 highlighted genera (median -0.0709; Wolbachia -0.1583, nominal p=0.04767). Because aliquot UUIDs and submitting centers never match (0/157), assay and center differences remain unresolved and host-read misclassification is treated as a hypothesis requiring independent read-level evidence."
   },
   "inputs": [
     {
@@ -293,7 +293,7 @@
       "claim_id": "C1_BASAL_GRADIENT_WGS_FAILURE",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "Across 157 paired TCGA-HNSC tumors, the strong Voom-1406 RNA-Seq basal gradient for Mannheimia (rho=+0.6546, p=1.43e-20) vanishes in matched WGS DNA (rho=+0.0850, p=0.2901; raw WGS -0.0935), with identical collapse for Wolbachia (+0.0191) and Lactobacillus (+0.1228), while HPV replicates in both assays (-0.4015 RNA / -0.3479 WGS).",
+      "headline_statement": "Across 157 paired TCGA-HNSC primary tumors (157/157 matching sample UUIDs, 0/157 matching aliquot UUIDs or submitting centers), the strong positive RNA-Seq basal gradient for Mannheimia (+0.5733 raw / +0.6546 Voom) fails to reproduce in matched WGS DNA (+0.0850 Voom, p=0.2901; -0.0935 raw, p=0.2439), as do Wolbachia (+0.0191 Voom / -0.1260 raw, p=0.1159) and Lactobacillus (+0.1228 Voom / -0.1050 raw, p=0.1908; minimum p=0.1159), while positive-control HPV replicates in both assays (-0.4015 RNA / -0.3479 WGS).",
       "paper_claim": "Intratumoral bacterial genera including Mannheimia, Wolbachia, and Lactobacillus form biological abundance gradients across basal head-and-neck squamous cell carcinoma (HNSC) clusters.",
       "paper_or_code_location": "Results / Fig. 4-6 (Microbiome bacterial gradients across basal HNSC clusters B1-B4)",
       "input_version": {
@@ -336,7 +336,7 @@
         "eligible_n": 157,
         "evaluated_n": 157,
         "events": null,
-        "exclusions_or_missing": "All 157 matched RNA-Seq + WGS TCGA-HNSC primary tumors map cleanly to UCSC Xena HNSC_HiSeqV2 via GDC case_uuid."
+        "exclusions_or_missing": "All 157 paired primary tumors map to UCSC Xena HNSC_HiSeqV2 via GDC case_uuid (157/157 matching sample UUIDs, 0/157 matching aliquot UUIDs, 0/157 matching submitting centers)."
       },
       "uncertainty": {
         "estimand": "Spearman rank correlation between Voom-1406 WGS Mannheimia and host Basal Composite Score across 157 paired HNSC tumors (+0.0850)",
@@ -347,12 +347,12 @@
         "p_value": 0.2901,
         "p_value_metric_key": "mannheimia_voom1406_wgs_vs_basal_p",
         "p_test": "Two-sided Spearman rank correlation test on matched WGS DNA (rho=+0.0850, p=0.2901; raw WGS rho=-0.0935, p=0.2439).",
-        "paired_split_summary": "Voom-1406 RNA vs WGS basal rho: Mannheimia +0.6546 -> +0.0850 (p=0.2901); Wolbachia +0.5925 -> +0.0191 (p=0.8124); Lactobacillus +0.5571 -> +0.1228 (p=0.1253); HPV control -0.4015 -> -0.3479 (p=8.01e-6).",
-        "notes": "Relative-abundance normalization strengthens the RNA-Seq gradient (+0.6068 Mannheimia), implicating host basal transcript misclassification."
+        "paired_split_summary": "Basal rho (raw RNA / Voom RNA -> raw WGS / Voom WGS): Mannheimia +0.5733 / +0.6546 -> -0.0935 (p=0.2439) / +0.0850 (p=0.2901); Wolbachia +0.5346 / +0.5925 -> -0.1260 (p=0.1159) / +0.0191 (p=0.8124); Lactobacillus +0.5051 / +0.5571 -> -0.1050 (p=0.1908) / +0.1228 (p=0.1253); minimum WGS p=0.1159; HPV control -0.4314 / -0.4015 -> -0.3543 / -0.3479 (p=8.01e-6).",
+        "notes": "Relative-abundance normalization strengthens the RNA-Seq gradient (+0.6068 Mannheimia); host-read misclassification is a plausible hypothesis requiring independent read-level evidence."
       },
-      "limitations": "Illumina 450k DNA methylation and the authors' private Box RDS cluster labels were not staged; this test reconstructs the paper's exact Basal Composite Score directly from TCGA-HNSC HiSeqV2.",
+      "limitations": "Illumina 450k DNA methylation and the authors' private Box RDS cluster labels were not staged; this test reconstructs the Basal Composite Score directly from TCGA-HNSC HiSeqV2. Paired samples share 157/157 sample UUIDs but 0/157 aliquot UUIDs and 0/157 submitting centers, leaving assay and center differences unresolved.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "All three headline bacterial basal gradients (Mannheimia, Wolbachia, Lactobacillus) vanish completely in matched WGS DNA of the exact same 157 tumors, whereas true viral pathogen HPV replicates strongly in both RNA-Seq and WGS DNA.",
+      "verdict_rationale": "All three headline positive RNA bacterial basal gradients (Mannheimia, Wolbachia, Lactobacillus) fail to reproduce in matched WGS DNA across 157 paired tumors (minimum p=0.1159), whereas positive-control HPV replicates its inverse basal gradient in both assays.",
       "brief_anchors": [
         "0.6546",
         "0.0850",
@@ -363,8 +363,8 @@
       "claim_id": "C2_CROSS_ASSAY_CONCORDANCE_FAILURE",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "Across 157 paired TCGA-HNSC tumors, positive controls Fusobacterium (+0.8153) and Alphapapillomavirus (+0.5052) replicate strongly between RNA-Seq and WGS DNA, whereas the 5 highlighted genera have median RNA-vs-WGS concordance of -0.0709.",
-      "paper_claim": "Highlighted bacterial genera in Poore TCGA-HNSC RNA-Seq represent genuine intratumoral microbes rather than RNA-Seq-specific technical artifacts.",
+      "headline_statement": "Distinct from basal-score gradients, direct paired RNA-vs-WGS concordance across 157 primary tumors is strong for positive controls Fusobacterium (+0.8153) and Alphapapillomavirus (+0.5052), whereas the 5 highlighted genera show weak/negative concordance (median -0.0709; Wolbachia -0.1583, nominal p=0.04767).",
+      "paper_claim": "Highlighted bacterial genera in Poore TCGA-HNSC RNA-Seq exhibit reproducible intratumoral abundances across paired RNA-Seq and WGS DNA.",
       "paper_or_code_location": "Results / Fig. 4-6 (Five paper-highlighted HNSC genera)",
       "input_version": {
         "source_label": "Poore et al. (2020) TCGA-HNSC Raw Kraken",
@@ -400,7 +400,7 @@
         "eligible_n": 157,
         "evaluated_n": 157,
         "events": null,
-        "exclusions_or_missing": "Deduplicated to 1 RNA-Seq and 1 WGS aliquot per unique case_uuid (n=157 pairs; 157/157 from different submitting centers)."
+        "exclusions_or_missing": "Deduplicated to 1 RNA-Seq and 1 WGS aliquot per unique case_uuid (n=157 pairs: 157/157 matching sample UUIDs, 0/157 matching aliquot UUIDs, 0/157 matching submitting centers)."
       },
       "uncertainty": {
         "estimand": "Median within-patient RNA-Seq vs WGS log2-CPM Spearman concordance across 5 highlighted genera (-0.0709)",
@@ -409,13 +409,13 @@
         "ci_lower": null,
         "ci_upper": null,
         "p_value": null,
-        "p_test": "No single p-value attached to the 5-genus median; per-genus tests: Lactobacillus -0.0709 (p=0.3777), Mannheimia -0.0583 (p=0.4682), Microvirga +0.0308 (p=0.7018), Wolbachia -0.1583 (p=0.0477), Prosthecomicrobium -0.1726 (p=0.0306).",
+        "p_test": "No single p-value attached to the 5-genus median; per-genus tests: Lactobacillus -0.0709 (p=0.3777), Mannheimia -0.0583 (p=0.4682), Microvirga +0.0308 (p=0.7018), Wolbachia -0.1583 (nominal p=0.04767), Prosthecomicrobium -0.1726 (nominal p=0.03063).",
         "paired_split_summary": "Positive controls: Fusobacterium +0.8153 (p=1.30e-38), HPV +0.5052 (p=1.50e-11); 760 prevalent background taxa median +0.0233.",
-        "notes": "4 of 5 highlighted genera have 100% prevalence in both assays with tens to thousands of median reads yet zero cross-assay agreement."
+        "notes": "4 of 5 highlighted genera have 100% prevalence in both assays with dozens to thousands of median reads yet weak/negative direct cross-assay concordance (including nominal negative Wolbachia rho=-0.1583, p=0.04767)."
       },
-      "limitations": "All 157 matched RNA-Seq and WGS pairs were sequenced at different TCGA submitting centers, though positive controls Fusobacterium (+0.8153) and HPV (+0.5052) replicate strongly despite center differences.",
+      "limitations": "All 157 paired primary tumors share 157/157 sample UUIDs but 0/157 aliquot UUIDs and 0/157 submitting centers, leaving assay and center differences unresolved. Positive controls Fusobacterium (+0.8153) and HPV (+0.5052) show detectability for those taxa across assays and centers but do not establish equal sensitivity for all bacteria.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "Despite 100% prevalence and high read counts in 4 of 5 highlighted genera, their median RNA-vs-WGS concordance is -0.0709 (indistinguishable from noise), whereas true oral/viral controls replicate at +0.5052 to +0.8153.",
+      "verdict_rationale": "Despite 100% prevalence and high read counts in 4 of 5 highlighted genera, direct RNA-vs-WGS concordance is weak/negative (median -0.0709; Wolbachia -0.1583, nominal p=0.04767), contrasting with positive controls HPV (+0.5052) and Fusobacterium (+0.8153).",
       "brief_anchors": [
         "0.8153",
         "0.5052",
@@ -553,7 +553,7 @@
       "challenge_id": "CH1_WOLBACHIA_ARTHROPOD_SYMBIONT_WGS_COLLAPSE",
       "title": "Wolbachia (Arthropod Symbiont) Paired WGS Basal Gradient Collapse (n=157)",
       "kind": "negative_control",
-      "selection_rationale": "Wolbachia is an obligate intracellular arthropod/nematode endosymbiont; testing whether its strong RNA-Seq basal gradient (+0.5925) vanishes in paired WGS DNA directly diagnoses host-transcript cross-mapping.",
+      "selection_rationale": "Wolbachia is an obligate intracellular arthropod/nematode endosymbiont; testing whether its strong positive RNA-Seq basal gradient (+0.5925 Voom / +0.5346 raw) reproduces in paired WGS DNA checks cross-assay consistency, while treating host-transcript cross-mapping as a hypothesis requiring independent read-level evidence.",
       "analysis_type": "original_model_reexecution",
       "execution_mode": "original_model_refit",
       "analysis_function": "audit_voom1406_and_basal_gradient",
@@ -589,7 +589,7 @@
       "analysis_function": "audit_voom1406_and_basal_gradient",
       "metric_key": "alphapapillomavirus_voom1406_wgs_vs_basal_rho",
       "observed_value": -0.3479,
-      "how_it_supports_authors_or_temp_criticism": "Confirms both the validity of HPV+ host HNSC biology and the sensitivity of the paired WGS assay, proving the highlighted bacterial collapse is not an artifact of low WGS sensitivity."
+      "how_it_supports_authors_or_temp_criticism": "Confirms both the validity of HPV+ host HNSC biology and cross-assay detectability for HPV and Fusobacterium across differing aliquots and centers, without establishing equal sensitivity for all bacteria."
     },
     {
       "counterevidence_id": "CE2_HOST_KRT14_BASAL_DEG",

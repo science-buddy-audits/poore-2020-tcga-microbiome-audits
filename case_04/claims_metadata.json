@@ -16,17 +16,17 @@
       "estimator": "Spearman rank correlation between microbial abundance (Raw and Voom-1406) and Z-scored Basal Composite Score across 157 paired RNA-Seq and WGS HNSC tumors",
       "reference_group": "Paired WGS DNA Mannheimia vs Basal Score (rho=+0.0850, p=0.2901) vs RNA-Seq (+0.6546, p=1.43e-20) and HPV positive control (-0.3479 WGS, p=8.01e-6)",
       "executed_metric_key": "mannheimia_voom1406_wgs_vs_basal_rho",
-      "uncertainty": "Mannheimia Voom-1406 WGS rho=+0.0850 (p=0.2901; raw WGS -0.0935, p=0.2439) vs RNA-Seq +0.6546 (p=1.43e-20); Wolbachia WGS +0.0191 (p=0.8124); Lactobacillus WGS +0.1228 (p=0.1253); HPV WGS -0.3479 (p=8.01e-6)",
-      "limitation": "Illumina 450k DNA methylation and the authors' private Box RDS cluster labels were not staged; this test reconstructs the paper's exact Basal Composite Score directly from TCGA-HNSC HiSeqV2.",
+      "uncertainty": "Mannheimia Voom-1406 WGS rho=+0.0850 (p=0.2901; raw WGS -0.0935, p=0.2439) vs RNA-Seq +0.6546 (raw +0.5733); Wolbachia Voom WGS +0.0191 (p=0.8124; raw WGS -0.1260, p=0.1159) vs RNA +0.5925 (raw +0.5346); Lactobacillus Voom WGS +0.1228 (p=0.1253; raw WGS -0.1050, p=0.1908) vs RNA +0.5571 (raw +0.5051); minimum WGS p=0.1159; HPV Voom WGS -0.3479 (p=8.01e-6)",
+      "limitation": "Illumina 450k DNA methylation and the authors' private Box RDS cluster labels were not staged; this test reconstructs the Basal Composite Score from TCGA-HNSC HiSeqV2. Across the 157 primary-tumor pairs, 157/157 share sample UUIDs while 0/157 share aliquot UUIDs or submitting centers, leaving assay and center differences unresolved.",
       "verdict": "INVALIDATED",
-      "rationale": "All three headline bacterial basal gradients (Mannheimia, Wolbachia, Lactobacillus) vanish completely in matched WGS DNA of the exact same 157 tumors, whereas true viral pathogen HPV replicates strongly in both RNA-Seq and WGS DNA."
+      "rationale": "All three headline positive RNA bacterial basal gradients (Mannheimia, Wolbachia, Lactobacillus) fail to reproduce in matched WGS DNA across 157 paired tumors (minimum p=0.1159), whereas positive-control HPV replicates its inverse basal gradient in both assays. Host-read misclassification remains a hypothesis requiring independent read-level evidence; established human biology stands separately."
     },
     {
       "claim_id": "C2_CROSS_ASSAY_CONCORDANCE_FAILURE",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
       "paper_location": "Results / Fig. 4-6 (Five paper-highlighted HNSC genera: Lactobacillus, Mannheimia, Prosthecomicrobium, Microvirga, Wolbachia)",
-      "exact_claim": "Highlighted bacterial genera in Poore TCGA-HNSC RNA-Seq represent genuine intratumoral microbes rather than RNA-Seq-specific technical artifacts.",
+      "exact_claim": "Highlighted bacterial genera in Poore TCGA-HNSC RNA-Seq exhibit reproducible intratumoral abundances across paired RNA-Seq and WGS DNA.",
       "analysis_type": "original_model_reexecution",
       "dataset": "Poore et al. (2020) TCGA-HNSC Raw Kraken paired primary tumors (n=157 RNA-Seq + WGS pairs, 760 prevalent background taxa)",
       "eligible_n": 157,
@@ -35,10 +35,10 @@
       "estimator": "Within-patient paired RNA-Seq vs WGS log2-CPM Spearman rank correlation across 157 TCGA-HNSC primary tumors",
       "reference_group": "Highlighted 5-genus median concordance (-0.0709) vs positive controls Fusobacterium (+0.8153) and Alphapapillomavirus (+0.5052) and prevalent background (+0.0233)",
       "executed_metric_key": "highlighted5_median_rho",
-      "uncertainty": "Highlighted 5 genera: Lactobacillus -0.0709 (p=0.3777), Mannheimia -0.0583 (p=0.4682), Prosthecomicrobium -0.1726 (p=0.0306), Microvirga +0.0308 (p=0.7018), Wolbachia -0.1583 (p=0.0477); median=-0.0709",
-      "limitation": "All 157 matched RNA-Seq and WGS pairs were sequenced at different TCGA submitting centers, though positive controls Fusobacterium (+0.8153) and HPV (+0.5052) replicate strongly despite center differences.",
+      "uncertainty": "Highlighted 5 genera direct concordance: Lactobacillus -0.0709 (p=0.3777), Mannheimia -0.0583 (p=0.4682), Prosthecomicrobium -0.1726 (nominal p=0.03063), Microvirga +0.0308 (p=0.7018), Wolbachia -0.1583 (nominal p=0.04767); median=-0.0709",
+      "limitation": "All 157 paired primary tumors share sample UUIDs (157/157) but share 0/157 aliquot UUIDs and 0/157 submitting centers, leaving assay and center differences unresolved. Positive controls Fusobacterium (+0.8153) and HPV (+0.5052) confirm detectability for those taxa across assays and centers but do not establish equal sensitivity for all bacteria.",
       "verdict": "INVALIDATED",
-      "rationale": "Despite 100% prevalence and high read counts in 4 of 5 highlighted genera, their median RNA-vs-WGS concordance is -0.0709 (indistinguishable from noise), whereas true oral/viral controls replicate at +0.5052 to +0.8153."
+      "rationale": "Despite 100% prevalence and high read counts in 4 of 5 highlighted genera, direct cross-assay concordance is weak/negative (median -0.0709, with nominal negative Wolbachia concordance -0.1583, p=0.04767), contrasting with positive controls HPV (+0.5052) and Fusobacterium (+0.8153)."
     },
     {
       "claim_id": "C3_VOOM1406_CLUSTERING_SHIFT",

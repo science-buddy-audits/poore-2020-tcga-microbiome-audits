@@ -461,7 +461,7 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value": None,
                 "n_evaluated": c_rf["saved_combined_n_health_vs_gr"],
                 "direction_preserved": False,
-                "note": "Combined model (0.9261) loses to single-modality MAGs (0.9474), contradicting the claimed +4.65-9.90% gain.",
+                "note": "Saved 8,044-feature 2-fold combined model (0.9261, N=162) trails saved 181-feature 5-fold MAG-only model (0.9474, N=140) under unequal designs; the claimed 32-marker 0.9808 model is undeposited.",
             },
             {
                 "check_id": "S2_CROSS_COHORT_GD_VS_PD_NEG_CONTROL",
@@ -475,7 +475,7 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value": None,
                 "n_evaluated": c_cd["clr_neg_hainan_co_vs_pd_n"],
                 "direction_preserved": False,
-                "note": "Healthy Hainan controls separate PD even better (0.9992) than GD does (0.9948), proving cohort batch confounding.",
+                "note": "Healthy Hainan controls separate PD even better in CLR space (0.9992) than GD does (0.9948), undermining cross-cohort disease specificity.",
             },
             {
                 "check_id": "S3_CROSS_COHORT_HEALTHY_VS_HEALTHY",

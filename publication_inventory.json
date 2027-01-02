@@ -2,11 +2,15 @@
   "cluster_id": "poore_2020",
   "expected_abstention_cases": {},
   "expected_scorecard_counts": {
-    "FRAGILE": 3,
+    "FRAGILE": 4,
     "HOLDS": 0,
-    "INVALIDATED": 9,
+    "INVALIDATED": 8,
+    "UNDERSPECIFIED_CANNOT_DECIDE": 0,
+    "UNVERIFIED": 0,
     "abstained_or_unverified": 0,
     "abstention_total": 0,
+    "completed_dossier_total": 12,
+    "pending_dossier_total": 0,
     "registered_total": 12,
     "substantive_total": 12
   },
@@ -31,10 +35,10 @@
         }
       },
       "expected_figure_hashes": {
-        "fig1_layer1_plain_english.png": "9acbb76f46acb77b81e345e85a0b22f0c47f14f9cc6297e80ceaef8847908760",
-        "fig2_layer2_leakage_and_batch.png": "c2b5e9bc678de291b946ac0c7cc9a2d2caa99271092d849d7292a0122c8fa98f",
-        "fig3_layer2_transfer_collapse.png": "ed4c4ed8184251945f6dc99f159413e2c3e1a6f1da4a890567f650254ce74d58",
-        "fig4_layer3_technical_diagnostics.png": "8f84343a3e554f51bf41fb0075710318d5e815c89151466b40de8290ba7c77f0"
+        "fig1_layer1_plain_english.png": "188f714961f2a09ebc30a1a99d19830d3a191cd7eb3f9eb872238114a1fa9308",
+        "fig2_layer2_leakage_and_batch.png": "9c81be77fb4ea0f381aa052ffb8e069df90dcdfb9fa5b3d60d209041f199af1d",
+        "fig3_layer2_transfer_collapse.png": "8cbcc4d2463bf88c8657096ba3279c5e4c226eaa4ebae160dc26890398e205a5",
+        "fig4_layer3_technical_diagnostics.png": "3ea87b7d7d559716e65b213e72f9a9140ec86c90d3c50545cc2ae114fbd55499"
       },
       "expected_figures": [
         "fig1_layer1_plain_english.png",
@@ -125,9 +129,9 @@
         }
       },
       "expected_figure_hashes": {
-        "fig1_layer1_plain_english.png": "aaf3b7ab85dc167013bbc09dc9dab5c29e6035c8dc6a68ffe790c3dbfbf0cb6c",
-        "fig2_layer2_smote_and_zero_leakage.png": "0545aa5ac4db4e74c2ba8a0535e4ba62b37e168284ca34841593c4341225d703",
-        "fig3_layer3_transfer_collapse.png": "6645540cf0a00fb452d476cd81ab3e86504f382f26c94f386b7b6f87ccdf3f9e"
+        "fig1_layer1_plain_english.png": "4f7777fc16853b7d18bb1e0875245fda52d28d0ef389c8f57eda44f13fb1f551",
+        "fig2_layer2_smote_and_zero_leakage.png": "643475f25936d19fe13cc47aa7ba7ecdd8e55f4ec73f86dc6f2c14e07810425a",
+        "fig3_layer3_transfer_collapse.png": "dae1a52d8078198db1a3b6dc5ba6b71b6349bebaf48e3d9b67f8f4355e6bfa69"
       },
       "expected_figures": [
         "fig1_layer1_plain_english.png",
@@ -151,19 +155,19 @@
         },
         "S3_SHOGUN_RAW_ZEROS_VS_BINARY": {
           "baseline_metric_key": "shogun_raw_binary_presence_rf_mcc",
-          "expected_delta": 0.2154,
+          "expected_delta": 0.2143,
           "expected_direction_preserved": true,
           "perturbed_metric_key": "shogun_voom_raw_zeros_rf_mcc"
         },
         "S4_KRAKEN_WGS_LOCO_COLLAPSE": {
           "baseline_metric_key": "kraken_raw_rf_mcc",
-          "expected_delta": -0.8161,
+          "expected_delta": -0.8131,
           "expected_direction_preserved": false,
           "perturbed_metric_key": "kraken_raw_wgs_loco_rf_mcc"
         },
         "S5_SHOGUN_WGS_LOCO_COLLAPSE": {
           "baseline_metric_key": "shogun_voom_rf_mcc",
-          "expected_delta": -0.7158,
+          "expected_delta": -0.7682,
           "expected_direction_preserved": false,
           "perturbed_metric_key": "shogun_voom_wgs_loco_rf_mcc"
         },
@@ -217,8 +221,8 @@
         }
       },
       "expected_figure_hashes": {
-        "fig1_layer1_plain_english.png": "b570bb7402940d4ee4c9ad191e38bbe4feffbf83360911b747521f7beb7c38c2",
-        "fig2_layer2_tss_and_auc.png": "2ccb559a3a55349640ff738c6b6b7989160fee66ac052b57a5b3045ed9cd70eb"
+        "fig1_layer1_plain_english.png": "42bd5f8d991c314024e441ca8c63ed2d867ed71e8c80117079d82c259b333782",
+        "fig2_layer2_tss_and_auc.png": "a2cb710298da8a2cfa581793747f1e9b529a050063c74d902fe3cfb8663312ae"
       },
       "expected_figures": [
         "fig1_layer1_plain_english.png",
@@ -294,9 +298,9 @@
         }
       },
       "expected_figure_hashes": {
-        "fig1_layer1_plain_english.png": "79c9029b322153989c17bb9e9d4560e3434d905370094b891fd14362d6519bae",
-        "fig2_layer2_tiers_and_paired_wgs.png": "88a4be2ee8e52d6c19b379864b355346ea45910ded653be281c722fd86423e57",
-        "fig3_layer3_permanova_and_cox.png": "186244153cad889852fd868f753e5c5d0b2b46453b328181602ff6a5182cca6a"
+        "fig1_layer1_plain_english.png": "293d945d9392cf4aa2c41f2342d0331c9c4b2f4ec6e09d91eda059e74410b13e",
+        "fig2_layer2_tiers_and_paired_wgs.png": "144c18461cf45fbacfca84983f7c49f7112c4eca9eedc7aaa1ca28956b5851d1",
+        "fig3_layer3_permanova_and_cox.png": "73c5e050483ebaa66443d13fa1542849ea5a03696b266d69f80e36f4a577a0e7"
       },
       "expected_figures": [
         "fig1_layer1_plain_english.png",
@@ -381,8 +385,8 @@
         }
       },
       "expected_figure_hashes": {
-        "fig1_layer1_plain_english.png": "3996194c433a5de368860a7df24fcc0e1788343d2a3aff53b10f26d9129605cd",
-        "fig2_layer2_basal_and_concordance.png": "d18e863977ed297e8657c1de9ea5830340a24939cfd80c0d1fa98da9e719cea1"
+        "fig1_layer1_plain_english.png": "35966a0060884b22386c37882f5f039ab1f59f7a8b516f965d40390b6072ea49",
+        "fig2_layer2_basal_and_concordance.png": "999aa4300e32e3303d5c273457fa8592665a914a65071178c2d2541ca2f219b0"
       },
       "expected_figures": [
         "fig1_layer1_plain_english.png",
@@ -468,8 +472,8 @@
         }
       },
       "expected_figure_hashes": {
-        "fig1_layer1_plain_english.png": "c9a11d64dd7a4df4bb3225f46a14556945df64a0ddaf18130b9d46707e3b5150",
-        "fig2_layer2_signature_and_cox.png": "47428cfcdf2fe09f86502a98c69567cf7e3e7c680a89a4a32d414d3b58d1b4b7"
+        "fig1_layer1_plain_english.png": "5806d185e537e103cb008441622901b14489c7af51e7eef8c2a4546281179a66",
+        "fig2_layer2_signature_and_cox.png": "324dbda1a17a1c18e684dab73e5d304230b48009706b06422c3a73b9deca9813"
       },
       "expected_figures": [
         "fig1_layer1_plain_english.png",
@@ -553,9 +557,9 @@
         }
       },
       "expected_figure_hashes": {
-        "fig1_layer1_plain_english.png": "02a674e411824a9977c1a22868e3ee95853d011276c5ac8914f6f3abc7addeb6",
-        "fig2_layer2_noise_vs_nested_cv.png": "c3d3237cc8439316116197a2e75259b6202fd370f37e1a4c597ae174fd03a309",
-        "fig3_layer3_raw_sparsity.png": "78979566893fc71ea64b9d0d4fea84d49862b8d958478546227ec0830ce6993f"
+        "fig1_layer1_plain_english.png": "13929cdc6348699a6a132eb2b5f5ccfa7c14a9b082dc2ea071f619845dea3145",
+        "fig2_layer2_noise_vs_nested_cv.png": "e775f83b1d6eef8cfcce77334b3c7aa73a8a910c2f4810be681fbfcd51170a4c",
+        "fig3_layer3_raw_sparsity.png": "fd04f3e999874d12fb4aa428a1f70195db1ab1b3612c9d9e09ab99ebf9a0cf7c"
       },
       "expected_figures": [
         "fig1_layer1_plain_english.png",
@@ -635,8 +639,8 @@
         }
       },
       "expected_figure_hashes": {
-        "fig1_layer1_plain_english.png": "78005e7c18ae31b54a2bab717da9058150455811f2485a3a75da77daa34ab271",
-        "fig2_layer2_preselection_and_cox_overfit.png": "74bff007d657ce08a68c7bf50aac1419af29ce15d79d65048878ac073513f416"
+        "fig1_layer1_plain_english.png": "2d5a6450679fa93f147eeed04b8127683299611b227c1e7a496414260b18e6a4",
+        "fig2_layer2_preselection_and_cox_overfit.png": "0dc676ae46621b147448b081479141a3f0007b18ad7c9ce5cd3e8dd4defe2380"
       },
       "expected_figures": [
         "fig1_layer1_plain_english.png",
@@ -719,8 +723,8 @@
         }
       },
       "expected_figure_hashes": {
-        "fig1_layer1_plain_english.png": "4f4e9ed687117681fa45a483fcfac46fd9bb1366b2428835f4818f2ae74d8f0a",
-        "fig2_layer2_clr_and_biomarkers.png": "2558a3cb96c20ebffbe9133660cc30ca013c4d671e0b1edf5a84edc72f2439ac"
+        "fig1_layer1_plain_english.png": "fd35a14aac7283a4bff49bf4ed7975b99708d92407418e13fe12a030301457c3",
+        "fig2_layer2_clr_and_biomarkers.png": "12acaadbe15eade002968442ca6d71a6d573d57414514258aac4ca2c4b92ee79"
       },
       "expected_figures": [
         "fig1_layer1_plain_english.png",
@@ -731,7 +735,7 @@
       "expected_sensitivity_check_bindings": {
         "S1_TABLE_S1_8MERGES_VS_15MERGES": {
           "baseline_metric_key": "table_s1_p_min_le_00067_given_8_merges",
-          "expected_delta": 0.02372,
+          "expected_delta": 0.02394,
           "expected_direction_preserved": false,
           "perturbed_metric_key": "table_s1_p_min_le_00067_given_15_merges"
         },
@@ -803,8 +807,8 @@
         }
       },
       "expected_figure_hashes": {
-        "fig1_layer1_plain_english.png": "cd21e9ed09955a41e333455dbeff31215df2f148bff65f7ace5aab81caa8d8f5",
-        "fig2_layer2_oral_vs_nonoral_collapse.png": "659f9d1825ac9c35fdf8812c8777fdbb7c3da976ec7bf5bd0ea8b61bf56feb17"
+        "fig1_layer1_plain_english.png": "da7261a768f242f3dea9e57fedceef7d80c50b03a5856b3861645adacd8eac66",
+        "fig2_layer2_oral_vs_nonoral_collapse.png": "faf0dc664b1757d99e22d1665c3596596476868bdfe6f404e26e99c29793d05a"
       },
       "expected_figures": [
         "fig1_layer1_plain_english.png",
@@ -888,8 +892,8 @@
         }
       },
       "expected_figure_hashes": {
-        "fig1_layer1_plain_english.png": "dfcd55171ac9ec938c2c7572e9f9055d24fa4b1b0a8a54f19d06ffcb3a73acd5",
-        "fig2_layer2_jaundice_and_ca19.png": "fb87e93a85dc02a1cc921fd1dba67e9f0e6ff901f28076cb069545b50c87950a"
+        "fig1_layer1_plain_english.png": "a4c8c1e4d50995b42ce1d750af73693b941b303a774cf799acae478d2a09da61",
+        "fig2_layer2_jaundice_and_ca19.png": "e54f5f5ba53f065a071192710c7e728d04f7c227a972c0ad67cec834069ac301"
       },
       "expected_figures": [
         "fig1_layer1_plain_english.png",
@@ -965,8 +969,8 @@
         }
       },
       "expected_figure_hashes": {
-        "fig1_layer1_plain_english.png": "78472ae304a3f238a11d7330fc23447308ae8904cd47994618b51ed6547d7992",
-        "fig2_layer2_batch_negative_control.png": "7f05f53131cc16c73565acd7f2bb41647fee059ab55889774f7ddd1005d6fbc8"
+        "fig1_layer1_plain_english.png": "e4b1bae3a9881a3a649b1da5cc2c3c94052f1fa8c915229a9d0ae6c2a43c1355",
+        "fig2_layer2_batch_negative_control.png": "9a4a56129e559c1d533f1d8597946d67e42a14e7e48cd6123f83fe15f976f60e"
       },
       "expected_figures": [
         "fig1_layer1_plain_english.png",
@@ -1071,7 +1075,7 @@
     },
     "case_11": {
       "disposition": "substantive",
-      "verdict": "INVALIDATED"
+      "verdict": "FRAGILE"
     }
   },
   "schema_version": "public_inventory_v1",

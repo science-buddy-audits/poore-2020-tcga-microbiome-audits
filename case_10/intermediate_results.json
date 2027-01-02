@@ -95,7 +95,7 @@
     },
     {
       "check_id": "S4_M1_LOHO_CENTER8",
-      "label": "Model-1 LASSO AUROC: 10x10 nested CV vs Leave-One-Hospital-Out on Center 8 (N=64)",
+      "label": "Model-1 LASSO AUROC: repeated 10x10 CV vs Leave-One-Hospital-Out on Center 8 (N=64)",
       "assumption_changed": "Train exclusively on Center 2 (N=43) and evaluate on held-out Center 8 (N=64)",
       "baseline_value": 0.82,
       "perturbed_value": 0.611111,

@@ -9,17 +9,17 @@
       "paper_location": "Results / Fig. 5D-E (Microbe-immune crosstalk pairs: Lachnoclostridium, Acinetobacter, Paenibacillus x M1 macrophages)",
       "exact_claim": "Intratumoral bacterial genera including Lachnoclostridium, Acinetobacter, and Paenibacillus are positively correlated with M1 macrophages in TCGA-LUAD primary tumors.",
       "analysis_type": "original_model_reexecution",
-      "dataset": "Poore et al. (2020) TCGA-LUAD Raw Kraken RNA-Seq & WGS paired primary tumors + Thorsson 2018 CIBERSORT (n=138 paired; n=491 full RNA-Seq)",
+      "dataset": "Poore et al. (2020) TCGA-LUAD Raw Kraken RNA-Seq & WGS paired primary tumors (distinct aliquots; 136 of 138 overlap the 491-patient cohort) + Thorsson 2018 CIBERSORT",
       "eligible_n": 138,
       "events": null,
       "endpoint": "Paired WGS DNA Spearman rank correlation between Lachnoclostridium relative abundance and M1 macrophage fraction",
-      "estimator": "Spearman rank correlation on paired same-tumor RNA-Seq and WGS DNA Kraken relative abundances (n=138) and rank-residualized partial Spearman (n=491)",
-      "reference_group": "Paired same-tumor WGS DNA (rho=+0.0012, p=0.9891) vs RNA-Seq (rho=+0.3065, p=2.56e-4) in exact same 138 LUAD tumors",
+      "estimator": "Spearman rank correlation on paired RNA-Seq and WGS DNA Kraken relative abundances (n=138) and approximate rank-residualized partial Spearman (n=491)",
+      "reference_group": "Paired WGS DNA (rho=+0.0012, p=0.9891) vs RNA-Seq (rho=+0.3065, p=2.56e-4) across 138 matched LUAD patients (distinct aliquots)",
       "executed_metric_key": "lachnoclostridium_m1_paired_wgs_rho",
-      "uncertainty": "Paired WGS rho=+0.0012 (p=0.9891, n=138) vs paired RNA-Seq rho=+0.3065 (p=2.56e-4); RNA-vs-WGS concordance rho=+0.1103 (p=0.1978); Acinetobacter WGS rho=+0.1192 (p=0.1636); Paenibacillus WGS rho=+0.0904 (p=0.2917)",
-      "limitation": "Exact 478-patient ID list from the manuscript was not published; GDC case_uuid mapping yields n=491 matched RNA-Seq+CIBERSORT+OS patients and n=138 paired RNA-Seq+WGS patients.",
+      "uncertainty": "Paired WGS rho=+0.0012 (p=0.9891, n=138) vs paired RNA-Seq rho=+0.3065 (p=2.56e-4); RNA-vs-WGS concordance rho=+0.1103 (p=0.1978); Acinetobacter WGS rho=+0.1192 (p=0.1636); Paenibacillus nonsig in both (p=0.1295/0.2917); Vibrio-Treg WGS rho=-0.1678 (nominal p=0.04922)",
+      "limitation": "Exact 478-patient ID list from the manuscript was not published; GDC case_uuid mapping yields n=491 matched RNA-Seq+CIBERSORT+OS patients and n=138 separately joined RNA-Seq+WGS+CIBERSORT patients (136 in the 491 cohort; distinct aliquots). No direct assay-difference test was run, and null DNA correlations do not prove bacterial absence.",
       "verdict": "INVALIDATED",
-      "rationale": "Flagship Lachnoclostridium x M1 correlation (+0.3065 in RNA-Seq) collapses to +0.0012 (p=0.9891) in paired WGS DNA of the exact same 138 tumors, and none of the three M1-linked genera replicate in DNA."
+      "rationale": "In paired WGS DNA across 138 matched patients, Lachnoclostridium x M1 is near zero (+0.0012, p=0.9891 vs +0.3065 in RNA-Seq), Acinetobacter attenuates to +0.1192 (p=0.1636), and Paenibacillus is non-significant in both assays."
     },
     {
       "claim_id": "C2_DECONTAMINATION_HEADLINE_GENERA",
@@ -36,9 +36,9 @@
       "reference_group": "Raw (9/9) and Voom-SNM-Full (9/9) vs All-Putative (4/9), Plate-Center (4/9), and Most-Stringent (0/9)",
       "executed_metric_key": "tier_all_putative_headline_retained",
       "uncertainty": "All-Putative retains 4/9 (1,206 total bacterial genera; 32/50 top-50); Plate-Center retains 4/9 (1,093 total); Most-Stringent retains 0/9 (96 total)",
-      "limitation": "Poore et al. decontamination tiers are global pan-cancer contaminant filters rather than LUAD-specific wet-lab negative controls.",
+      "limitation": "Poore et al. decontamination tiers are global pan-cancer candidate-contaminant filters rather than LUAD-specific wet-lab negative controls; retention counts (9/9, 9/9, 8/9, 4/9, 4/9, 0/9) show filter sensitivity rather than confirmed contamination.",
       "verdict": "FRAGILE",
-      "rationale": "5 of 9 headline genera (including Pseudomonas, Acinetobacter, Paenibacillus, Streptococcus, and Escherichia) are removed as putative contaminants by Poore's All-Putative and Plate-Center filters, and 0/9 survive Most-Stringent."
+      "rationale": "5 of 9 headline genera (Pseudomonas, Acinetobacter, Paenibacillus, Streptococcus, Escherichia) are flagged as candidate contaminants and removed by Poore's All-Putative and Plate-Center filters (0/9 survive Most-Stringent)."
     },
     {
       "claim_id": "C3_HOST_IMMUNE_COX_SURVIVAL",
@@ -47,17 +47,17 @@
       "paper_location": "Results / Fig. 2-3 (297 immune-cell marker gene Cox survival risk score in TCGA-LUAD)",
       "exact_claim": "Host immune-cell marker genes predict overall survival and stratify TCGA-LUAD patients into high- and low-risk survival groups.",
       "analysis_type": "approximate_reimplementation",
-      "dataset": "UCSC Xena TCGA-LUAD HiSeqV2 RNA-Seq + LUAD_survival.txt (N=502 primary tumors, 182 OS events, 297 canonical immune genes)",
+      "dataset": "UCSC Xena TCGA-LUAD HiSeqV2 RNA-Seq + LUAD_survival.txt (N=502 primary tumors, 182 OS events; independently constructed 297-gene immune-prefix proxy model)",
       "eligible_n": 502,
       "events": 182,
-      "endpoint": "Out-of-fold 5-fold cross-validated Cox proportional hazards concordance index (C-index)",
-      "estimator": "Univariate Cox screen (p<0.05, pen=0.01) + multivariate Ridge Cox (pen=0.1) evaluated strictly inside 5-fold KFold CV (random_state=42)",
-      "reference_group": "Leak-free 5-fold OOF CV C-index (0.6578) vs optimistic in-sample C-index (0.7853)",
+      "endpoint": "Internal 5-fold cross-validated Cox proportional hazards concordance index (C-index) for the proxy model",
+      "estimator": "Independently constructed proxy: pre-split gene-name prefix + SD > 0.1 + top-297 variance selection and full-cohort standardization, followed by within-fold univariate Cox screen (p<0.05, pen=0.01) + multivariate Ridge Cox (pen=0.1) in 5-fold KFold CV (random_state=42)",
+      "reference_group": "Internal 5-fold OOF CV C-index (0.6578) vs in-sample C-index (0.7853) for this proxy procedure",
       "executed_metric_key": "oof_5fold_cv_c_index",
-      "uncertainty": "5-fold OOF C-index=0.6578 (median-split OOF log-rank p=1.85e-7) vs in-sample C-index=0.7853 (124 univariate p<0.05 genes, log-rank p=9.727e-23)",
-      "limitation": "Because the authors did not release their exact 297 CellMarker 2.0 gene symbols, this check uses the top-297 variance canonical immune genes in TCGA-LUAD HiSeqV2.",
+      "uncertainty": "Proxy 5-fold OOF C-index=0.6578 (median-split OOF risk-group log-rank p=1.85e-7, attributed to risk groups not C) vs in-sample C-index=0.7853 (124 univariate p<0.05 genes, log-rank p=9.727e-23)",
+      "limitation": "The published study used CellMarker 2.0 (297 markers, 478 patients) without releasing its exact gene list or patient IDs. This audit evaluates an independently constructed proxy (502 patients, pre-split prefix/variance selection and standardization; within-fold screening and Cox fitting), not an exact validation of the published model.",
       "verdict": "HOLDS_WITH_CAVEATS",
-      "rationale": "In-sample screening inflates discrimination by +0.1275 C-index (0.7853 -> 0.6578), but genuine out-of-sample host-immune survival stratification holds under leak-free 5-fold CV."
+      "rationale": "For this independently constructed proxy procedure, in-sample screening inflates C-index by +0.1275 (0.7853 -> 0.6578), while internal 5-fold OOF discrimination (0.6578) and risk-group separation (log-rank p=1.85e-7) remain above chance."
     },
     {
       "claim_id": "C4_MICROBIAL_BETA_DIVERSITY_AND_RISK_SHANNON",
@@ -66,17 +66,17 @@
       "paper_location": "Results / Fig. 4 (Intratumoral microbial alpha and beta diversity across survival risk groups)",
       "exact_claim": "Intratumoral microbial community structure and alpha diversity significantly track survival risk groups and prognosis in TCGA-LUAD.",
       "analysis_type": "original_model_reexecution",
-      "dataset": "Poore et al. (2020) TCGA-LUAD Raw Kraken RNA-Seq + UCSC Xena OS & Tissue Source Site metadata (N=491)",
+      "dataset": "Poore et al. (2020) TCGA-LUAD Raw Kraken RNA-Seq + UCSC Xena OS & Tissue Source Site metadata (PERMANOVA N=491; scored Shannon N=490)",
       "eligible_n": 491,
       "events": 177,
-      "endpoint": "Bray-Curtis PERMANOVA R2 explained by overall survival status (499 permutations)",
-      "estimator": "Bray-Curtis distance PERMANOVA (499 permutations, seed=42) for Overall Survival vs Tissue Source Site, plus Mann-Whitney U on OOF risk-group Shannon diversity",
-      "reference_group": "Overall survival PERMANOVA R2=0.0025 (p=0.25) vs hospital Tissue Source Site R2=0.1259 (p=0.002)",
+      "endpoint": "Bray-Curtis PERMANOVA R2 associated with binary overall survival status (499 permutations, N=491)",
+      "estimator": "Bray-Curtis distance PERMANOVA (499 permutations, seed=42) for binary death status vs Tissue Source Site (N=491), plus two-sided Mann-Whitney U on proxy OOF risk-group Shannon diversity (N=490 scored: 242 high, 248 low; 1 unscored excluded)",
+      "reference_group": "Binary death status PERMANOVA R2=0.0025 (p=0.250) vs hospital Tissue Source Site R2=0.1259 (p=0.002)",
       "executed_metric_key": "permanova_os_r2",
-      "uncertainty": "OS PERMANOVA R2=0.0025 (p=0.25, N=491) vs TSS R2=0.1259 (p=0.002); OOF risk-group median Shannon 3.5332 vs 3.5152 (MWU p=0.8181)",
-      "limitation": "PERMANOVA evaluates binary OS status on raw Bray-Curtis relative abundances; 499-permutation p-value has Monte Carlo granularity of 0.002.",
+      "uncertainty": "Binary OS PERMANOVA R2=0.0025 (p=0.250, N=491) vs TSS R2=0.1259 (p=0.002); scored OOF risk-group Shannon (N=490: 242 high vs 248 low, 1 unscored excluded) medians 3.5332 vs 3.5183 (MWU U=30318, p=0.843433)",
+      "limitation": "PERMANOVA evaluates binary death status without follow-up time adjustment on raw Bray-Curtis relative abundances (499-permutation granularity 0.002); observational site association does not prove site causation or exclude survival effects.",
       "verdict": "INVALIDATED",
-      "rationale": "Microbial beta diversity is driven by hospital Tissue Source Site (R2=0.1259, p=0.002) rather than overall survival (R2=0.0025, p=0.25), and OOF risk-group Shannon diversity is null (p=0.8181)."
+      "rationale": "Microbial beta diversity associates strongly with Tissue Source Site (R2=0.1259, p=0.002) versus binary death status (R2=0.0025, p=0.250, N=491), and proxy OOF risk-group Shannon diversity shows no detectable difference (N=490, U=30318, p=0.843433)."
     }
   ]
 }

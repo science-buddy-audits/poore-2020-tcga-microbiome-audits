@@ -128,8 +128,13 @@ def _run_wgs_loco_and_cross_assay(
 
     preds_rf, preds_knn, y_true = [], [], []
     for ctr in wgs_centers:
-        te_idx = wgs[wgs["data_submitting_center_label"] == ctr].index
-        tr_idx = wgs[wgs["data_submitting_center_label"] != ctr].index
+        te_mask = wgs["data_submitting_center_label"] == ctr
+        te_idx = wgs[te_mask].index
+        test_uuids = set(wgs.loc[te_idx, "case_uuid"])
+        tr_idx = wgs[(~te_mask) & (~wgs["case_uuid"].isin(test_uuids))].index
+        train_uuids = set(wgs.loc[tr_idx, "case_uuid"])
+        assert len(train_uuids & test_uuids) == 0, f"Patient overlap in LOCO fold {ctr}"
+
         rf = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)
         rf.fit(X_df.loc[tr_idx, f_rf], y.loc[tr_idx])
         preds_rf.extend(rf.predict(X_df.loc[te_idx, f_rf]))
@@ -196,7 +201,7 @@ def audit_groupcase_cv_and_leakage(
     data_dir: Path | None = None,
     _tables: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Audit leak-free 3-fold GroupCase CV (no pre-CV SMOTE), SHOGUN raw-zero leakage, and UNC baseline."""
+    """Audit independent 3-fold GroupCase CV (no oversampling), SHOGUN nonzero-masked Voom, and UNC baseline."""
     t = _tables if _tables is not None else _load_all_tables(data_dir)
     kr_meta, kr_raw = t["kr_meta"], t["kr_raw"]
     sh_meta, sh_raw, sh_voom = t["sh_meta"], t["sh_raw"], t["sh_voom"]
@@ -215,14 +220,16 @@ def audit_groupcase_cv_and_leakage(
     voom277 = sh_voom[t["f_sh277"]].values
     zero_mask = raw277 == 0
     zero_frac = float(zero_mask.mean())
-    voom_zeros_only = np.where(zero_mask, voom277, np.median(voom277, axis=0))
     raw_binary = (raw277 > 0).astype(np.float32)
     oof_vz = np.empty_like(y_sh, dtype=object)
     oof_rb = np.empty_like(y_sh, dtype=object)
-    for tr, te in sgkf.split(voom_zeros_only, y_sh, g_sh):
+    for tr, te in sgkf.split(voom277, y_sh, g_sh):
+        tr_medians = np.median(voom277[tr], axis=0)
+        X_tr_vz = np.where(zero_mask[tr], voom277[tr], tr_medians)
+        X_te_vz = np.where(zero_mask[te], voom277[te], tr_medians)
         rf1 = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)
-        rf1.fit(voom_zeros_only[tr], y_sh[tr])
-        oof_vz[te] = rf1.predict(voom_zeros_only[te])
+        rf1.fit(X_tr_vz, y_sh[tr])
+        oof_vz[te] = rf1.predict(X_te_vz)
         rf2 = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)
         rf2.fit(raw_binary[tr], y_sh[tr])
         oof_rb[te] = rf2.predict(raw_binary[te])
@@ -313,17 +320,17 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
             "kraken_wgs_loco": {
                 "eligible_n": c1["kraken_raw_n_samples"],
                 "evaluated_n": c3["kraken_raw_wgs_loco_n"],
-                "note": "WGS-only Leave-One-Center-Out subset for Kraken-Raw (centers with >=50 WGS samples; N=4,638).",
+                "note": "Patient-disjoint WGS-only Leave-One-Center-Out subset for Kraken-Raw (centers with >=50 WGS samples; N=4,638 rows across 24 WGS cancer types; held-out case_uuids excluded from training).",
             },
             "shogun_wgs_loco": {
                 "eligible_n": c1["shogun_voom_n_samples"],
                 "evaluated_n": c3["shogun_voom_wgs_loco_n"],
-                "note": "WGS-only Leave-One-Center-Out subset for SHOGUN-Voom (centers with >=50 WGS samples; N=3,426).",
+                "note": "Patient-disjoint WGS-only Leave-One-Center-Out subset for SHOGUN-Voom (centers with >=50 WGS samples; N=3,426 rows across 24 WGS cancer types; held-out case_uuids excluded from training).",
             },
             "shogun_r2w_same_patient": {
                 "eligible_n": c1["shogun_voom_n_samples"],
                 "evaluated_n": c3["shogun_voom_r2w_same_patient_n"],
-                "note": "SHOGUN WGS samples from patients also present in RNA-Seq (trained on RNA-Seq, tested on same-patient WGS; N=2,976).",
+                "note": "SHOGUN WGS test samples (N=2,976 rows from 1,381 unique patients) whose case_uuid is also present in RNA-Seq (trained on RNA-Seq, tested on same-patient WGS).",
             },
             "unc_libsize_control": {
                 "eligible_n": c2["unc_libsize_n_samples"],
@@ -334,14 +341,14 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
         "model_settings_and_seeds": {
             "seed": 42,
             "n_splits": 3,
-            "estimator": "RandomForestClassifier (n_estimators=100, random_state=42), KNeighborsClassifier (n_neighbors=5), DecisionTreeClassifier (random_state=42); 3-fold StratifiedGroupKFold on case_uuid",
-            "notes": "Evaluates exact Supplementary Table S1 (Kraken top-582 RF, top-682 kNN) and Table S2 (SHOGUN top-146 RF, top-277 kNN, top-1481 CART) without pre-CV SMOTE.",
+            "estimator": "RandomForestClassifier (n_estimators=100, random_state=42), KNeighborsClassifier (n_neighbors=5), DecisionTreeClassifier (random_state=42); unshuffled 3-fold StratifiedGroupKFold on case_uuid",
+            "notes": "Independent alternative fit evaluating exact Supplementary Table S1 (Kraken top-582 RF, top-682 kNN) and Table S2 (SHOGUN top-146 RF, top-277 kNN, top-1481 CART) under unshuffled patient-grouped 3-fold CV without oversampling (random_state=42 applies to RF and CART, not the unshuffled splitter or deterministic 5-NN).",
         },
         "sensitivity_checks": [
             {
                 "check_id": "S1_SHOGUN_KNN_NO_SMOTE",
-                "label": "SHOGUN-Voom top-277 kNN: Paper Table 2 (pre-CV SMOTE) vs. leak-free 3-fold GroupCase CV",
-                "assumption_changed": "Remove pre-CV SMOTE oversampling and enforce patient-grouped 3-fold CV on exact Table S2 top-277 features",
+                "label": "SHOGUN-Voom top-277 kNN: Paper Table 2 vs. independent 3-fold GroupCase CV (no oversampling)",
+                "assumption_changed": "Independent scikit-learn 5-NN fit with patient-grouped 3-fold CV and no oversampling on exact Table S2 top-277 features (differs from Weka 10-fold SMOTE in oversampling, grouping, fold count, and implementation)",
                 "baseline_value": c2["paper_shogun_knn_top277_mcc"],
                 "perturbed_value": c2["shogun_voom_knn_mcc"],
                 "delta": round(c2["shogun_voom_knn_mcc"] - c2["paper_shogun_knn_top277_mcc"], 6),
@@ -350,12 +357,12 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value": None,
                 "n_evaluated": c1["shogun_voom_n_samples"],
                 "direction_preserved": False,
-                "note": "kNN drops by -0.3269 MCC and loses to RF (0.7837), reversing the paper's #1 SHOGUN algorithm ranking.",
+                "note": f"Independent 5-NN drops by {c2['shogun_voom_knn_mcc'] - c2['paper_shogun_knn_top277_mcc']:.4f} MCC ({c2['paper_shogun_knn_top277_mcc']:.3f} -> {c2['shogun_voom_knn_mcc']:.4f}) and trails RF ({c2['shogun_voom_rf_mcc']:.4f}).",
             },
             {
                 "check_id": "S2_KRAKEN_KNN_NO_SMOTE",
-                "label": "Kraken-Raw top-682 kNN: Paper Table 2 (pre-CV SMOTE) vs. leak-free 3-fold GroupCase CV",
-                "assumption_changed": "Remove pre-CV SMOTE oversampling and enforce patient-grouped 3-fold CV on exact Table S1 top-682 features",
+                "label": "Kraken-Raw top-682 kNN: Paper Table 2 vs. independent 3-fold GroupCase CV (no oversampling)",
+                "assumption_changed": "Independent scikit-learn 5-NN fit with patient-grouped 3-fold CV and no oversampling on exact Table S1 top-682 features (differs from Weka 10-fold SMOTE in oversampling, grouping, fold count, and implementation)",
                 "baseline_value": c2["paper_kraken_knn_top682_mcc"],
                 "perturbed_value": c2["kraken_raw_knn_mcc"],
                 "delta": round(c2["kraken_raw_knn_mcc"] - c2["paper_kraken_knn_top682_mcc"], 6),
@@ -364,12 +371,12 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value": None,
                 "n_evaluated": c1["kraken_raw_n_samples"],
                 "direction_preserved": False,
-                "note": "Kraken-Raw kNN drops by -0.4410 MCC once pre-CV SMOTE leakage is removed.",
+                "note": f"Independent Kraken-Raw 5-NN drops by {c2['kraken_raw_knn_mcc'] - c2['paper_kraken_knn_top682_mcc']:.4f} MCC ({c2['paper_kraken_knn_top682_mcc']:.3f} -> {c2['kraken_raw_knn_mcc']:.4f}).",
             },
             {
                 "check_id": "S3_SHOGUN_RAW_ZEROS_VS_BINARY",
-                "label": "SHOGUN-Voom top-277 exact raw-zero cells vs. raw binary presence/absence",
-                "assumption_changed": "Replace all non-zero raw counts with column medians and classify using only Voom values at 85.88% exact raw-zero cells",
+                "label": "SHOGUN-Voom top-277 nonzero-masked Voom (retaining raw-zero values) vs. raw binary presence/absence",
+                "assumption_changed": "Replace nonzero raw-count positions with training-fold Voom column medians in both train and test partitions inside each split, retaining Voom values at the 85.88% raw-zero positions (preserving the detection pattern); compare against raw binary presence/absence",
                 "baseline_value": c2["shogun_raw_binary_presence_rf_mcc"],
                 "perturbed_value": c2["shogun_voom_raw_zeros_rf_mcc"],
                 "delta": round(c2["shogun_voom_raw_zeros_rf_mcc"] - c2["shogun_raw_binary_presence_rf_mcc"], 6),
@@ -378,12 +385,12 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value": None,
                 "n_evaluated": c1["shogun_voom_n_samples"],
                 "direction_preserved": True,
-                "note": "Voom values at exact raw-zero cells beat true binary microbial presence by +0.2154 MCC.",
+                "note": f"Nonzero-masked SHOGUN-Voom (nonzeros replaced by training-fold medians; Voom values retained at the 85.88% raw-zero positions) scores MCC {c2['shogun_voom_raw_zeros_rf_mcc']:.4f} (ACC {c2['shogun_voom_raw_zeros_rf_acc']:.4f}) vs. {c2['shogun_raw_binary_presence_rf_mcc']:.4f} for raw binary presence (+{c2['shogun_voom_raw_zeros_rf_mcc'] - c2['shogun_raw_binary_presence_rf_mcc']:.4f}), without attributing all predictive signal solely to leaked labels.",
             },
             {
                 "check_id": "S4_KRAKEN_WGS_LOCO_COLLAPSE",
-                "label": "Kraken-Raw top-582 RF: In-distribution GroupCase CV vs. WGS-only Leave-One-Center-Out",
-                "assumption_changed": "Train on WGS centers and evaluate on held-out WGS sequencing centers (same DNA assay)",
+                "label": "Kraken-Raw top-582 RF: In-distribution GroupCase CV vs. patient-disjoint WGS-only LOCO",
+                "assumption_changed": "Train on WGS centers excluding all held-out case_uuids and evaluate on held-out WGS sequencing centers (24 WGS cancer types)",
                 "baseline_value": c2["kraken_raw_rf_mcc"],
                 "perturbed_value": c3["kraken_raw_wgs_loco_rf_mcc"],
                 "delta": round(c3["kraken_raw_wgs_loco_rf_mcc"] - c2["kraken_raw_rf_mcc"], 6),
@@ -392,12 +399,12 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value": None,
                 "n_evaluated": c3["kraken_raw_wgs_loco_n"],
                 "direction_preserved": False,
-                "note": "Kraken-Raw RF collapses from MCC 0.8226 to 0.0065 across held-out WGS centers.",
+                "note": f"Kraken-Raw RF collapses from MCC {c2['kraken_raw_rf_mcc']:.4f} to {c3['kraken_raw_wgs_loco_rf_mcc']:.4f} across patient-disjoint held-out WGS centers.",
             },
             {
                 "check_id": "S5_SHOGUN_WGS_LOCO_COLLAPSE",
-                "label": "SHOGUN-Voom top-146 RF: In-distribution GroupCase CV vs. WGS-only Leave-One-Center-Out",
-                "assumption_changed": "Train on WGS centers and evaluate on held-out WGS sequencing centers (same DNA assay)",
+                "label": "SHOGUN-Voom top-146 RF: In-distribution GroupCase CV vs. patient-disjoint WGS-only LOCO",
+                "assumption_changed": "Train on WGS centers excluding all held-out case_uuids and evaluate on held-out WGS sequencing centers (24 WGS cancer types)",
                 "baseline_value": c2["shogun_voom_rf_mcc"],
                 "perturbed_value": c3["shogun_voom_wgs_loco_rf_mcc"],
                 "delta": round(c3["shogun_voom_wgs_loco_rf_mcc"] - c2["shogun_voom_rf_mcc"], 6),
@@ -406,12 +413,12 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value": None,
                 "n_evaluated": c3["shogun_voom_wgs_loco_n"],
                 "direction_preserved": False,
-                "note": "SHOGUN-Voom RF collapses from MCC 0.7837 to 0.0679 across held-out WGS centers (SHOGUN-Raw sensitivity: 0.7425 -> 0.0705).",
+                "note": f"SHOGUN-Voom RF collapses from MCC {c2['shogun_voom_rf_mcc']:.4f} to {c3['shogun_voom_wgs_loco_rf_mcc']:.4f} across patient-disjoint held-out WGS centers (SHOGUN-Raw sensitivity: {c2['shogun_raw_rf_mcc']:.4f} -> {c3['shogun_raw_wgs_loco_rf_mcc']:.4f}).",
             },
             {
                 "check_id": "S6_SHOGUN_SAME_PATIENT_R2W",
                 "label": "SHOGUN-Voom top-146 RF: In-distribution GroupCase CV vs. same-patient RNA->WGS",
-                "assumption_changed": "Train on RNA-Seq and test on WGS from the exact same TCGA patients",
+                "assumption_changed": "Train on RNA-Seq and test on WGS samples from the same TCGA patients (2,976 test samples from 1,381 patients)",
                 "baseline_value": c2["shogun_voom_rf_mcc"],
                 "perturbed_value": c3["shogun_voom_r2w_rf_mcc"],
                 "delta": round(c3["shogun_voom_r2w_rf_mcc"] - c2["shogun_voom_rf_mcc"], 6),
@@ -420,7 +427,7 @@ def build_outputs(data_dir: Path | None = None) -> tuple[dict[str, Any], dict[st
                 "p_value": None,
                 "n_evaluated": c3["shogun_voom_r2w_same_patient_n"],
                 "direction_preserved": False,
-                "note": "Same-patient RNA->WGS collapses to MCC 0.0327 on SHOGUN-Voom (0.0160 on Kraken-Raw; -0.0124 on SHOGUN-Raw).",
+                "note": f"Same-patient RNA->WGS collapses to MCC {c3['shogun_voom_r2w_rf_mcc']:.4f} on SHOGUN-Voom ({c3['kraken_raw_r2w_rf_mcc']:.4f} on Kraken-Raw; {c3['shogun_raw_r2w_rf_mcc']:.4f} on SHOGUN-Raw).",
             },
         ],
         "paired_trials": {},

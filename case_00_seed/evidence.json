@@ -13,8 +13,8 @@
     "final_verdict": "INVALIDATED",
     "badge_label": "INVALIDATED",
     "mixed_evidence": false,
-    "combination_rule": "Study-level verdict is INVALIDATED because all four primary empirical pillars of the retracted Poore et al. (2020) TCGA microbiome resource fail direct offline verification: 3 synthetic spike-ins alone classify 32 cancers at MCC 0.5526 and raw-zero Voom cells beat binary microbial presence (C1: INVALIDATED), technical batch dominates cancer type for 78.80% of WGS genera and 92.17% overall (C2: INVALIDATED), patient-disjoint WGS LOCO and same-specimen RNA->WGS collapse to MCC <= 0.092 (C3: INVALIDATED), and paired HNSC genome-wide concordance is near-zero (median rho=0.0033) while stringent filtering deletes validated pathogens (C4: INVALIDATED).",
-    "rationale": "Direct offline re-testing of the unmodified Poore et al. (2020) TCGA Kraken (17,625 x 1,993) and SHOGUN (13,517 x 1,594) matrices confirms severe supervised Voom-SNM target leakage (3 synthetic spike-ins MCC=0.5526 overall, 0.4684 within UNC; SHOGUN raw-zeros-only MCC=0.7637 vs. raw binary 0.5533), structural center/assay batch dominance (0/32 RNA-Seq cancers span >=2 centers; 78.80% of WGS genera have center R^2 > cancer R^2), and near-complete collapse under patient-disjoint WGS LOCO (MCC 0.0077-0.0922) and same-specimen RNA->WGS transfer (-0.0115 to 0.0760), even as genuine pathogens (Fusobacterium rho=0.8107, HPV rho=0.5059) replicate in raw counts."
+    "combination_rule": "Study-level verdict is INVALIDATED because all four primary empirical pillars of the retracted Poore et al. (2020) TCGA microbiome resource fail direct offline verification: 3 adjusted synthetic spike-ins alone classify 32 cancers at MCC 0.5526 (57.44% accuracy) and median-masked raw-zero Voom cells exceed raw binary presence (C1: INVALIDATED), technical batch beats cancer type on ordinary one-way R^2 for 78.80% of active WGS genera and 92.17% overall (C2: INVALIDATED), patient-disjoint WGS LOCO and same-specimen RNA->WGS collapse to MCC <= 0.092 (C3: INVALIDATED), and paired HNSC genome-wide concordance is near-zero (median rho=0.0033) while stringent filtering deletes validated pathogens (C4: INVALIDATED).",
+    "rationale": "Direct offline re-testing of the unmodified Poore et al. (2020) TCGA Kraken (17,625 x 1,993) and SHOGUN (13,517 x 1,594) matrices confirms severe supervised Voom-SNM target leakage (3 adjusted synthetic spike-ins MCC=0.5526 overall / 57.44% accuracy, 0.4684 within UNC; SHOGUN median-masked raw-zeros MCC=0.7637 vs. raw binary comparator 0.5533), structural center/assay/platform batch association (0/32 RNA-Seq cancers span >=2 centers; 78.80% of active WGS genera have center ordinary R^2 > cancer ordinary R^2, 84.83% on adjusted R^2), and near-complete collapse of independent refit models under patient-disjoint WGS LOCO (MCC 0.0077-0.0922) and same-specimen RNA->WGS transfer (-0.0115 to 0.0760), even as genuine pathogens (Fusobacterium rho=0.8107, HPV rho=0.5059) replicate in raw counts."
   },
   "inputs": [
     {
@@ -117,7 +117,7 @@
       "claim_id": "C1_VOOM_SNM_SPIKEIN_AND_ZERO_LEAKAGE",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "Three synthetic spike-in control columns retained in Most-Stringent Voom-SNM alone classify 32 cancer types at MCC 0.5526 (57.44% accuracy; within UNC MCC 0.4684 vs. read-count baseline 0.0109), and in-fold Voom values at exact raw-zero cells alone achieve MCC 0.7637 on SHOGUN and 0.5478 on Kraken-Full.",
+      "headline_statement": "Three adjusted synthetic spike-in control columns retained in Most-Stringent Voom-SNM alone classify 32 cancer types at MCC 0.5526 (57.44% accuracy; within UNC MCC 0.4684 vs. read-count baseline 0.0109), and in-fold median-masked Voom values at raw-zero cells exceed raw binary presence/absence on SHOGUN (MCC 0.7637 vs. 0.5533) and Kraken-Full (0.5478 vs. 0.4449).",
       "paper_claim": "Supervised Voom-SNM batch correction removes technical confounders without introducing cancer-type label leakage into non-biological control features or zero-read cells.",
       "paper_or_code_location": "Results / Pan-cancer Voom-SNM decontamination & Kraken/SHOGUN public tables",
       "input_version": {
@@ -175,11 +175,11 @@
         "p_value": null,
         "p_test": "Deterministic 3-fold GroupKFold on case_uuid (random_state=42); zero-cell leakage uses strictly in-fold training medians.",
         "paired_split_summary": "3 spike-ins MCC=0.5526 (within UNC 0.4684 vs. read-count 0.0109); SHOGUN raw-zeros MCC=0.7637 vs. raw binary 0.5533; Kraken-Full raw-zeros MCC=0.5478 vs. raw binary 0.4449.",
-        "notes": "Because Voom-SNM conditioned on cancer type across the full matrix, exact zero-read cells and synthetic controls carry cancer-type shifts."
+        "notes": "Because Voom-SNM conditioned on cancer type across the full matrix, adjusted zero-read cells and synthetic controls carry cancer-type shifts; median masking still retains where detections occurred, so raw binary presence/absence is presented as the direct comparator."
       },
       "limitations": "Audit evaluates 3-fold patient-grouped Random Forest rather than the paper's gradient-boosted trees.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "Three synthetic spike-in columns alone classify 32 cancers at MCC 0.5526 (0.4684 inside UNC), and Voom values at exact raw-zero cells beat true binary microbial presence.",
+      "verdict_rationale": "Three adjusted synthetic spike-in columns alone classify 32 cancers at MCC 0.5526 (0.4684 inside UNC), and median-masked Voom values at raw-zero cells exceed raw binary microbial presence.",
       "brief_anchors": [
         "0.5526",
         "0.7637",
@@ -190,7 +190,7 @@
       "claim_id": "C2_TECHNICAL_BATCH_VARIANCE_DOMINANCE",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "On Kraken-Raw log1p counts within WGS (N=4,649), sequencing center explains more variance than cancer type for 78.80% of active genera (median adj. R^2 0.2792 across 6 centers vs. 0.1590 across 24 cancers), rising to 92.17% across all 17,625 samples (0/32 RNA-Seq cancers span >=2 centers).",
+      "headline_statement": "On Kraken-Raw log1p counts within WGS (N=4,649), sequencing center (6 levels, 5 df) exceeds cancer type (24 levels, 23 df) on ordinary one-way R^2 for 78.80% of active genera (1,543/1,958; adjusted R^2 wins 84.83%, 1,661/1,958; median adj. R^2 0.2792 vs. 0.1590), rising to 92.17% (1,837/1,993; adj. R^2 wins 94.43%) across all 17,625 samples for 18 center-assay-platform batch levels (17 df) vs. 32 cancer levels (31 df; 0/32 RNA-Seq cancers span >=2 centers).",
       "paper_claim": "Microbial read variation in TCGA predominantly reflects cancer-type biology rather than sequencing-center or assay batch effects.",
       "paper_or_code_location": "Results / Technical batch confounding across TCGA sequencing centers",
       "input_version": {
@@ -218,11 +218,11 @@
         "direction_check": {
           "operator": ">",
           "threshold": 50.0,
-          "rationale": "Sequencing center dominates cancer type for 78.80% of WGS genera despite 4x fewer degrees of freedom."
+          "rationale": "Sequencing center (6 levels, 5 between-group df) exceeds cancer type (24 levels, 23 df) on ordinary one-way R^2 for 78.80% of active WGS genera (adjusted R^2 wins: 84.83%)."
         }
       },
       "denominator": {
-        "cohort": "TCGA Kraken WGS subset (N=4,649 across 6 centers, 24 cancers, 1,958 active genera)",
+        "cohort": "TCGA Kraken WGS subset (N=4,649 across 6 center levels / 5 df, 24 cancer levels / 23 df, 1,958 active genera)",
         "cohort_accounting_key": "kraken_wgs_cohort",
         "eligible_n": 4649,
         "evaluated_n": 4649,
@@ -230,19 +230,19 @@
         "exclusions_or_missing": "35 all-zero WGS genera excluded from active-genus R^2 comparison (1,958 active of 1,993 raw)."
       },
       "uncertainty": {
-        "estimand": "Percentage of active WGS genera where sequencing-center one-way ANOVA R^2 exceeds cancer-type R^2",
+        "estimand": "Percentage of active WGS genera where sequencing-center ordinary one-way ANOVA R^2 exceeds cancer-type R^2",
         "estimate_type": "one_way_anova_variance_comparison",
         "interval_type": "descriptive_across_genera",
         "ci_lower": null,
         "ci_upper": null,
         "p_value": null,
         "p_test": "Exact vectorized one-way ANOVA across 1,958 active WGS genera and all 1,993 full-cohort genera.",
-        "paired_split_summary": "WGS median adj. R^2: center=0.2792 (6 df) vs. cancer=0.1590 (24 df); All samples: batch combo=0.3512 (18 df) vs. cancer=0.1008 (32 df; 92.17% batch > cancer).",
-        "notes": "In RNA-Seq (N=12,976), 0 of 32 cancer types were sequenced at >=2 centers."
+        "paired_split_summary": "WGS: 78.80% (1,543/1,958) ordinary R^2 wins, 84.83% (1,661/1,958) adjusted R^2 wins, median adj. R^2 center=0.2792 (6 levels / 5 df) vs. cancer=0.1590 (24 levels / 23 df); All samples: 92.17% (1,837/1,993) ordinary R^2 wins, 94.43% (1,882/1,993) adjusted R^2 wins, median adj. R^2 joint center-assay-platform batch=0.3512 (18 levels / 17 df) vs. cancer=0.1008 (32 levels / 31 df).",
+        "notes": "In RNA-Seq (N=12,976), 0 of 32 cancer types were sequenced at >=2 centers. Separate marginal one-way R^2s cannot causally apportion variance."
       },
-      "limitations": "One-way ANOVA compares marginal variance explained on Kraken-Raw log1p counts.",
+      "limitations": "Separate marginal one-way ANOVA R^2 comparisons on Kraken-Raw log1p counts cannot causally apportion variance between batch and biology.",
       "verdict": "INVALIDATED",
-      "verdict_rationale": "Sequencing center explains more variance than cancer type for 78.80% of WGS genera and 92.17% of genera across the full cohort.",
+      "verdict_rationale": "Sequencing center exceeds cancer type on ordinary one-way R^2 for 78.80% of active WGS genera (adjusted R^2 wins 84.83%) and joint center-assay-platform batch exceeds cancer type for 92.17% of genera overall (adjusted R^2 wins 94.43%).",
       "brief_anchors": [
         "78.80%",
         "0.2792",
@@ -253,7 +253,7 @@
       "claim_id": "C3_CROSS_CENTER_AND_CROSS_ASSAY_COLLAPSE",
       "claim_role": "primary_paper_claim",
       "parent_claim_id": null,
-      "headline_statement": "On Kraken-Voom All-Putative, in-distribution WGS classification (MCC 0.6721) collapses to MCC 0.0231 under patient-disjoint WGS Leave-One-Center-Out (N=4,069) and 0.0224 under same-specimen RNA-to-WGS transfer (N=2,382), with identical collapse on Kraken-Raw (0.0077) and SHOGUN-Voom (0.0922).",
+      "headline_statement": "On Kraken-Voom All-Putative, our independent Random Forest refit drops from grouped WGS MCC 0.6721 (68.96% ACC, 4,649 rows / 24 types) to MCC 0.0231 under patient-disjoint WGS LOCO (7.82% ACC, 4,069 eligible rows / 18 multi-center types) and 0.0224 under same-specimen RNA-to-WGS transfer (6.72% ACC, 2,382 rows from 2,143 shared specimen IDs), with similar collapse on Kraken-Raw (0.0077) and SHOGUN-Voom (0.0922).",
       "paper_claim": "TCGA microbial cancer-type classifiers generalize robustly across independent sequencing centers and across RNA-Seq vs. WGS assays of the same tumors.",
       "paper_or_code_location": "Results / Pan-cancer microbiome diagnostic generalization across centers and assays",
       "input_version": {
@@ -391,15 +391,15 @@
       "challenge_id": "CH1_SHOGUN_RAW_ZEROS_LEAKAGE",
       "title": "SHOGUN-Voom Exact Raw-Zero Cells Only Target-Leakage Negative Control (N=13,517)",
       "kind": "negative_control",
-      "selection_rationale": "Masks all non-zero raw counts with training-fold Voom column medians so the classifier sees only Voom-SNM values at 97.33% exact zero-read cells.",
+      "selection_rationale": "Replaces non-zero raw counts with training-fold Voom column medians (preserving where detections occurred) and compares against raw binary presence/absence across 97.33% exact zero-read cells.",
       "analysis_type": "alternative_specification",
       "execution_mode": "alternative_specification",
       "analysis_function": "audit_voom_snm_leakage",
       "metric_key": "leak_shogun_zeros_mcc",
       "observed_value": 0.7637,
-      "expected_benchmark": "MCC below raw binary presence/absence (0.5533) if zero-read cells carry no leaked cancer labels",
+      "expected_benchmark": "MCC at or below raw binary presence/absence (0.5533) if zero-read cells carry no leaked cancer labels",
       "supports_authors": false,
-      "material_effect_on_interpretation": "Voom values at exact raw-zero cells alone achieve MCC 0.7637 (77.70% ACC), beating true binary presence/absence by +0.2104.",
+      "material_effect_on_interpretation": "Median-masked Voom values at raw-zero cells achieve MCC 0.7637 (77.70% ACC), exceeding raw binary presence/absence by +0.2104.",
       "reproduction_command": "uv run --frozen python -c \"import sys; sys.path.insert(0, 'case_00_seed'); import reproduce_audit as ra; print(ra.audit_voom_snm_leakage()['leak_shogun_zeros_mcc'])\""
     },
     {
